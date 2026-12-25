@@ -34,7 +34,7 @@ class FieldTypeTest :
             FieldType.entries.forAll { FieldType.ofId(it.id) shouldBe it }
         }
 
-        "ofId resolves the six classical field types" {
+        "ofId resolves the six field types" {
             FieldType.ofId(1) shouldBe MECHANICAL
             FieldType.ofId(2) shouldBe THERMAL
             FieldType.ofId(3) shouldBe CHEMICAL

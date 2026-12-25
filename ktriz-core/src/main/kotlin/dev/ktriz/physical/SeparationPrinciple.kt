@@ -30,7 +30,7 @@ enum class SeparationPrinciple(
     UPON_CONDITION(
         3,
         "Separation upon condition (in relation)",
-        "Trennung nach Bedingung (in der Beziehung)",
+        "Trennung durch Bedingungswechsel",
     ),
     ON_SYSTEM_LEVEL(
         4,

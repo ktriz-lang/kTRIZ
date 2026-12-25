@@ -9,7 +9,8 @@ is independently reproducible -- see docs/matrix-provenance.adoc for the
 full account, including why this reconciliation approach (rather than
 shipping any single source 1:1) was chosen.
 
-Reads four independently transcribed copies of Altshuller's classical matrix
+Reads four transcriptions of Altshuller's classical matrix (ANT and XLS have a
+stated common origin, so at most three independent voices)
 and emits kTRIZ's own reconciled CSV (majority rule: a cell value is
 accepted when at least two of the four sources agree on the exact ordered
 principle list). Run manually, from a scratch directory containing the four

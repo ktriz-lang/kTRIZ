@@ -14,8 +14,9 @@ commercially maintained matrices (Matrix 2003 / 2010 / 2022) remain under
 their authors' copyright and are licensed selectively.
 
 kTRIZ ships its own reconciled compilation of the classical 39x39 matrix
-(1248 populated cells), built from four independent, freely available
-transcriptions rather than copied from any single one: a cell is accepted
+(1248 populated cells), built from four freely available transcriptions, two
+of which (ANT, XLS) have a stated common origin, so at most three independent
+voices, rather than copied from any single one: a cell is accepted
 when at least two of the four sources agree on it verbatim. kTRIZ ships and
 will ship no data from the later Matrix 2003/2010/2022. Full sourcing, the
 reconciliation method, and known anomalies are documented in

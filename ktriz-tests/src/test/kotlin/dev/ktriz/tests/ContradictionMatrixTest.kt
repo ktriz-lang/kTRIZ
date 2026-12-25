@@ -24,7 +24,7 @@ import io.kotest.matchers.string.shouldContain
  * (kTRIZ-ADR-0003). See `docs/matrix-provenance.adoc` for sourcing and reconciliation.
  *
  * Two of the three cells this test suite originally pinned turned out, on reconciliation
- * against four independent transcriptions, to be *transposed* -- what was recorded as
+ * against four transcriptions, to be *transposed* -- what was recorded as
  * "1 x 14" was actually the classical cell "14 x 1", and likewise for "1 x 3" / "3 x 1".
  * This suite keeps every previously-asserted number, just under its correct address (see
  * "cell 14 x 1" and "cell 3 x 1" below), and adds the genuine "1 x 14" / "1 x 3" cells.
@@ -208,6 +208,7 @@ class ContradictionMatrixTest :
             // change without an override" guarantee.
             ContradictionMatrix.origin shouldBe ContradictionMatrixSource.Origin.BUNDLED_CLASSICAL
             ContradictionMatrix.provenance shouldContain "reconciliation"
+            ContradictionMatrix.provenance shouldContain "at most three independent"
         }
 
         "the raw bundled matrix is structurally sound across every cell" {

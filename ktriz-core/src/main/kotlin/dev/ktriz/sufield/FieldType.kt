@@ -1,7 +1,8 @@
 package dev.ktriz.sufield
 
 /**
- * The six classical Su-Field field types (Altshuller's substance-field analysis).
+ * Six field types for Su-Field analysis: five of the six in MATRIZ's MATChEM list
+ * (Mechanical, Thermal, Chemical, Electric, Magnetic) plus Gravitational (kTRIZ's choice).
  *
  * [id] is the canonical 1..6 index; [labelEn]/[labelDe]/[abbreviation] are carried for
  * rendering, exactly following the [dev.ktriz.core.EngineeringParameter] pattern: existence of
@@ -21,15 +22,13 @@ package dev.ktriz.sufield
  * [dev.ktriz.core.EngineeringParameter]: a closed set, fully known at compile time, with no
  * instance-specific structure beyond id + labels.
  *
- * Deliberately **not** the later MATCEMIB eight-field extension (Belski/Livotov/Mayer, which
- * adds Acoustic, Biological, and Intermolecular fields on top of these classical six). This
- * enum stays a closed, classical six-entry set on purpose -- the same public-domain-only
- * stance kTRIZ already takes for the 39x39 contradiction matrix (see kTRIZ-ADR-0003) and is
- * documented for Su-Field data at kTRIZ-ADR-0001: only Altshuller's original classical field
- * taxonomy is bundled, never a newer, differently licensed or attributed extension. A future
- * wave that wants MATCEMIB support adds a *new*, separate enum rather than extending this
- * one, so existing `FieldType.entries`-based code (e.g. exhaustive `when` blocks) is never
- * silently broken by an extension it did not ask for.
+ * MATChEM (MATRIZ glossary, `wiki.matriz.org/docs/triz/glossary-6146/`, "six types of fields
+ * used in TRIZ") lists mechanical, acoustic, thermal, chemical, electrical and magnetic.
+ * **Acoustic is part of MATChEM but is currently not modelled by this enum** (so e.g.
+ * ultrasound cannot be expressed as its own field type). Gravitational is not part of MATChEM;
+ * including it instead of Acoustic is kTRIZ's choice, following the legend table cited above.
+ * A later extension is left open; none is promised. It would have to take exhaustive `when`
+ * blocks over `FieldType.entries` into account.
  */
 enum class FieldType(
     val id: Int,

@@ -78,8 +78,9 @@ kTRIZ ships the classical matrix as a headline feature.
 
 == Sources
 
-Four independent transcriptions of the classical matrix were retrieved and
-compared. All four are 39-parameter matrices (the classical 1971/1985
+Four transcriptions of the classical matrix were retrieved and compared. Two
+of them (`ANT`, `XLS`) have a stated common origin (see <<licence-notes>>), so
+there are at most three independent voices. All four are 39-parameter matrices (the classical 1971/1985
 Altshuller table), never the later 48-parameter Matrix 2003/2010/2022.
 
 [cols="1,4,2,1"]
@@ -142,7 +143,8 @@ and is used here under that licence. But `ANT`'s claim about *its own*
 upstream is not repeated or relied upon anywhere in kTRIZ's documentation --
 `kamil-szczepanik/TRIZ-Agents` (which is where kTRIZ separately retrieved
 `XLS` from) is treated here as an unlicensed source, used only as one voice
-among four in the majority-rule reconciliation below, never as a standalone
+among four transcriptions (at most three independent) in the majority-rule
+reconciliation below, never as a standalone
 basis for any cell.
 
 == Axis orientation
@@ -165,6 +167,13 @@ four sources agree on the exact same ordered principle list for that
 `(improving, worsening)` pair. The reconciliation script is
 `docs/tools/reconcile-matrix.py` (a documentation artefact, not part of the
 build -- see its header comment).
+
+`ANT` names as its origin the repository `XLS` was retrieved from, so agreement
+between `ANT` and `XLS` alone would not be an independent confirmation. This was
+checked against the `sources` column of the shipped CSV: no accepted cell rests
+on `ANT` and `XLS` alone. The "at least two of four" rule is therefore still
+applied mechanically, but the four transcriptions count as at most three
+independent voices (the independence of `FFS` and `SOR` is not proven either).
 
 Result, on the four sources above:
 
@@ -189,7 +198,7 @@ instead. Total cell count (1248) is unaffected either way.
 
 No invented values, no placeholders, and no unresolved conflicts: the union
 of all four sources happened to reconcile cleanly under the majority rule.
-`XLS` participates as the fourth, corroborating voice (see <<xls-role>>) and
+`XLS` participates as a corroborating transcription (see <<xls-role>>) and
 is never the sole basis for a cell -- every accepted cell has at least one
 other source agreeing with it.
 
@@ -216,8 +225,8 @@ public-TRIZ-community folklore rather than as a licensed, attributable
 work -- nearly three decades of free circulation with no rights-holder ever
 asserting otherwise is the practical basis for that treatment, not a formal
 licence grant. Its role in this reconciliation is deliberately limited: it
-served as the primary check for axis orientation (see above), and as the
-fourth voice in the majority-rule vote -- but no cell in the shipped matrix
+served as the primary check for axis orientation (see above), and as one
+of four transcriptions in the majority-rule vote -- but no cell in the shipped matrix
 rests on `XLS` alone. Restricting the reconciliation to the two MIT-licensed
 sources plus `FFS` (i.e. dropping `XLS` entirely) still resolves cleanly
 except for two cells that then fall into a conflict/single-source state
@@ -263,7 +272,7 @@ is the literal majority-rule output of `docs/tools/reconcile-matrix.py`.
 
 Before this reconciliation, kTRIZ's contradiction matrix held three
 hand-transcribed example cells. Two of them turn out, against all four
-independent sources, to be *transposed*: what had been recorded as cell
+sources, to be *transposed*: what had been recorded as cell
 "1 x 14" is, in every source, actually cell "14 x 1", and likewise "1 x 3"
 was actually "3 x 1". The genuine cells 1x14 and 1x3 are different values,
 now present in the shipped matrix alongside the (also genuine, now
@@ -443,7 +452,7 @@ assume that question away.
   database right, if one exists in `ANT`/`SOR`, is an unresolved
   interpretive question, not researched in depth here.
 - No primary CJEU or national judgment addressing facts closely
-  analogous to "four independent parties separately re-transcribe an
+  analogous to "several parties separately re-transcribe an
   already-published table, and a fifth party reconciles them by
   majority vote" was located -- BHB, Fixtures Marketing, and the OPSD/
   OSM precedents above are structurally adjacent, not squarely on

@@ -29,7 +29,7 @@ package dev.ktriz.sufield
  * than only in the provenance doc:
  *
  * - This is a **single authorial voice**, not a majority-reconciled compilation like
- *   [dev.ktriz.core.ContradictionMatrix]'s four-source reconciliation -- the authors themselves
+ *   [dev.ktriz.core.ContradictionMatrix]'s majority reconciliation -- the authors themselves
  *   call this their own "interpretation" of Altshuller-era primary sources, not a verbatim
  *   Altshuller translation.
  * - **`5.1.1`'s numbering anomaly.** The source nests nine further sub-items (`5.1.1.1`-

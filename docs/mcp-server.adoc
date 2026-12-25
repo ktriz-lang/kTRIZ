@@ -86,7 +86,7 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | `malformed_input` (e.g. an invalid `quality`).
 
 | `list_field_types`
-| Lists all 6 classical Su-Field field types with `id`, `symbol`, `labelEn`, `labelDe`, `abbreviation`.
+| Lists the 6 Su-Field field types with `id`, `symbol`, `labelEn`, `labelDe`, `abbreviation` (five of MATChEM plus Gravitational; Acoustic is not modelled).
 | --
 
 | `list_standard_solution_classes`

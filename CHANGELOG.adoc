@@ -6,6 +6,14 @@ without a deprecation period.
 
 == Unreleased
 
+=== Corrections
+
+* Standard solution class 5: the description now matches what the 17 solutions cover (introducing substances and fields, phase transitions, physical effects, substance particles), and the outdated KDoc is rewritten (all 76 solutions are bundled; excessive action is treated by 1.1.6 to 1.1.8).
+* Field types: Acoustic is part of MATRIZ's MATChEM list and is not modelled by `FieldType`; Gravitational is kTRIZ's choice and not part of MATChEM. The earlier statement about "six classical field types" and MATCEMIB is withdrawn.
+* Su-Field direction: KDoc and the documentation example now state that S2 (tool) acts on S1 (object).
+* Contradiction matrix provenance: two of the four transcriptions (ANT, XLS) have a stated common origin, so there are at most three independent voices. This also corrects the earlier entry below that speaks of four independent transcriptions. Data cells are unchanged; the text of `BUNDLED_PROVENANCE` (visible in MCP output) changed.
+* Changed German labels (visible in MCP output): "Aufbau und Zerstörung von Su-Feldern" is now "Aufbau und Zerstörung von Stoff-Feld-Modellen"; "Entwicklung von Su-Feldern" is now "Entwicklung von Stoff-Feld-Modellen"; "Standard-Lösungen für Messen und Erkennen" is now "Standardlösungen für Messen und Erkennen"; "Anwendungsstrategien der Standard-Lösungen" is now "Anwendungsstrategien der Standardlösungen"; "Trennung nach Bedingung (in der Beziehung)" is now "Trennung durch Bedingungswechsel".
+
 === Documentation
 
 * README: the status block describes the v0.4.0 state, and a new "Use as a library" section gives the Maven Central coordinates; `docs/release.adoc` and the documentation table describe the publishing as in use.

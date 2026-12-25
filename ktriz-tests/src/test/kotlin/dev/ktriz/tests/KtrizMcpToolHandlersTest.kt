@@ -1052,7 +1052,7 @@ class KtrizMcpToolHandlersTest :
 
         // -- list_field_types ------------------------------------------------------------------
 
-        "list_field_types returns exactly the 6 classical field types with unique ids and matching symbols" {
+        "list_field_types returns exactly the 6 field types with unique ids and matching symbols" {
             val result = listFieldTypesHandler(null)
             result.isError.shouldBeNull()
             val structured = result.structured()

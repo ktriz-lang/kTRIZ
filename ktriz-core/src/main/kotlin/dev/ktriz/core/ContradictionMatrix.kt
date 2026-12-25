@@ -9,8 +9,9 @@ package dev.ktriz.core
  *
  * This object loads the full classical 39x39 matrix (1248 populated cells) from the bundled
  * classpath resource `contradiction-matrix-1971.csv`, next to this class. That file is
- * kTRIZ's own reconciled compilation of four independent, freely available transcriptions
- * of the classical Altshuller matrix -- never a 1:1 copy of a single source, and never any
+ * kTRIZ's own reconciled compilation of four freely available transcriptions of the classical
+ * Altshuller matrix (two of which, ANT and XLS, have a stated common origin, so at most three
+ * independent voices) -- never a 1:1 copy of a single source, and never any
  * part of the later Matrix 2003/2010/2022 (Darrell Mann/CREAX/Systematic Innovation), which
  * kTRIZ ships and will ship no data from. Full sourcing, the reconciliation method, and
  * known anomalies are documented in `docs/matrix-provenance.adoc`.

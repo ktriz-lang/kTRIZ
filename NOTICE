@@ -12,16 +12,18 @@ and principle lists and, as of 2026-09-02, a full classical 39x39
 contradiction matrix (1248 populated cells).
 
 That matrix is kTRIZ's own reconciled compilation, not a copy of any single
-source: it was assembled from four independent, freely available
-transcriptions of the classical matrix by a documented majority rule (a cell
-is accepted when at least two of the four sources agree on it verbatim), two
-of which are themselves MIT-licensed (Antropocosmist/triz-engineering-solver,
+source: it was assembled from four freely available transcriptions
+of the classical matrix, two of which (ANT, XLS) have a stated common origin,
+so at most three independent voices, by a documented majority rule (a cell
+is accepted when at least two of the four sources agree on it verbatim). Two
+of the four are themselves MIT-licensed (Antropocosmist/triz-engineering-solver,
 sorunokoe/TRIZ-Skills). Full sourcing, the reconciliation method, and known
 anomalies are documented in docs/matrix-provenance.adoc. One of the four
 sources cited its own provenance as "via a MIT-licensed repository" that, on
 verification, in fact carries no licence file at all; kTRIZ does not repeat
 that unverified claim and instead treats that source's licensing as unknown,
-using it only as one voice among four rather than as a standalone basis for
+using it only as one voice among four transcriptions (at most three
+independent) rather than as a standalone basis for
 any cell.
 
 kTRIZ does NOT ship, and will not ship, the Matrix 2003 / Matrix 2010 /
@@ -37,13 +39,13 @@ seam only accepts files shaped like the classical 39-parameter matrix
 file, which addresses 48 parameters, is structurally rejected, not merely
 discouraged.
 
-TRIZ substance-field (Su-Field) analysis -- the six classical field types
-(mechanical, thermal, chemical, electric, magnetic, gravitational) and the
-five-way judgement of a substance-field triangle -- likewise originates with
+TRIZ substance-field (Su-Field) analysis -- the field types and the five-way
+judgement of a substance-field triangle -- likewise originates with
 Altshuller and is treated here under the same public-domain-by-goodwill
-basis as the contradiction matrix. kTRIZ ships only this classical,
-six-field taxonomy, never the later MATCEMIB eight-field extension
-(Belski/Livotov/Mayer) or any other newer or differently attributed
+basis as the contradiction matrix. kTRIZ ships six field types: five of the
+six in MATRIZ's MATChEM list (mechanical, thermal, chemical, electric,
+magnetic) plus gravitational (kTRIZ's choice). Acoustic is part of MATChEM
+but is currently not modelled. kTRIZ ships no newer or differently attributed
 substance-field framework.
 
 The four classical separation principles (in space, in time, upon condition,

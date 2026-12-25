@@ -1,7 +1,8 @@
 # kTRIZ -- classical Altshuller contradiction matrix (39 parameters x 40 principles, 1971/1985)
 # Rows = improving parameter (1..39), columns = worsening parameter (1..39).
 # Own reconciled compilation, see docs/matrix-provenance.adoc and kTRIZ-ADR-0003.
-# Retrieved and reconciled 2026-09-02. Majority rule: >= 2 of 4 independent transcriptions.
+# Retrieved and reconciled 2026-09-02. Majority rule: >= 2 of 4 transcriptions.
+# ANT and XLS have a stated common origin, so there are at most three independent voices.
 # Sources: XLS = "Contradiction Matrix" spreadsheet (Jim Pinto, 1997/2003, freely circulated)
 #          ANT = Antropocosmist/triz-engineering-solver (MIT)
 #          SOR = sorunokoe/TRIZ-Skills (MIT)

@@ -104,8 +104,8 @@ object ContradictionMatrixSource {
 
     /** Provenance note attached to the bundled classical matrix. */
     const val BUNDLED_PROVENANCE: String =
-        "Classical Altshuller 39x39 matrix, kTRIZ in-house reconciliation of four independent " +
-            "transcriptions, 2026-09-02; see docs/matrix-provenance.adoc"
+        "Classical Altshuller 39x39 matrix, kTRIZ in-house reconciliation of four transcriptions " +
+            "(at most three independent), 2026-09-02; see docs/matrix-provenance.adoc"
 
     // Explicit allowlist of URI schemes to reject, checked case-insensitively against
     // whatever precedes the *first* colon in the raw path string -- a deliberate, commented

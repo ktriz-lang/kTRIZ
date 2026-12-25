@@ -210,8 +210,8 @@ made.
 
 * **Single authorial voice, not a multi-source reconciliation.** Unlike
   `contradiction-matrix-1971.csv` (Part A's sibling document,
-  `docs/matrix-provenance.adoc`), which reconciles four independent
-  transcriptions by majority vote, this is one article series by one team of
+  `docs/matrix-provenance.adoc`), which reconciles four
+  transcriptions (at most three independent) by majority vote, this is one article series by one team of
   three authors. No second complete source was cross-checked for the 76-item
   list itself (Part A's rejected candidates -- `sorunokoe/TRIZ-Skills` and
   `Antropocosmist/triz-engineering-solver` -- corroborate the 5-class *split*

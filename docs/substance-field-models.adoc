@@ -25,13 +25,13 @@ val sf = suField {
     quality(INSUFFICIENT)
 }
 
-println("${sf.s1.name} -[${sf.field}]-> ${sf.s2?.name} (${sf.quality})")
+println("${sf.s2?.name} -[${sf.field}]-> ${sf.s1.name} (${sf.quality})")
 ----
 
 Expected output:
 
 ----
-Workpiece -[MECHANICAL]-> Grinding wheel (INSUFFICIENT)
+Grinding wheel -[MECHANICAL]-> Workpiece (INSUFFICIENT)
 ----
 
 `s2` and `field` are nullable on purpose -- classical Su-Field analysis often

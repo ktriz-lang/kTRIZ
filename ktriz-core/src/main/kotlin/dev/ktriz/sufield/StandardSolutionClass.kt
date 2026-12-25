@@ -14,29 +14,29 @@ package dev.ktriz.sufield
  * [dev.ktriz.core.EngineeringParameter]: a closed set, fully known at compile time, with no
  * instance-specific structure beyond id + labels + description + count.
  *
- * ## Deliberately just the 5-class structure, not the 76 individual solutions
+ * ## Classification only -- the 76 solutions live in [StandardSolution]
  *
- * kTRIZ bundles only this coarse classification, never the 76 individual solution texts
- * themselves (nor their finer sub-class groupings, e.g. "1.1 Synthesis" / "1.2 Destruction").
- * A pre-implementation source review found no primary-source-quality transcription of the
- * fine-grained 76-item list: the only complete open-source candidate reads like an
- * LLM-generated agent-skill reference document rather than a transcription of an
- * Altshuller-era primary source, a second candidate is missing 9 of the 76 entries outright,
- * and sub-class assignments diverge between what few sources exist. The 5-class structure
- * itself, by contrast, is stable and independently corroborated by all sources checked,
- * including wiki.matriz.org (MATRIZ). Full sourcing record, rejected candidates and reasons:
- * `docs/standard-solutions-provenance.adoc`. Scope decision: kTRIZ-ADR-0001.
+ * This enum carries only the classification. The 76 individual standard solutions are bundled
+ * in [StandardSolution] (source: `docs/standard-solutions-provenance.adoc`, Part B); the
+ * sub-classes (e.g. "1.1") are not modelled as a type of their own. The 5-class structure is
+ * stable and independently corroborated by all sources checked, including wiki.matriz.org
+ * (MATRIZ). Scope decision: kTRIZ-ADR-0001.
  *
  * ## Relationship to [SuFieldQuality] -- deliberately not modeled in the type system
  *
  * There is a loose, informal correspondence between some of these classes and some
  * [SuFieldQuality] values -- roughly, [SYNTHESIS_AND_DESTRUCTION] concerns triangles judged
  * [SuFieldQuality.INCOMPLETE] or [SuFieldQuality.HARMFUL], and [DEVELOPMENT] concerns ones
- * judged [SuFieldQuality.INSUFFICIENT]. But this correspondence is **not** a documented 1:1
- * mapping in the TRIZ literature: [SuFieldQuality.EXCESSIVE] and [SuFieldQuality.COMPLETE]
- * have no clear counterpart among the 5 classes, and [MEASUREMENT_AND_DETECTION] is
- * orthogonal to quality altogether -- it is about whether a Su-Field serves *measurement*,
- * independent of how complete or effective it is. kTRIZ therefore does **not** provide a
+ * judged [SuFieldQuality.INSUFFICIENT]. Excessive or graded action
+ * ([SuFieldQuality.EXCESSIVE]) is treated by standard solutions 1.1.6 (dosing small amounts
+ * via an excess), 1.1.7 (applying the larger field to a linked element) and 1.1.8 (a pattern
+ * of strong and weak effects at different locations, protected or enhanced by a substance S3),
+ * all in [SYNTHESIS_AND_DESTRUCTION]. But this
+ * correspondence is **not** a documented 1:1 mapping in the TRIZ literature:
+ * [SuFieldQuality.COMPLETE] has no clear counterpart among the 5 classes, and
+ * [MEASUREMENT_AND_DETECTION] is orthogonal to quality altogether -- it is about whether a
+ * Su-Field serves *measurement*, independent of how complete or effective it is. kTRIZ
+ * therefore does **not** provide a
  * `suggestStandardSolutionClass(quality: SuFieldQuality)` function or any other
  * type-system-enforced bridge between the two enums: doing so would present uncertain domain
  * knowledge as false precision, which is exactly the failure mode Typed Domain Grounding
@@ -53,7 +53,7 @@ enum class StandardSolutionClass(
     SYNTHESIS_AND_DESTRUCTION(
         id = 1,
         labelEn = "Building and destruction of Su-Fields",
-        labelDe = "Aufbau und Zerstörung von Su-Feldern",
+        labelDe = "Aufbau und Zerstörung von Stoff-Feld-Modellen",
         description =
             "Addresses an incomplete or harmful Su-Field triangle -- how to build " +
                 "one where none exists, or how to eliminate a harmful effect.",
@@ -62,7 +62,7 @@ enum class StandardSolutionClass(
     DEVELOPMENT(
         id = 2,
         labelEn = "Development of Su-Fields",
-        labelDe = "Entwicklung von Su-Feldern",
+        labelDe = "Entwicklung von Stoff-Feld-Modellen",
         description =
             "Addresses a structurally complete but insufficiently effective " +
                 "Su-Field triangle -- how to strengthen, chain, or better control the effect.",
@@ -80,7 +80,7 @@ enum class StandardSolutionClass(
     MEASUREMENT_AND_DETECTION(
         id = 4,
         labelEn = "Standard solutions for measuring and detecting",
-        labelDe = "Standard-Lösungen für Messen und Erkennen",
+        labelDe = "Standardlösungen für Messen und Erkennen",
         description =
             "Addresses building or improving a Su-Field whose purpose is " +
                 "measurement or detection, independent of that Su-Field's own completeness " +
@@ -90,11 +90,11 @@ enum class StandardSolutionClass(
     APPLICATION_STRATEGIES(
         id = 5,
         labelEn = "Application strategies for standard solutions",
-        labelDe = "Anwendungsstrategien der Standard-Lösungen",
+        labelDe = "Anwendungsstrategien der Standardlösungen",
         description =
-            "Addresses how and in what order to apply Standards 1-4 in practice, " +
-                "including how to transform a physical problem into a Su-Field model in " +
-                "the first place.",
+            "Addresses how to introduce substances and fields (often indirectly or in " +
+                "minimal amounts), how to use phase transitions and physical effects, and " +
+                "how to obtain substance particles by decomposing or joining them.",
         solutionCount = 17,
     ),
     ;
