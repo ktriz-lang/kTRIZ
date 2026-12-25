@@ -1,5 +1,8 @@
 package dev.ktriz.tests
 
+import dev.ktriz.analysis.toMarkdown
+import dev.ktriz.analysis.toText
+import dev.ktriz.analysis.trizAnalysis
 import dev.ktriz.cli.MAX_JSON_RETURN_VALUE_CHARS
 import dev.ktriz.cli.errorJson
 import dev.ktriz.cli.renderReturnValue
@@ -48,6 +51,9 @@ private fun success(
     stdout: String = "",
     type: String? = "kotlin.Any",
 ) = KtrizScriptOutcome.Success(value, type, stdout)
+
+private const val ANALYSIS_SCRIPT =
+    "trizAnalysis(title = \"Bracket\", description = \"Too heavy.\") { idea(title = \"Ribs\") }\n"
 
 @Isolate
 class CliRunResultTest :
@@ -282,6 +288,67 @@ class CliRunResultTest :
                 json.containsKey("model") shouldBe false
                 json.containsKey("modelOmitted") shouldBe false
             }
+        }
+
+        "text mode shows the report of an analysis, unless the script printed" {
+            val shown = cli("run", tempScript(ANALYSIS_SCRIPT).path)
+            shown.exitCode shouldBe 0
+            shown.out shouldContain "TRIZ analysis: Bracket"
+            shown.out shouldContain "Solution ideas"
+
+            val printed = cli("run", tempScript("println(\"own\")\n$ANALYSIS_SCRIPT").path)
+            printed.out.trim() shouldBe "own"
+        }
+
+        "an analysis has returnValue and report in JSON, but no model" {
+            val analysis = trizAnalysis(title = "t", description = "d")
+            val json = successJson(success(analysis))
+            json.keys shouldBe setOf("status", "returnType", "stdout", "report", "returnValue")
+            json.getValue("report").jsonPrimitive.content shouldBe analysis.toMarkdown()
+            json.getValue("returnValue").jsonPrimitive.content shouldBe analysis.toText()
+
+            val model = functionModel { component("c") }
+            listOf(
+                model,
+                contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringParameter.STRENGTH),
+                "x",
+                null,
+            ).forEach { value ->
+                val other = successJson(success(value))
+                other.containsKey("report") shouldBe false
+                other.containsKey("reportOmitted") shouldBe false
+            }
+        }
+
+        "a huge report is omitted with a reason and the return value is cut" {
+            // Backslashes: two characters in Markdown, four bytes in JSON.
+            val names = List(1_000) { Component("\\".repeat(190) + it) }
+            val edges = names.map { FunctionEdge(it, it, FunctionQuality.USEFUL, it.name) }
+            val analysis =
+                trizAnalysis(title = "t", description = "d", functionModel = FunctionModel(names, edges))
+            val json = successJson(success(analysis, stdout = "\u0001".repeat(4 * 1024 * 1024)))
+            json.containsKey("report") shouldBe false
+            json.getValue("reportOmitted").jsonPrimitive.content shouldContain "larger than"
+            json.getValue("returnValueTruncated").jsonPrimitive.boolean shouldBe true
+            (json.toString().toByteArray().size < 8 * 1024 * 1024) shouldBe true
+        }
+
+        "a report that cannot be rendered does not fail the run or echo the script" {
+            val throwing =
+                object : AbstractList<Component>() {
+                    override val size = 1
+
+                    override fun get(index: Int): Component = error("secret")
+
+                    override fun iterator(): Iterator<Component> = error("secret")
+                }
+            val analysis =
+                trizAnalysis(title = "t", description = "d", functionModel = FunctionModel(throwing, emptyList()))
+            val json = successJson(success(analysis))
+            json.getValue("status").jsonPrimitive.content shouldBe "success"
+            val reason = json.getValue("reportOmitted").jsonPrimitive.content
+            reason shouldContain "could not be rendered"
+            reason shouldNotContain "secret"
         }
 
         "a model that cannot be exported is omitted with a reason" {

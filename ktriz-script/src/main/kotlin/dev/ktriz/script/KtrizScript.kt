@@ -16,7 +16,9 @@ import kotlin.script.experimental.jvm.jvm
  * `FunctionQuality`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
  * `FieldType`, `ActionQuality`, `SuFieldQuality`, `StandardSolutionClass`), `dev.ktriz.physical.*`
  * (`physicalContradiction()`, `PhysicalContradiction`, `SeparationPrinciple`),
- * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), and
+ * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), `dev.ktriz.analysis.*`
+ * (`trizAnalysis { }`, `TrizAnalysis`, `ProblemStatement`, `SolutionIdea`, `IdeaOrigin`,
+ * `toText()`, `toMarkdown()`), and
  * `dev.ktriz.render.kuml.*`
  * (`FunctionModel.renderSvg()`, `SuField.renderSvg()`) available without explicit imports.
  *
@@ -82,6 +84,9 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
         "dev.ktriz.physical.*",
         // EvolutionLaw, EvolutionLawGroup -- plain enums, no top-level symbols that could collide.
         "dev.ktriz.evolution.*",
+        // trizAnalysis { }, TrizAnalysis, ProblemStatement, SolutionIdea, IdeaOrigin and the
+        // toText() / toMarkdown() reports -- collision-free against the packages above.
+        "dev.ktriz.analysis.*",
         // FunctionModel.renderSvg() / SuField.renderSvg() -- extension functions, so they need
         // this import to resolve inside a script even though ktriz-render-kuml is already on
         // the classpath (see this object's KDoc above).

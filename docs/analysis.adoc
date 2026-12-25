@@ -1,0 +1,104 @@
+= kTRIZ guide: analyses
+:source-highlighter: rouge
+
+[#analysis]
+== A whole analysis
+
+`trizAnalysis { }` collects the results of one TRIZ session: the problem, optionally a function
+model, the technical and physical contradictions, the Su-Field models and the solution ideas. It is
+on `master` and not part of `v0.4.0`.
+
+* `title` and `description` are required, `functionModel` is optional. All three are named
+  arguments, so there is one of each.
+* Inside the block, `add(...)` takes a finished contradiction, physical contradiction or Su-Field.
+* `idea(...)` records a solution idea with a `title`, an optional `note` and at most one origin:
+  `principle`, `separation` or `standardSolution`. Two origins do not compile. An idea is not
+  linked to a particular contradiction.
+* Lists keep the order of insertion and are not deduplicated.
+
+[source,shell]
+----
+$ cat bracket.ktriz.kts
+trizAnalysis(
+    title = "Lighter bracket",
+    description = "The bracket must lose weight without losing strength.",
+    functionModel = functionModel {
+        useful(from = component("Bracket"), to = component("Motor"), verb = "holds")
+        harmful(from = component("Motor"), to = component("Bracket"), verb = "shakes")
+    },
+) {
+    add(
+        contradiction(
+            improving = EngineeringParameter.WEIGHT_OF_MOVING_OBJECT,
+            worsening = EngineeringParameter.STRENGTH,
+        ),
+    )
+    add(
+        physicalContradiction(
+            element = "Wall",
+            property = "thickness",
+            state = "thin",
+            stateBecause = "weight",
+            oppositeState = "thick",
+            oppositeStateBecause = "strength",
+            separation = SeparationPrinciple.IN_SPACE,
+        ),
+    )
+    add(suField(s1 = "Bracket", s2 = "Motor", field = FieldType.MECHANICAL, quality = ActionQuality.HARMFUL))
+    idea(title = "Ribbed structure", principle = InventivePrinciple.SEGMENTATION)
+    idea(title = "Thick only at the mounting points", separation = SeparationPrinciple.IN_SPACE)
+    idea(title = "Ask the supplier", note = "Is there a lighter alloy?")
+}
+$ ktriz run bracket.ktriz.kts
+----
+
+`ktriz run` prints the report of an analysis that is the last expression of a script which printed
+nothing else.
+
+[#report]
+== Reports
+
+`toText()` gives plain text, `toMarkdown()` gives Markdown. Both take a `TextLanguage` (`EN` by
+default, `DE` for German) and list the recommended principles of every technical contradiction from
+the contradiction matrix. `ktriz run` always shows English; for German or Markdown, end the script
+with the call you want:
+
+[source,kotlin]
+----
+val analysis = trizAnalysis(title = "Leichtere Halterung", description = "Sie ist zu schwer.") {
+    idea(title = "Rippen", principle = InventivePrinciple.SEGMENTATION)
+}
+println(analysis.toText(TextLanguage.DE))
+analysis.toMarkdown(TextLanguage.DE)
+----
+
+This script prints, so `ktriz run` shows what it prints and not the value of the last line.
+
+* Empty sections are left out.
+* In Markdown, texts you wrote are escaped, so they cannot add headings, links or HTML. A bare URL
+  is still turned into a link by GitHub Flavored Markdown.
+* The text report keeps your texts as they are, including control characters. Scripts run without
+  a sandbox anyway.
+* The 76 standard solutions exist in English only, also in the German report.
+* A function model is listed up to 1,000 components and 1,000 functions.
+
+[#analysis-limits]
+== Limits
+
+[cols="3,1"]
+|===
+| Text or list | Limit
+
+| `title` of the analysis and of an idea | 200 characters
+| `description` | 2,000 characters
+| `note` of an idea | 1,000 characters
+| Contradictions, physical contradictions, Su-Field models, ideas | 100 each
+|===
+
+A blank or too long text and a 101st entry throw an `IllegalArgumentException`.
+
+== JSON
+
+There is no JSON format for analyses: the `ktriz-model` format does not know them, and there is no
+MCP tool for them. `ktriz run --output json` puts the English Markdown report into `"report"`
+and the text report into `"returnValue"`, see link:scripting.adoc#report-field[the `report` field].

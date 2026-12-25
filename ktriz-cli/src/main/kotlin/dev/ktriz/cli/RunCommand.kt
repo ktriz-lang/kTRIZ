@@ -1,5 +1,7 @@
 package dev.ktriz.cli
 
+import dev.ktriz.analysis.TrizAnalysis
+import dev.ktriz.analysis.toMarkdown
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.json.KtrizModelJson
 import dev.ktriz.json.ModelDocument
@@ -15,6 +17,7 @@ import dev.ktriz.script.StdoutCapture
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.File
@@ -29,6 +32,7 @@ private const val MAX_JSON_STDOUT_BYTES = 6 * 1024 * 1024
 private const val MAX_JSON_MESSAGE_CHARS = 65_536
 
 // Together with stdout (6 MiB) and returnValue (below 0.4 MiB) the document stays under 8 MiB.
+// An analysis report takes the same budget: a result is a model or an analysis, never both.
 private const val MAX_JSON_MODEL_BYTES = 1024 * 1024
 private const val MAX_MODEL_OMITTED_CHARS = 256
 
@@ -211,6 +215,7 @@ fun successJson(outcome: KtrizScriptOutcome.Success): JsonObject =
         putStdout(stdout, outcome.stdoutTruncated)
         if (!hasReturnValue(outcome)) return@buildJsonObject
         putModel(outcome.returnValue)
+        putReport(outcome.returnValue)
         if (stdout.length > MAX_STDOUT_CHARS_WITH_RETURN_VALUE) {
             put("returnValue", JsonNull)
             put("returnValueTruncated", true)
@@ -243,6 +248,29 @@ private fun JsonObjectBuilder.putModel(value: Any?) {
         } catch (e: Throwable) {
             // The message is not read: it may be script code.
             put("modelOmitted", "the model could not be exported (${e::class.simpleName})")
+        }
+    }
+}
+
+/**
+ * `report` (Markdown, English) if [value] is a [TrizAnalysis], or `reportOmitted` with the reason.
+ * The function model of an analysis may hold lists a script implements itself, hence the same
+ * guards as in [putModel].
+ */
+private fun JsonObjectBuilder.putReport(value: Any?) {
+    if (value !is TrizAnalysis) return
+    withStdoutToStderr {
+        try {
+            val report = JsonPrimitive(value.toMarkdown())
+            // Measured as encoded: a backslash or a quote takes two bytes.
+            if (report.toString().toByteArray(Charsets.UTF_8).size > MAX_JSON_MODEL_BYTES) {
+                put("reportOmitted", "the report is larger than $MAX_JSON_MODEL_BYTES bytes")
+            } else {
+                put("report", report)
+            }
+        } catch (e: Throwable) {
+            // The message is not read: it may be script code.
+            put("reportOmitted", "the report could not be rendered (${e::class.simpleName})")
         }
     }
 }

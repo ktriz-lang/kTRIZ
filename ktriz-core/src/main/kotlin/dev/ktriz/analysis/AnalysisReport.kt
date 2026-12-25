@@ -1,0 +1,348 @@
+package dev.ktriz.analysis
+
+import dev.ktriz.core.Contradiction
+import dev.ktriz.core.EngineeringParameter
+import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.TextLanguage
+import dev.ktriz.core.label
+import dev.ktriz.core.resolve
+import dev.ktriz.core.text
+import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.FieldType
+
+/** Components and functions listed per function model; a model itself has no size limit. */
+private const val MAX_LISTED_MODEL_ENTRIES = 1000
+
+private const val MAX_CAUSE_LENGTH = 200
+
+/**
+ * This analysis as a plain-text report, with the recommended principles of every technical
+ * contradiction. Lines end with `\n`, there is no trailing line break, and empty sections are
+ * left out. Texts you wrote are kept as they are (further lines are indented), so control
+ * characters in them reach a terminal unchanged. Standard solutions are English in both
+ * languages.
+ */
+public fun TrizAnalysis.toText(language: TextLanguage = TextLanguage.EN): String =
+    renderText(this, language) { it.resolve() }
+
+/**
+ * This analysis as a Markdown report, structured like [toText]. Texts you wrote are escaped, so
+ * they cannot add headings, links or HTML. Known limit: GitHub Flavored Markdown still turns a
+ * bare URL into a link.
+ */
+public fun TrizAnalysis.toMarkdown(language: TextLanguage = TextLanguage.EN): String =
+    renderMarkdown(this, language) { it.resolve() }
+
+private fun parameterLabel(
+    parameter: EngineeringParameter,
+    language: TextLanguage,
+): String =
+    when (language) {
+        TextLanguage.EN -> parameter.labelEn
+        TextLanguage.DE -> parameter.labelDe
+    }
+
+private fun separationLabel(
+    principle: SeparationPrinciple,
+    language: TextLanguage,
+): String =
+    when (language) {
+        TextLanguage.EN -> principle.labelEn
+        TextLanguage.DE -> principle.labelDe
+    }
+
+private fun fieldLabel(
+    field: FieldType,
+    language: TextLanguage,
+): String =
+    when (language) {
+        TextLanguage.EN -> field.labelEn
+        TextLanguage.DE -> field.labelDe
+    }
+
+// [escape] is applied to the catalogue texts, not to the "#id" written in front of them.
+private fun principleLine(
+    principle: InventivePrinciple,
+    language: TextLanguage,
+    escape: (String) -> String = { it },
+): String = "#${principle.id} ${escape(principle.label(language))}: ${escape(principle.text(language).summary)}"
+
+private fun originText(
+    origin: IdeaOrigin,
+    language: TextLanguage,
+    escape: (String) -> String = { it },
+): String {
+    val strings = reportStrings(language)
+    return when (origin) {
+        is IdeaOrigin.FromInventivePrinciple ->
+            "${strings.inventivePrinciple} ${principleLine(origin.principle, language, escape)}"
+        is IdeaOrigin.FromSeparationPrinciple ->
+            "${strings.separationPrinciple} #${origin.principle.id} " +
+                escape(separationLabel(origin.principle, language))
+        is IdeaOrigin.FromStandardSolution ->
+            "${strings.standardSolution} ${origin.solution.code} ${escape(origin.solution.labelEn)}"
+    }
+}
+
+/** The principles of one contradiction, or why there are none to show. */
+private sealed interface Recommendation {
+    data class Principles(
+        val principles: List<InventivePrinciple>,
+    ) : Recommendation
+
+    data class Failed(
+        val cause: String,
+    ) : Recommendation
+}
+
+// An external matrix file can fail to load; the rest of the report stays.
+private fun recommend(
+    contradiction: Contradiction,
+    lookup: (Contradiction) -> List<InventivePrinciple>,
+): Recommendation =
+    try {
+        Recommendation.Principles(lookup(contradiction))
+    } catch (e: Exception) {
+        Recommendation.Failed(shortened(e.message ?: e::class.simpleName.orEmpty()))
+    }
+
+private fun shortened(text: String): String {
+    if (text.length <= MAX_CAUSE_LENGTH) return text
+    val end = if (text[MAX_CAUSE_LENGTH - 1].isHighSurrogate()) MAX_CAUSE_LENGTH - 1 else MAX_CAUSE_LENGTH
+    return text.substring(0, end) + "..."
+}
+
+/** The first [MAX_LISTED_MODEL_ENTRIES] entries and the number of those left out. */
+private fun <T> capped(entries: List<T>): Pair<List<T>, Int> {
+    val shown = entries.asSequence().take(MAX_LISTED_MODEL_ENTRIES).toList()
+    return shown to (entries.size - shown.size).coerceAtLeast(0)
+}
+
+internal fun renderText(
+    a: TrizAnalysis,
+    language: TextLanguage,
+    lookup: (Contradiction) -> List<InventivePrinciple>,
+): String {
+    val s = reportStrings(language)
+    val out = StringBuilder()
+
+    // A value of several lines is indented to where it starts.
+    fun line(
+        prefix: String,
+        value: String = "",
+    ) {
+        val continuation = "\n" + " ".repeat(prefix.takeWhile { it == ' ' }.length + 2)
+        val normalized = value.replace("\r\n", "\n").replace('\r', '\n')
+        out.append(prefix).append(normalized.replace("\n", continuation)).append('\n')
+    }
+
+    fun section(title: String) {
+        out.append('\n').append(title).append('\n')
+    }
+
+    // "  1. " for the first line of a numbered entry, blanks of the same width for the others.
+    fun <T> numbered(
+        entries: List<T>,
+        body: (first: String, rest: String, entry: T) -> Unit,
+    ) {
+        entries.forEachIndexed { index, entry ->
+            val first = "  ${index + 1}. "
+            body(first, " ".repeat(first.length), entry)
+        }
+    }
+
+    line("${s.analysis}: ", a.problem.title)
+    section(s.problem)
+    line("  ", a.problem.description)
+
+    val model = a.functionModel
+    if (model != null && (model.components.isNotEmpty() || model.edges.isNotEmpty())) {
+        section(s.functionModel)
+        val (components, moreComponents) = capped(model.components)
+        if (components.isNotEmpty()) {
+            line("  ${s.components}:")
+            components.forEach { line("    - ", it.name) }
+            if (moreComponents > 0) line("    ", s.moreEntries(moreComponents))
+        }
+        val (edges, moreEdges) = capped(model.edges)
+        if (edges.isNotEmpty()) {
+            line("  ${s.functions}:")
+            edges.forEach {
+                line("    - ", "${it.from.name} --${it.verb}--> ${it.to.name} [${s.functionQuality(it.quality)}]")
+            }
+            if (moreEdges > 0) line("    ", s.moreEntries(moreEdges))
+        }
+    }
+
+    if (a.contradictions.isNotEmpty()) {
+        section(s.technicalContradictions)
+        numbered(a.contradictions) { first, rest, c ->
+            val improving = "#${c.improving.id} ${parameterLabel(c.improving, language)}"
+            line("$first${s.improving}: ", improving)
+            line("$rest${s.worsening}: ", "#${c.worsening.id} ${parameterLabel(c.worsening, language)}")
+            when (val recommendation = recommend(c, lookup)) {
+                is Recommendation.Failed -> line("$rest${s.lookupFailed}: ", recommendation.cause)
+                is Recommendation.Principles ->
+                    if (recommendation.principles.isEmpty()) {
+                        line(rest, s.emptyCell)
+                    } else {
+                        line("$rest${s.recommendedPrinciples}:")
+                        recommendation.principles.forEach { line("$rest  ", principleLine(it, language)) }
+                    }
+            }
+        }
+    }
+
+    if (a.physicalContradictions.isNotEmpty()) {
+        section(s.physicalContradictions)
+
+        fun withReason(
+            state: String,
+            reason: String?,
+        ) = if (reason == null) state else "$state (${s.because}: $reason)"
+        numbered(a.physicalContradictions) { first, rest, p ->
+            line("$first${s.element}: ", p.element.name)
+            line("$rest${s.property}: ", p.property)
+            line("$rest${s.state}: ", withReason(p.state, p.stateBecause))
+            line("$rest${s.oppositeState}: ", withReason(p.oppositeState, p.oppositeStateBecause))
+            line("$rest${s.separation}: ", p.separation?.let { separationLabel(it, language) } ?: "-")
+        }
+    }
+
+    if (a.suFields.isNotEmpty()) {
+        section(s.suFields)
+        numbered(a.suFields) { first, rest, f ->
+            line("${first}S1: ", f.s1.name)
+            line("${rest}S2: ", f.s2?.name ?: "-")
+            line("$rest${s.field}: ", f.field?.let { fieldLabel(it, language) } ?: "-")
+            line("$rest${s.quality}: ", s.suFieldQuality(f.quality))
+        }
+    }
+
+    if (a.ideas.isNotEmpty()) {
+        section(s.ideas)
+        numbered(a.ideas) { first, rest, idea ->
+            line(first, idea.title)
+            idea.origin?.let { line("$rest${s.source}: ", originText(it, language)) }
+            idea.note?.let { line("$rest${s.note}: ", it) }
+        }
+    }
+
+    return out.toString().trimEnd()
+}
+
+internal fun renderMarkdown(
+    a: TrizAnalysis,
+    language: TextLanguage,
+    lookup: (Contradiction) -> List<InventivePrinciple>,
+): String {
+    val s = reportStrings(language)
+    // Blocks are separated by one empty line.
+    val blocks = mutableListOf<String>()
+
+    fun list(items: List<String>) {
+        blocks += items.joinToString("\n") { "- $it" }
+    }
+
+    fun field(
+        name: String,
+        value: String,
+    ) = "$name: ${escapeInline(value)}"
+
+    blocks += "# ${s.analysis}: ${escapeInline(a.problem.title)}"
+    blocks += "## ${s.problem}"
+    blocks += escapeBlock(a.problem.description).trim('\n')
+
+    val model = a.functionModel
+    if (model != null && (model.components.isNotEmpty() || model.edges.isNotEmpty())) {
+        blocks += "## ${s.functionModel}"
+        val (components, moreComponents) = capped(model.components)
+        if (components.isNotEmpty()) {
+            blocks += "**${s.components}**"
+            list(components.map { escapeInline(it.name) })
+            if (moreComponents > 0) blocks += s.moreEntries(moreComponents)
+        }
+        val (edges, moreEdges) = capped(model.edges)
+        if (edges.isNotEmpty()) {
+            blocks += "**${s.functions}**"
+            list(
+                edges.map {
+                    "${escapeInline(it.from.name)} → ${escapeInline(it.verb)} → ${escapeInline(it.to.name)} " +
+                        "(${s.functionQuality(it.quality)})"
+                },
+            )
+            if (moreEdges > 0) blocks += s.moreEntries(moreEdges)
+        }
+    }
+
+    if (a.contradictions.isNotEmpty()) {
+        blocks += "## ${s.technicalContradictions}"
+        a.contradictions.forEachIndexed { index, c ->
+            blocks += "### ${s.technicalContradiction} ${index + 1}"
+            val items =
+                mutableListOf(
+                    "${s.improving}: #${c.improving.id} ${escapeInline(parameterLabel(c.improving, language))}",
+                    "${s.worsening}: #${c.worsening.id} ${escapeInline(parameterLabel(c.worsening, language))}",
+                )
+            var principles = emptyList<InventivePrinciple>()
+            when (val recommendation = recommend(c, lookup)) {
+                is Recommendation.Failed -> items += field(s.lookupFailed, recommendation.cause)
+                is Recommendation.Principles -> {
+                    principles = recommendation.principles
+                    items += if (principles.isEmpty()) s.emptyCell else "${s.recommendedPrinciples}:"
+                }
+            }
+            val nested = principles.joinToString("") { "\n  - " + principleLine(it, language, ::escapeInline) }
+            list(items.dropLast(1) + (items.last() + nested))
+        }
+    }
+
+    if (a.physicalContradictions.isNotEmpty()) {
+        blocks += "## ${s.physicalContradictions}"
+        a.physicalContradictions.forEachIndexed { index, p ->
+            fun withReason(
+                state: String,
+                reason: String?,
+            ) = if (reason == null) state else "$state (${s.because}: $reason)"
+            blocks += "### ${s.physicalContradiction} ${index + 1}"
+            list(
+                listOf(
+                    field(s.element, p.element.name),
+                    field(s.property, p.property),
+                    field(s.state, withReason(p.state, p.stateBecause)),
+                    field(s.oppositeState, withReason(p.oppositeState, p.oppositeStateBecause)),
+                    field(s.separation, p.separation?.let { separationLabel(it, language) } ?: "-"),
+                ),
+            )
+        }
+    }
+
+    if (a.suFields.isNotEmpty()) {
+        blocks += "## ${s.suFields}"
+        a.suFields.forEachIndexed { index, f ->
+            blocks += "### ${s.suField} ${index + 1}"
+            list(
+                listOf(
+                    field("S1", f.s1.name),
+                    field("S2", f.s2?.name ?: "-"),
+                    field(s.field, f.field?.let { fieldLabel(it, language) } ?: "-"),
+                    field(s.quality, s.suFieldQuality(f.quality)),
+                ),
+            )
+        }
+    }
+
+    if (a.ideas.isNotEmpty()) {
+        blocks += "## ${s.ideas}"
+        a.ideas.forEach { idea ->
+            blocks += "### ${escapeInline(idea.title)}"
+            idea.origin?.let { list(listOf("${s.source}: ${originText(it, language, ::escapeInline)}")) }
+            idea.note?.let {
+                blocks += "${s.note}:"
+                blocks += escapeBlock(it).trim('\n')
+            }
+        }
+    }
+
+    return blocks.joinToString("\n\n").trimEnd()
+}

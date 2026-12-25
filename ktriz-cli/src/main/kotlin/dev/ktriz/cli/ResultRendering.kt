@@ -1,5 +1,7 @@
 package dev.ktriz.cli
 
+import dev.ktriz.analysis.TrizAnalysis
+import dev.ktriz.analysis.toText
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
@@ -72,6 +74,7 @@ private fun describe(
     when (value) {
         null -> "null"
         is String -> value
+        is TrizAnalysis -> value.toText()
         is Contradiction -> describeContradiction(value)
         is FunctionModel -> describeFunctionModel(value)
         is SuField -> describeSuField(value)

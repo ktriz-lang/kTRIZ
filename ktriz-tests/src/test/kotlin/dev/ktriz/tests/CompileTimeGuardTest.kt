@@ -33,6 +33,33 @@ private val physicalArguments =
     )
 private val goodPhysical = "physicalContradiction(${physicalArguments.values.joinToString(", ")})"
 
+private const val GOOD_ANALYSIS = "trizAnalysis(title = \"t\", description = \"d\")"
+
+private fun inAnalysis(call: String) = "$GOOD_ANALYSIS { $call }"
+
+private val analysisGuards: List<Guard> =
+    listOf(
+        Guard("trizAnalysis without title", "trizAnalysis(description = \"d\")", GOOD_ANALYSIS, "'title'"),
+        Guard("trizAnalysis without description", "trizAnalysis(title = \"t\")", GOOD_ANALYSIS, "'description'"),
+        Guard("positional trizAnalysis", "trizAnalysis(\"t\", \"d\")", GOOD_ANALYSIS, "NamedArgumentsOnly"),
+        Guard("idea without title", inAnalysis("idea()"), inAnalysis("idea(title = \"i\")"), "idea"),
+        Guard(
+            "idea with principle and separation",
+            inAnalysis(
+                "idea(title = \"i\", principle = InventivePrinciple.SEGMENTATION, " +
+                    "separation = SeparationPrinciple.IN_TIME)",
+            ),
+            inAnalysis("idea(title = \"i\", principle = InventivePrinciple.SEGMENTATION)"),
+            "idea",
+        ),
+        Guard(
+            "the TrizAnalysis constructor",
+            "TrizAnalysis(ProblemStatement(\"t\", \"d\"), null, listOf(), listOf(), listOf(), listOf())",
+            GOOD_ANALYSIS,
+            "TrizAnalysis",
+        ),
+    )
+
 private val guards: List<Guard> =
     listOf(
         Guard("positional contradiction", "contradiction($A, $B)", GOOD_CONTRADICTION, "NamedArgumentsOnly"),
@@ -86,6 +113,7 @@ private val guards: List<Guard> =
         Guard("the old suField block", "suField { }", GOOD_SU_FIELD, "'s1'"),
         Guard("the old physicalContradiction block", "physicalContradiction { }", goodPhysical, "'element'"),
     ) +
+        analysisGuards +
         physicalArguments.keys.map { missing ->
             Guard(
                 "physicalContradiction without $missing",

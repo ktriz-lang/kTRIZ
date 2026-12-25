@@ -7,9 +7,9 @@ Part of the link:../README.adoc[kTRIZ] documentation.
 == Running a `.ktriz.kts` script
 
 The module `ktriz-script` compiles and runs `*.ktriz.kts` files. `dev.ktriz.core.*`,
-`dev.ktriz.function.*`, `dev.ktriz.sufield.*`, `dev.ktriz.physical.*`, `dev.ktriz.evolution.*` and
-`dev.ktriz.render.kuml.*` are in scope by default -- no import needed, though
-writing one explicitly (as below) is harmless.
+`dev.ktriz.function.*`, `dev.ktriz.sufield.*`, `dev.ktriz.physical.*`, `dev.ktriz.evolution.*`,
+`dev.ktriz.analysis.*` and `dev.ktriz.render.kuml.*` are in scope by default -- no import needed,
+though writing one explicitly (as below) is harmless.
 
 === Build & run
 
@@ -262,6 +262,15 @@ When the last expression of a script is a contradiction, a physical contradictio
 or a Su-Field, `ktriz run --output json` adds it as `"model"` in the
 link:model-json.adoc#model-json[`ktriz-model` format]; otherwise the field is absent. A model that
 cannot be exported is reported as `"modelOmitted"` with the reason, and the run stays successful.
+
+[#report-field]
+=== The `report` field
+
+When the last expression of a script is an analysis (link:analysis.adoc#analysis[`trizAnalysis`]),
+`ktriz run --output json` adds its English Markdown report as `"report"`; `"returnValue"` carries
+the plain-text report, and there is no `"model"`. A report that takes more than 1 MiB in the
+document, or that cannot be rendered, is left out and `"reportOmitted"` gives the reason; the run
+stays successful.
 
 [#json-limits]
 === JSON mode: limits and special cases

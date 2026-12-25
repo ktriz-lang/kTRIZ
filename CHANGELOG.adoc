@@ -6,6 +6,13 @@ without a deprecation period.
 
 == Unreleased
 
+=== Analyses (trizAnalysis)
+
+* New in `ktriz-core`, package `dev.ktriz.analysis`: `trizAnalysis { }` collects a problem statement, an optional function model, technical and physical contradictions, Su-Field models and solution ideas in a `TrizAnalysis`. An idea has at most one origin (inventive principle, separation principle or standard solution). Texts and lists have size limits.
+* `TrizAnalysis.toText()` and `toMarkdown()` produce a report in English or German with the recommended principles of every technical contradiction. The Markdown report escapes user texts.
+* Scripts can use `trizAnalysis` without imports. `ktriz run` shows the text report; with `--output json` the Markdown report is in the new `report` field, or `reportOmitted` gives the reason.
+* No JSON format and no MCP tool for analyses; the `ktriz-model` format is unchanged. See link:docs/analysis.adoc[docs/analysis.adoc].
+
 === Narrower public API (breaking)
 
 The five published libraries are now built in Kotlin explicit API mode, and declarations that were public only because another kTRIZ module needed them are no longer part of the API. Scripts (`*.ktriz.kts`), the `ktriz-model` format, the MCP tools and the CLI behave as before.
