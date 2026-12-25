@@ -2,6 +2,7 @@ package dev.ktriz.analysis
 
 import dev.ktriz.cause.CauseChain
 import dev.ktriz.core.Contradiction
+import dev.ktriz.core.ContradictionStatement
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
@@ -55,7 +56,10 @@ public sealed interface IdeaOrigin {
 }
 
 /**
- * A solution idea with an optional [note] and an optional [origin].
+ * A solution idea with an optional [note], an optional [origin] and, optionally, the
+ * contradiction it [answers]. [origin] and [answers] are independent of each other. Within a
+ * [TrizAnalysis], [answers] is always equal to an entry of [TrizAnalysis.contradictions] or
+ * [TrizAnalysis.physicalContradictions]; this constructor on its own does not check that.
  *
  * @throws IllegalArgumentException if a text is blank or too long.
  */
@@ -63,6 +67,7 @@ public data class SolutionIdea(
     val title: String,
     val note: String? = null,
     val origin: IdeaOrigin? = null,
+    val answers: ContradictionStatement? = null,
 ) {
     init {
         requireModelText("SolutionIdea.title", title)
@@ -76,6 +81,9 @@ public data class SolutionIdea(
  * [extendedSuFields]), and the solution ideas. Lists keep the order of insertion and are not
  * deduplicated. Built only by [trizAnalysis]; see [toText] and [toMarkdown] for a report. A
  * [CauseChain] is compared by identity, so two analyses with chains of the same texts differ.
+ *
+ * [toString] is the English report of [toText]. It reads the contradiction matrix; a failed lookup
+ * is noted in the report. Use `toText(TextLanguage.DE)` for German.
  */
 @ConsistentCopyVisibility
 public data class TrizAnalysis internal constructor(
@@ -87,4 +95,6 @@ public data class TrizAnalysis internal constructor(
     val suFields: List<SuField>,
     val ideas: List<SolutionIdea>,
     val extendedSuFields: List<ExtendedSuField>,
-)
+) {
+    override fun toString(): String = toText()
+}

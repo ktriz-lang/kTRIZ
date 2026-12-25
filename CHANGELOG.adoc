@@ -6,6 +6,21 @@ without a deprecation period.
 
 == Unreleased
 
+=== Added
+
+* `idea(...)` in `trizAnalysis` takes `answers`, a technical or physical contradiction of the same
+  analysis; `SolutionIdea` has the property `answers`.
+* `ContradictionStatement`, the common type of `Contradiction` and `PhysicalContradiction`.
+* The reports of an analysis name the contradiction an idea answers.
+
+=== Changed
+
+* `toString()` of `TrizAnalysis`, `TrimmingAnalysis` and `CauseChainAnalysis` is the report of
+  `toText()`, so `println` shows a readable result.
+* `add(...)` in `trizAnalysis` returns the value it was given.
+* `SolutionIdea` has a fourth property. `idea(...)` calls stay source compatible, but precompiled
+  Kotlin code is not binary compatible: return types and parameter lists changed.
+
 == v0.5.0 -- 2026-12-25
 
 === Breaking changes and migration

@@ -111,6 +111,7 @@ the target.
 
 In library code, import `dev.ktriz.cause.*`. `causeAnalysis()` returns `rootCauses` and
 `questions` as data; `toText()` returns the report.
+Unreleased, after `v0.5.0`: `println` of the result prints this report too.
 
 [#cause-chains-ends]
 == Where a chain ends

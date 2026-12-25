@@ -11,7 +11,8 @@ import kotlin.script.experimental.jvm.jvm
  *
  * Files with the extension `*.ktriz.kts` are compiled and evaluated using this definition.
  * The [defaultImports] make `dev.ktriz.core.*` (`EngineeringParameter`, `InventivePrinciple`,
- * `Contradiction`, `contradiction()`, `ContradictionMatrix`, `Contradiction.resolve()`),
+ * `Contradiction`, `contradiction()`, `ContradictionStatement`, `ContradictionMatrix`,
+ * `Contradiction.resolve()`),
  * `dev.ktriz.function.*` (`functionModel { }`, `FunctionModel`, `Component`, `FunctionEdge`,
  * `FunctionQuality`, `FunctionModel.trimmingAnalysis()`, `TrimmingAnalysis`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
  * `chainSuField()`, `doubleSuField()`, `ExtendedSuField`, `FieldType`, `ActionQuality`, `SuFieldQuality`,
@@ -72,7 +73,7 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
     }
     defaultImports(
         // EngineeringParameter, InventivePrinciple, Contradiction, contradiction(),
-        // ContradictionMatrix, ContradictionMatrixData, Contradiction.resolve()
+        // ContradictionStatement, ContradictionMatrix, ContradictionMatrixData, Contradiction.resolve()
         "dev.ktriz.core.*",
         // functionModel { }, FunctionModel, FunctionModelBuilder, Component,
         // FunctionEdge, FunctionQuality, FunctionModel.trimmingAnalysis(), TrimmingAnalysis

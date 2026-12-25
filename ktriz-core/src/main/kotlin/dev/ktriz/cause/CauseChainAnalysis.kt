@@ -57,6 +57,9 @@ public data class CauseChainAnalysis internal constructor(
 ) {
     /** A plain-text report in English. */
     public fun toText(): String = renderCauseChainText(this)
+
+    /** The report of [toText]. */
+    override fun toString(): String = toText()
 }
 
 /**

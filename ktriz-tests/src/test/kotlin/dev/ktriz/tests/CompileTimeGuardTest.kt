@@ -116,6 +116,18 @@ private val analysisGuards: List<Guard> =
             GOOD_ANALYSIS,
             "TrizAnalysis",
         ),
+        Guard(
+            "idea answering a Su-Field",
+            inAnalysis("idea(title = \"i\", answers = incompleteSuField($S1))"),
+            inAnalysis("val c = add($GOOD_CONTRADICTION); idea(title = \"i\", answers = c)"),
+            "ContradictionStatement",
+        ),
+        Guard(
+            "a foreign ContradictionStatement",
+            "val own = object : ContradictionStatement {}",
+            "val own: ContradictionStatement = $GOOD_CONTRADICTION",
+            "Shared between kTRIZ modules only",
+        ),
     )
 
 private fun chain(block: String) = "causeChain(\"t\") { $block }"

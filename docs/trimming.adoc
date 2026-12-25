@@ -117,6 +117,7 @@ Kept: Water
 
 The script needs no imports. In library code, import `dev.ktriz.function.trimmingAnalysis`; the
 result holds the same data as the report in `candidates` and `kept`, and `toText()` returns the report.
+Unreleased, after `v0.5.0`: `println` of the result prints this report too.
 
 [#trimming-keep]
 == Components that are no candidates

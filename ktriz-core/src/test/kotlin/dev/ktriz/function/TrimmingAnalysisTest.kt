@@ -311,4 +311,9 @@ class TrimmingAnalysisTest :
             model.trimmingAnalysis(setOf("Water")) shouldBe model.trimmingAnalysis(setOf("Water"))
             model shouldBe copy
         }
+
+        "toString is the text report" {
+            val analysis = purifier().trimmingAnalysis(keep = setOf("Water"))
+            analysis.toString() shouldBe analysis.toText()
+        }
     })

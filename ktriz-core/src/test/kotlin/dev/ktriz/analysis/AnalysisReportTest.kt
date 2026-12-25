@@ -63,6 +63,24 @@ private val small =
 private val summaryEn = segmentation.text(TextLanguage.EN).summary
 private val summaryDe = segmentation.text(TextLanguage.DE).summary
 
+private val wall =
+    physicalContradiction(element = "Wall", property = "thickness", state = "thin", oppositeState = "thick")
+
+private val speedVsStrength =
+    contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringParameter.STRENGTH)
+
+/** Ideas answering the first technical, second technical and first physical contradiction. */
+private val linked =
+    trizAnalysis(title = "t", description = "d") {
+        add(weightVsStrength)
+        add(speedVsStrength)
+        add(weightVsStrength)
+        add(wall)
+        idea(title = "first", answers = weightVsStrength)
+        idea(title = "second", answers = speedVsStrength, note = "n")
+        idea(title = "third", principle = segmentation, answers = wall)
+    }
+
 private fun leak(): CauseChain =
     causeChain("Leak") {
         val frost = rootCause("Frost", end = ChainEnd.NATURAL_PHENOMENON)
@@ -385,5 +403,76 @@ class AnalysisReportTest :
             renderText(small, TextLanguage.EN, fixedLookup) shouldNotContain "Cause chain"
             renderMarkdown(small, TextLanguage.EN, fixedLookup) shouldNotContain "Cause chain"
             renderText(small, TextLanguage.DE, fixedLookup) shouldNotContain "Ursachenkette"
+        }
+
+        "the text report names the contradiction an idea answers" {
+            renderText(linked, TextLanguage.EN, fixedLookup) shouldEndWith
+                """
+                |Solution ideas
+                |  1. first
+                |     Answers: Technical contradiction 1
+                |  2. second
+                |     Answers: Technical contradiction 2
+                |     Note: n
+                |  3. third
+                |     Answers: Physical contradiction 1
+                |     Source: Inventive principle #1 Segmentation: $summaryEn
+                """.trimMargin()
+            renderText(linked, TextLanguage.DE, fixedLookup) shouldEndWith
+                """
+                |Lösungsideen
+                |  1. first
+                |     Antwort auf: Technischer Widerspruch 1
+                |  2. second
+                |     Antwort auf: Technischer Widerspruch 2
+                |     Notiz: n
+                |  3. third
+                |     Antwort auf: Physikalischer Widerspruch 1
+                |     Herkunft: Erfinderisches Prinzip #1 ${segmentation.labelDe}: $summaryDe
+                """.trimMargin()
+        }
+
+        "the Markdown report names the contradiction an idea answers, in one list with the source" {
+            renderMarkdown(linked, TextLanguage.EN, fixedLookup) shouldEndWith
+                """
+                |## Solution ideas
+                |
+                |### first
+                |
+                |- Answers: Technical contradiction 1
+                |
+                |### second
+                |
+                |- Answers: Technical contradiction 2
+                |
+                |Note:
+                |
+                |n
+                |
+                |### third
+                |
+                |- Answers: Physical contradiction 1
+                |- Source: Inventive principle #1 Segmentation: $summaryEn
+                """.trimMargin()
+            renderMarkdown(linked, TextLanguage.DE, fixedLookup) shouldEndWith
+                """
+                |### third
+                |
+                |- Antwort auf: Physikalischer Widerspruch 1
+                |- Herkunft: Erfinderisches Prinzip #1 ${segmentation.labelDe}: $summaryDe
+                """.trimMargin()
+            renderMarkdown(linked, TextLanguage.DE, fixedLookup) shouldContain
+                "- Antwort auf: Technischer Widerspruch 2"
+        }
+
+        "the link stays visible when the matrix lookup fails" {
+            val failing: (Contradiction) -> List<InventivePrinciple> = { error("broken") }
+            renderText(linked, TextLanguage.EN, failing) shouldContain "Answers: Technical contradiction 2"
+            renderMarkdown(linked, TextLanguage.EN, failing) shouldContain "- Answers: Technical contradiction 2"
+        }
+
+        "toString is the English text report" {
+            linked.toString() shouldBe linked.toText()
+            small.toString() shouldBe small.toText()
         }
     })

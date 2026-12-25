@@ -392,6 +392,23 @@ class CliRunResultTest :
             }
         }
 
+        "the report in JSON names the contradiction an idea answers, with the same keys" {
+            val analysis =
+                trizAnalysis(title = "t", description = "d") {
+                    val speed =
+                        add(
+                            contradiction(
+                                improving = EngineeringParameter.SPEED,
+                                worsening = EngineeringParameter.STRENGTH,
+                            ),
+                        )
+                    idea(title = "i", answers = speed)
+                }
+            val json = successJson(success(analysis))
+            json.keys shouldBe setOf("status", "returnType", "stdout", "report", "returnValue")
+            json.getValue("report").jsonPrimitive.content shouldContain "Answers: Technical contradiction 1"
+        }
+
         "a huge report is omitted with a reason and the return value is cut" {
             // Backslashes: two characters in Markdown, four bytes in JSON.
             val names = List(1_000) { Component("\\".repeat(190) + it) }

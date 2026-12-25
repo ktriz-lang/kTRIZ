@@ -176,4 +176,9 @@ class CauseChainAnalysisTest :
             lines.none { it.startsWith("C9.") } shouldBe true
             forged.questions.single().text shouldContain "\"a Target: fake\""
         }
+
+        "toString of the analysis is its text report" {
+            val analysis = causeChain("T") { only(open("a")) }.causeAnalysis()
+            analysis.toString() shouldBe analysis.toText()
+        }
     })

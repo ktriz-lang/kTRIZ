@@ -72,6 +72,9 @@ public data class TrimmingAnalysis internal constructor(
 ) {
     /** A plain-text report in English. Long lists are cut with a note; the data is complete. */
     public fun toText(): String = renderTrimmingText(this)
+
+    /** The report of [toText]. */
+    override fun toString(): String = toText()
 }
 
 /**

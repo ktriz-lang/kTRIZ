@@ -1,5 +1,7 @@
 package dev.ktriz.physical
 
+import dev.ktriz.KtrizInternalApi
+import dev.ktriz.core.ContradictionStatement
 import dev.ktriz.dsl.NamedArgumentsOnly
 import dev.ktriz.function.Component
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
@@ -40,6 +42,7 @@ private fun String.echo(): String = if (length <= ECHO_LIMIT) this else take(ECH
  * @throws IllegalArgumentException if a text is blank or too long, or if [state] and
  * [oppositeState] are the same.
  */
+@OptIn(KtrizInternalApi::class)
 public data class PhysicalContradiction(
     val element: Component,
     val property: String,
@@ -48,7 +51,7 @@ public data class PhysicalContradiction(
     val stateBecause: String? = null,
     val oppositeStateBecause: String? = null,
     val separation: SeparationPrinciple? = null,
-) {
+) : ContradictionStatement {
     init {
         checkText("property", property, MAX_PHYSICAL_TEXT_LENGTH)
         checkText("state", state, MAX_PHYSICAL_TEXT_LENGTH)

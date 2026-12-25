@@ -1,5 +1,6 @@
 package dev.ktriz.core
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.dsl.NamedArgumentsOnly
 
 /**
@@ -19,11 +20,12 @@ import dev.ktriz.dsl.NamedArgumentsOnly
  * DSL-surface design note and live in [dev.ktriz.physical.PhysicalContradiction]; the two
  * classes sit side by side without renaming this one.
  */
+@OptIn(KtrizInternalApi::class)
 @ConsistentCopyVisibility
 public data class Contradiction internal constructor(
     val improving: EngineeringParameter,
     val worsening: EngineeringParameter,
-) {
+) : ContradictionStatement {
     init {
         require(improving != worsening) {
             "A contradiction needs two *different* parameters, but both were " +

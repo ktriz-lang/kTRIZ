@@ -6,6 +6,7 @@ import dev.ktriz.cause.causeAnalysis
 import dev.ktriz.cause.causeIds
 import dev.ktriz.cause.describeGroup
 import dev.ktriz.core.Contradiction
+import dev.ktriz.core.ContradictionStatement
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.TextLanguage
@@ -13,6 +14,7 @@ import dev.ktriz.core.label
 import dev.ktriz.core.resolve
 import dev.ktriz.core.text
 import dev.ktriz.function.oneLine
+import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.sufield.ChainSuField
 import dev.ktriz.sufield.DoubleSuField
@@ -155,6 +157,21 @@ private fun originText(
         is IdeaOrigin.FromStandardSolution ->
             "${strings.standardSolution} ${origin.solution.code} ${escape(origin.solution.labelEn)}"
     }
+}
+
+/** The numbered entry an idea answers, or null if the analysis does not list it. */
+private fun answerText(
+    a: TrizAnalysis,
+    statement: ContradictionStatement,
+    s: ReportStrings,
+): String? {
+    val (name, index) =
+        when (statement) {
+            is Contradiction -> s.technicalContradictionReference to a.contradictions.indexOf(statement)
+            is PhysicalContradiction -> s.physicalContradiction to a.physicalContradictions.indexOf(statement)
+            else -> return null
+        }
+    return if (index < 0) null else "$name ${index + 1}"
 }
 
 /** The principles of one contradiction, or why there are none to show. */
@@ -321,6 +338,7 @@ internal fun renderText(
         section(s.ideas)
         numbered(a.ideas) { first, rest, idea ->
             line(first, idea.title)
+            idea.answers?.let { answerText(a, it, s) }?.let { line("$rest${s.answers}: ", it) }
             idea.origin?.let { line("$rest${s.source}: ", originText(it, language)) }
             idea.note?.let { line("$rest${s.note}: ", it) }
         }
@@ -456,7 +474,12 @@ internal fun renderMarkdown(
         blocks += "## ${s.ideas}"
         a.ideas.forEach { idea ->
             blocks += "### ${escapeInline(idea.title)}"
-            idea.origin?.let { list(listOf("${s.source}: ${originText(it, language, ::escapeInline)}")) }
+            val items =
+                listOfNotNull(
+                    idea.answers?.let { answerText(a, it, s) }?.let { "${s.answers}: $it" },
+                    idea.origin?.let { "${s.source}: ${originText(it, language, ::escapeInline)}" },
+                )
+            if (items.isNotEmpty()) list(items)
             idea.note?.let {
                 blocks += "${s.note}:"
                 blocks += escapeBlock(it).trim('\n')
