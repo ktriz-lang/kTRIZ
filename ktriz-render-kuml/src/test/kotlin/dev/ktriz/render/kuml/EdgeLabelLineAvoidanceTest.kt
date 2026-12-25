@@ -38,10 +38,35 @@ private fun hline(
 private fun FunctionModel.placeOn(
     segments: List<List<Point>>,
     avoidLines: Boolean = true,
+    repair: Boolean = avoidLines,
 ): Map<Int, EdgeLabelPlacement> {
     val plan = computeRenderPlan()
     val geometry = EdgeGeometry(bases = segments.withIndex().associate { it.index to it.value })
-    return placeEdgeLabels(plan.result, geometry, avoidLines)
+    return placeEdgeLabels(plan.result, geometry, avoidLines, repair)
+}
+
+/** The repaired label of edge [index] is no worse than the unrepaired one: not struck, clear of labels, no more line. */
+private fun FunctionModel.shouldBeNoWorseAfterRepair(
+    segments: List<List<Point>>,
+    index: Int,
+) {
+    val geometry = EdgeGeometry(bases = segments.withIndex().associate { it.index to it.value })
+    val inspector = LabelInspector(edges, geometry, lineObstacles(geometry))
+    val before = placeOn(segments, repair = false).getValue(index)
+    val after = placeOn(segments)
+    val p = after.getValue(index)
+    val box = edgeLabelBoxAt(p.text, p.centerX, p.baselineY)
+    inspector.score(index, box).struck shouldBe false
+    p.truncated shouldBe false
+    after.filterKeys { it != index }.values.forEach {
+        box.overlapAreaWith(edgeLabelBoxAt(it.text, it.centerX, it.baselineY)) shouldBe 0f
+    }
+    val obstacles = lineObstacles(geometry)
+    obstacles.lengthInside(box.inflate(LABEL_COLLISION_PAD_PX), index) shouldBeLessThanOrEqualTo
+        obstacles.lengthInside(
+            edgeLabelBoxAt(before.text, before.centerX, before.baselineY).inflate(LABEL_COLLISION_PAD_PX),
+            index,
+        )
 }
 
 private fun stepFor(text: String): Float {
@@ -128,9 +153,10 @@ class EdgeLabelLineAvoidanceTest :
                     val to = if (k == 1) X - halfWidth + 2f else X + 300f
                     hline(c0 + k * step, X - 300f, to)
                 }
-            val placement = fm.placeOn(listOf(own) + lines).getValue(0)
+            val placement = fm.placeOn(listOf(own) + lines, repair = false).getValue(0)
             placement.baselineY shouldBe candidateBaseline(text, MID_Y, 2)
             placement.truncated shouldBe false
+            fm.shouldBeNoWorseAfterRepair(listOf(own) + lines, 0)
         }
 
         "overlap with other labels outweighs line crossing: line-free but overlapped candidates lose" {
@@ -158,8 +184,9 @@ class EdgeLabelLineAvoidanceTest :
             val geometry = EdgeGeometry(bases = segments.withIndex().associate { it.index to it.value })
             val box = edgeLabelBoxAt(text, X, candidateBaseline(text, MID_Y, 0)).inflate(LABEL_COLLISION_PAD_PX)
             fm.lineObstacles(geometry).lengthInside(box, blockerCount) shouldBeGreaterThan LABEL_LINE_EPSILON_PX
-            val placed = fm.placeEdgeLabels(plan.result, geometry)
+            val placed = fm.placeEdgeLabels(plan.result, geometry, repair = false)
             placed.getValue(blockerCount).baselineY shouldBe candidateBaseline(text, MID_Y, 0)
+            fm.shouldBeNoWorseAfterRepair(segments, blockerCount)
             step shouldBeGreaterThan 0f
         }
 

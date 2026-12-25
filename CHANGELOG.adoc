@@ -6,6 +6,10 @@ without a deprecation period.
 
 == Unreleased
 
+=== Verb labels in dense function models
+
+* A verb label that another edge crosses may now move to a nearby place that fewer edges cross. The new place overlaps no other label or node, covers no more of the label's own line than before and is not placed behind a parallel edge. Few crossed labels find such a place; all others stay where they were. A moved label can still be crossed and can still be read as belonging to a crossing edge.
+
 === Extended Su-Field models
 
 * New in `ktriz-core`, package `dev.ktriz.sufield`: `chainSuField()` (standard solution 2.1.1, S3 -F2-> S2 -F1-> S1) and `doubleSuField()` (2.1.2, two fields from S2 on S1), both values of the `ExtendedSuField` interface. Each action has its own quality; incomplete forms do not exist.

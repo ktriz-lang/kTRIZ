@@ -147,6 +147,12 @@ Known limits:
   from 2 to 0 (6 edges), 7 to 6 (12 edges) and 41 to 27 (24 edges). In very dense
   bundles labels still cross lines, and some labels of the 24-edge bundle sit
   a few lines away from their own edge.
+* A crossed label may afterwards move, beside its own line between 20 % and
+  80 % of the route or to another place around the midpoint. It never covers
+  more of its own line there than before. In dense diagrams many labels remain
+  crossed, some stay far from their edge, and a moved label can sit closer to a
+  crossing edge than to its own. A label on a horizontal double or wavy line can
+  be struck through by its own line. Lines drawn later can paint over a label.
 * The route inside the bundle follows the ELK route for the pair, resampled;
   lines can brush the neighbouring node or unrelated edges that ELK routed
   around.

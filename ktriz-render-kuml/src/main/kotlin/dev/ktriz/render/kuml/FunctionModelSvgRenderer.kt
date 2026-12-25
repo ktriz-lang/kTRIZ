@@ -181,11 +181,17 @@ internal class RenderPlan(
     val labels: Map<Int, EdgeLabelPlacement>,
 )
 
-/** Runs layout, edge geometry and label placement; [avoidLines] = `false` reproduces the pre-line-avoidance placement. */
-internal fun FunctionModel.computeRenderPlan(avoidLines: Boolean = true): RenderPlan {
+/**
+ * Runs layout, edge geometry and label placement; [avoidLines] = `false` reproduces the pre-line-avoidance
+ * placement, [repair] = `false` leaves out the repair pass ([repairLabels]).
+ */
+internal fun FunctionModel.computeRenderPlan(
+    avoidLines: Boolean = true,
+    repair: Boolean = avoidLines,
+): RenderPlan {
     val result = ElkLayoutEngine().layout(graph = toLayoutGraph(LayoutHints.DEFAULT), hints = LayoutHints.DEFAULT)
     val geometry = computeEdgeBases(result)
-    return RenderPlan(result, geometry, placeEdgeLabels(result, geometry, avoidLines))
+    return RenderPlan(result, geometry, placeEdgeLabels(result, geometry, avoidLines, repair))
 }
 
 /**
@@ -316,6 +322,10 @@ private const val LABEL_TRUNCATE_WIDTH_FACTOR = 0.6f
  * Greedy order still applies: later labels see earlier ones only as boxes, not as lines.
  * [avoidLines] = `false` reproduces the previous placement exactly (tests/measurement only).
  *
+ * With [repair], one local repair pass follows ([repairLabels]): a label that a foreign line still
+ * crosses may move beside its route or to another level around the midpoint. It never runs without
+ * line avoidance.
+ *
  * Multiple edges between the same pair already bow apart so their *lines* stay individually
  * visible (see [computeEdgeBases]), but text width usually exceeds the bow spacing, so verb
  * labels would still collide with each other or with neighbouring lines without this search. A self-loop's
@@ -326,6 +336,7 @@ internal fun FunctionModel.placeEdgeLabels(
     result: LayoutResult,
     geometry: EdgeGeometry,
     avoidLines: Boolean = true,
+    repair: Boolean = avoidLines,
 ): Map<Int, EdgeLabelPlacement> {
     val bases = geometry.bases
     val obstacles = if (avoidLines) lineObstacles(geometry) else emptyList()
@@ -399,7 +410,7 @@ internal fun FunctionModel.placeEdgeLabels(
         placed += edgeLabelBoxAt(finalText, mid.x, finalY).inflate(LABEL_COLLISION_PAD_PX)
         out[index] = EdgeLabelPlacement(text = finalText, truncated = truncated, centerX = mid.x, baselineY = finalY)
     }
-    return out
+    return if (avoidLines && repair) repairLabels(result, geometry, obstacles, out) else out
 }
 
 private fun renderNode(
