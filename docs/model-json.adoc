@@ -31,7 +31,7 @@ Every document is one JSON object with these three fields.
 | `kind` | string | `contradiction`, `physical_contradiction`, `function_model` or `su_field`
 |===
 
-Chain and double Su-Field models (unreleased, see
+Chain and double Su-Field models (see
 link:substance-field-models.adoc#extended-su-field[Chain and double Su-Field models]) are not part
 of the format: `ktriz run --output json` adds no `model` and no `modelOmitted` for them.
 
@@ -144,7 +144,7 @@ exit code `1` and nothing on stdout.
 
 == Library use
 
-The module `ktriz-json` is new and not part of `v0.4.0`; it is available from the next release.
+The module `ktriz-json` is on Maven Central since `v0.5.0`.
 
 [source,kotlin]
 ----

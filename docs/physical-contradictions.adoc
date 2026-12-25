@@ -7,7 +7,7 @@ Part of the link:../README.adoc[kTRIZ] documentation.
 == Physical contradictions
 
 A physical contradiction says that one property of one element must be in two
-opposite states at once. `physicalContradiction()` records it (function syntax, unreleased, not in 0.4.0); the analyst may
+opposite states at once. `physicalContradiction()` records it (function syntax since v0.5.0); the analyst may
 declare which of the four classical `SeparationPrinciple` values (`IN_SPACE`,
 `IN_TIME`, `UPON_CONDITION`, `ON_SYSTEM_LEVEL`) is meant to resolve it:
 
@@ -25,7 +25,7 @@ val pc = physicalContradiction(
 ----
 
 All arguments must be named; a missing one of `element`, `property`, `state` and `oppositeState`
-is a compile error (unreleased, not in 0.4.0).
+is a compile error (since v0.5.0).
 
 What is checked: all texts are non-blank and bounded (200 characters, 500 for
 the `because` texts), and the two states are *different* (trimmed, case-insensitive).

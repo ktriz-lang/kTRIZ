@@ -10,7 +10,8 @@ A third small DSL, `suField()` and `incompleteSuField()`, models TRIZ substance-
 object substance S1, optionally acted on by a second substance S2 through a
 field, judged overall by one of five qualities.
 
-NOTE: The function syntax below is unreleased, not in 0.4.0.
+NOTE: The function syntax below is available since v0.5.0; v0.4.0 used builder blocks (see the
+migration in the link:../CHANGELOG.adoc[CHANGELOG]).
 
 [source,kotlin]
 ----
@@ -36,7 +37,7 @@ Grinding wheel -[MECHANICAL]-> Workpiece (INSUFFICIENT)
 
 All arguments must be named, so that nothing depends on their position.
 
-(Unreleased, not in 0.4.0.) `SuField` is a sealed class with four shapes. A complete triangle
+`SuField` is a sealed class with four shapes. A complete triangle
 (`suField(s1, s2, field, quality)`) has all four arguments, and `quality` is an `ActionQuality`
 (`COMPLETE`, `INSUFFICIENT`, `EXCESSIVE`, `HARMFUL`), because judging an effect's strength or
 harmfulness presupposes a structurally complete triangle. Classical Su-Field analysis often starts
@@ -146,7 +147,7 @@ paper rectangle can be switched off with
 [#extended-su-field]
 == Chain and double Su-Field models
 
-(Unreleased, not in 0.4.0.) Two models with a second field, both complete: each of the two actions
+(Since v0.5.0.) Two models with a second field, both complete: each of the two actions
 has its own `ActionQuality`, and there is no overall judgement. Neither is a bridge to a
 `StandardSolution`; the names only say which of the 76 standard solutions the shape comes from.
 

@@ -12,10 +12,10 @@ plugins {
 
 allprojects {
     group = "dev.ktriz"
-    version = "0.4.0"
+    version = "0.5.0"
 }
 
-// Maven Central publishing (prepared, nothing published yet -- see docs/release.adoc).
+// Maven Central publishing (since v0.4.0, see docs/release.adoc).
 // Whitelist, not blacklist: only these modules are published, so a new module can never be
 // published by accident. ktriz-cli and ktriz-tests are deliberately absent.
 val publishedModules: Map<String, String> =
@@ -43,6 +43,10 @@ fun Project.configureKtrizPublishing(pomDescription: String) {
     }
     extra[ktrizPublishingConfiguredMarker] = true
     apply(plugin = "com.vanniktech.maven.publish")
+    // Every published JAR carries the licence and the NOTICE (matrix provenance).
+    tasks.withType<Jar>().configureEach {
+        metaInf { from(rootProject.files("LICENSE", "NOTICE")) }
+    }
     configure<MavenPublishBaseExtension> {
         publishToMavenCentral(automaticRelease = true)
         // Sign only when a key is supplied (CI); local publishToMavenLocal works without one.

@@ -6,68 +6,20 @@ without a deprecation period.
 
 == Unreleased
 
-=== Verb labels in dense function models
+== v0.5.0 -- 2026-12-25
 
-* A verb label that another edge crosses may now move to a nearby place that fewer edges cross. The new place overlaps no other label or node, covers no more of the label's own line than before and is not placed behind a parallel edge. Few crossed labels find such a place; all others stay where they were. A moved label can still be crossed and can still be read as belonging to a crossing edge.
+=== Breaking changes and migration
 
-=== Extended Su-Field models
+Scripts that build a Su-Field or a physical contradiction with the old builder blocks, or call `contradiction` with positional arguments, no longer compile: see the migration below. Kotlin code that used one of the removed declarations needs the listed replacement. The `ktriz-model` format (version 1) is new in this release.
 
-* New in `ktriz-core`, package `dev.ktriz.sufield`: `chainSuField()` (standard solution 2.1.1, S3 -F2-> S2 -F1-> S1) and `doubleSuField()` (2.1.2, two fields from S2 on S1), both values of the `ExtendedSuField` interface. Each action has its own quality; incomplete forms do not exist.
-* `renderSvg()` draws both. Scripts can use them without imports, and `ktriz run` shows them.
-* `trizAnalysis` takes them with `add`; `TrizAnalysis` has the new list `extendedSuFields`, and the reports have a section for it in English and German.
-* The `ktriz-model` format is unchanged: they are not exported, and there is no MCP tool for them. See link:docs/substance-field-models.adoc#extended-su-field[Chain and double Su-Field models].
-
-=== Cause chains
-
-* New in `ktriz-core`, package `dev.ktriz.cause`: `causeChain(target) { }` records a cause-effect chain from one target disadvantage with AND and OR down to root causes; circles cannot be expressed. `CauseChain.causeAnalysis()` lists the root causes with their paths (at most 5 each) and one question per cause for finding a key disadvantage. It selects none.
-* `trizAnalysis` takes an optional `causeChain`; the reports show it in English or German.
-* Scripts can use it without imports, and `ktriz run` shows the report.
-* New MCP tool `analyze_cause_chain` (now sixteen tools).
-* The `ktriz-model` format is unchanged. See link:docs/cause-chains.adoc[docs/cause-chains.adoc].
-
-=== Trimming on function models
-
-* New in `ktriz-core`, package `dev.ktriz.function`: `FunctionModel.trimmingAnalysis(keep)` lists ranked trimming candidates with the functions that need a new carrier, the questions of the trimming rules A, B and C, possible carriers and the functions that fall away. It decides nothing. `TrimmingAnalysis.toText()` gives an English report.
-* Scripts can use it without imports, and `ktriz run` shows the report.
-* New MCP tool `analyze_trimming`.
-* The `ktriz-model` format is unchanged. See link:docs/trimming.adoc[docs/trimming.adoc].
-
-=== Analyses (trizAnalysis)
-
-* New in `ktriz-core`, package `dev.ktriz.analysis`: `trizAnalysis { }` collects a problem statement, an optional function model and cause chain, technical and physical contradictions, Su-Field models and solution ideas in a `TrizAnalysis`. An idea has at most one origin (inventive principle, separation principle or standard solution). Texts and lists have size limits.
-* `TrizAnalysis.toText()` and `toMarkdown()` produce a report in English or German with the recommended principles of every technical contradiction. The Markdown report escapes user texts.
-* Scripts can use `trizAnalysis` without imports. `ktriz run` shows the text report; with `--output json` the Markdown report is in the new `report` field, or `reportOmitted` gives the reason.
-* No JSON format and no MCP tool for analyses; the `ktriz-model` format is unchanged. See link:docs/analysis.adoc[docs/analysis.adoc].
-
-=== Narrower public API (breaking)
-
-The five published libraries are now built in Kotlin explicit API mode, and declarations that were public only because another kTRIZ module needed them are no longer part of the API. Scripts (`*.ktriz.kts`), the `ktriz-model` format, the MCP tools and the CLI behave as before.
-
-Removed from the public API (now `internal`):
-
-* `ktriz-core`: `InventivePrincipleTexts`; `ContradictionMatrixSource.resolve`, `ContradictionMatrixSource.Resolved`, `BUNDLED_RESOURCE_NAME` and `BUNDLED_PROVENANCE`; the constructor of `FunctionModelBuilder`.
-* `ktriz-json`: the constructor of `ModelFormatException`.
-* `ktriz-mcp`:
-** session: `runSession`.
-** tool handlers: `buildFunctionModelHandler`, `buildPhysicalContradictionHandler`, `buildSuFieldHandler`, `checkScriptHandler`, `listEngineeringParametersHandler`, `listEvolutionLawsHandler`, `listFieldTypesHandler`, `listInventivePrinciplesHandler`, `listSeparationPrinciplesHandler`, `listStandardSolutionClassesHandler`, `lookupStandardSolutionHandler`, `renderFunctionModelSvgHandler`, `renderSuFieldSvgHandler`, `resolveContradictionHandler`, and the matching `register...Tool` functions.
-** limits: `MAX_STRING_FIELD_LENGTH`, `MAX_ECHOED_VALUE_LENGTH`, `MAX_SUGGESTIONS`, `MAX_NAME_LENGTH`, `MAX_COMPONENTS`, `MAX_EDGES`, `MAX_RENDER_COMPONENTS`, `MAX_RENDER_EDGES`, `MAX_RENDER_TOTAL_NAME_CHARS`, `MAX_SVG_OUTPUT_CHARS`, `MAX_CONCURRENT_RENDERS`, `RENDER_TIMEOUT_MS`, `MAX_CHECK_SOURCE_CHARS`, `MAX_CHECK_DIAGNOSTICS`, `MAX_CHECK_MESSAGE_CHARS`, `MAX_CONCURRENT_CHECKS`, `CHECK_TIMEOUT_MS`.
-** guards and errors: `guardedCheck`, `CheckWorkerOutcome`, `checkWorkerCommand`, `guardedRender`, `RenderOutcome`, `RenderFailedException`, `ToolInputException`, `requireBoundedString`, `mcpToolCall`, the `...Error` result factories (`malformedInputError`, `selfContradictionError`, `internalError`, `parameterResolutionErrors`, `renderTimeoutError`, `renderBusyError`, `renderOutputTooLargeError`, `checkTimeoutError`, `checkBusyError`, `checkFailedError`, `unknownPrincipleError`, `unknownStandardSolutionError`), `suggestParameters`, `suggestPrinciples`.
-
-Public only with `@OptIn(KtrizInternalApi::class)`. These are shared between kTRIZ modules and may change or vanish in any release:
-
-* `ktriz-script`: `StdoutCapture`, `CapturedStdout`, `MAX_CAPTURED_STDOUT_BYTES` and `KtrizScriptHost.eval(path, capture)`.
-* `ktriz-mcp`: `KTRIZ_MCP_VERSION`, `matrixLoadFailure`, `runMcpServerProcess`, `echoSafe`, `ParameterResolution`, `resolveParameter`, `PrincipleResolution`, `resolvePrinciple`, `suggestionsFor`, `diagnosticsTruncated`, `diagnosticsJson`, `compilationErrorText`, the `toJson()` and `toDescribedJson` extensions, and the `main` function of the script-check worker.
-
-Replacements: use `buildServer()` and call the MCP tools instead of the handlers; use `ContradictionMatrix` (or `ContradictionMatrixSource.bundled()` / `fromFile()`) instead of `resolve()`; use `InventivePrinciple.text()` instead of `InventivePrincipleTexts`.
-
-=== Invalid models no longer compile (breaking)
+==== Invalid models no longer compile
 
 * `suField` takes named arguments, all four required; incomplete triangles use `incompleteSuField`. `SuField` is a sealed class; `SuFieldBuilder` is gone. New `ActionQuality`, `SuField.of`.
 * `physicalContradiction` takes named arguments; `PhysicalContradictionBuilder` is gone.
 * `contradiction` rejects positional arguments; the `Contradiction` constructor and `copy` are no longer public.
-* Unchanged: the `ktriz-model` JSON format (version 1), MCP tool inputs and the model rules.
+* Unchanged: MCP tool inputs and the model rules.
 
-==== Migration
+===== Migration
 
 A complete Su-Field. Before:
 
@@ -125,10 +77,71 @@ After:
 contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringParameter.STRENGTH)
 ----
 
+==== Narrower public API
+
+The published libraries are now built in Kotlin explicit API mode, and declarations that were public only because another kTRIZ module needed them are no longer part of the API. The narrowing itself does not change how scripts (`*.ktriz.kts`), the MCP tools or the CLI behave. The lists below compare with v0.4.0; helpers that are new in this release and internal are not listed.
+
+Removed from the public API (now `internal`):
+
+* `ktriz-core`: `ContradictionMatrixSource.resolve`, `ContradictionMatrixSource.Resolved`, `BUNDLED_RESOURCE_NAME` and `BUNDLED_PROVENANCE`; the constructor of `FunctionModelBuilder`.
+* `ktriz-mcp`:
+** session: `runSession`.
+** tool handlers: `buildFunctionModelHandler`, `buildPhysicalContradictionHandler`, `buildSuFieldHandler`, `listEngineeringParametersHandler`, `listEvolutionLawsHandler`, `listFieldTypesHandler`, `listInventivePrinciplesHandler`, `listSeparationPrinciplesHandler`, `listStandardSolutionClassesHandler`, `lookupStandardSolutionHandler`, `renderFunctionModelSvgHandler`, `renderSuFieldSvgHandler`, `resolveContradictionHandler`, and the matching `register...Tool` functions.
+** limits: `MAX_STRING_FIELD_LENGTH`, `MAX_ECHOED_VALUE_LENGTH`, `MAX_SUGGESTIONS`, `MAX_NAME_LENGTH`, `MAX_COMPONENTS`, `MAX_EDGES`, `MAX_RENDER_COMPONENTS`, `MAX_RENDER_EDGES`, `MAX_RENDER_TOTAL_NAME_CHARS`, `MAX_SVG_OUTPUT_CHARS`, `MAX_CONCURRENT_RENDERS`, `RENDER_TIMEOUT_MS`.
+** guards and errors: `guardedRender`, `RenderOutcome`, `ToolInputException`, `requireBoundedString`, `mcpToolCall` and the error result factories (`malformedInputError`, `selfContradictionError`, `internalError`, `parameterResolutionErrors`, `renderTimeoutError`, `renderBusyError`, `renderOutputTooLargeError`, `unknownStandardSolutionError`).
+
+Public only with `@OptIn(KtrizInternalApi::class)`. These are shared between kTRIZ modules and may change or vanish in any release: `KTRIZ_MCP_VERSION`, `echoSafe`, `ParameterResolution`, `resolveParameter` and the `toJson()` extensions in `ktriz-mcp`.
+
+Changed signatures and members:
+
+* `SuField` no longer has a constructor, `copy` or destructuring of its own; these are on its subclasses `Complete`, `ObjectOnly`, `WithoutField` and `WithoutSecondSubstance`.
+* `KtrizScriptOutcome.Success` and `KtrizScriptOutcome.RuntimeError` have the new property `stdoutTruncated` (binary incompatible).
+
+Replacements: use `buildServer()` and call the MCP tools instead of the handlers; use `ContradictionMatrix` (or `ContradictionMatrixSource.bundled()` / `fromFile()`) instead of `resolve()`.
+
+==== Stricter input and changed behaviour
+
+* Model texts: `Component.name` and `FunctionEdge.verb` must be neither blank nor longer than 200 characters (new constant `MAX_MODEL_TEXT_LENGTH`); the DSL, the constructors and `copy()` throw `IllegalArgumentException`.
+* Matrix files: the matrix parser is stricter. Ids consist of the ASCII digits only (no sign), duplicate principle ids are compared as numbers (`8 08` is rejected), the header row is only allowed as the first non-comment line, and only one leading byte-order mark is ignored.
+* Command line: in text mode, `ktriz run` errors are written to stderr, no longer to stdout.
+
+=== Verb labels in dense function models
+
+* A verb label that another edge crosses may now move to a nearby place that fewer edges cross. The new place overlaps no other label or node, covers no more of the label's own line than before and is not placed behind a parallel edge. Few crossed labels find such a place; all others stay where they were. A moved label can still be crossed and can still be read as belonging to a crossing edge.
+
+=== Extended Su-Field models
+
+* New in `ktriz-core`, package `dev.ktriz.sufield`: `chainSuField()` (standard solution 2.1.1, S3 -F2-> S2 -F1-> S1) and `doubleSuField()` (2.1.2, two fields from S2 on S1), both values of the `ExtendedSuField` interface. Each action has its own quality; incomplete forms do not exist.
+* `renderSvg()` draws both. Scripts can use them without imports, and `ktriz run` shows them.
+* `trizAnalysis` takes them with `add`; `TrizAnalysis` has the new list `extendedSuFields`, and the reports have a section for it in English and German.
+* The `ktriz-model` format does not cover them: they are not exported, and there is no MCP tool for them. See link:docs/substance-field-models.adoc#extended-su-field[Chain and double Su-Field models].
+
+=== Cause chains
+
+* New in `ktriz-core`, package `dev.ktriz.cause`: `causeChain(target) { }` records a cause-effect chain from one target disadvantage with AND and OR down to root causes; circles cannot be expressed. `CauseChain.causeAnalysis()` lists the root causes with their paths (at most 5 each) and one question per cause for finding a key disadvantage. It selects none.
+* `trizAnalysis` takes an optional `causeChain`; the reports show it in English or German.
+* Scripts can use it without imports, and `ktriz run` shows the report.
+* New MCP tool `analyze_cause_chain` (sixteen tools in this release, three more than in v0.4.0).
+* The `ktriz-model` format does not cover cause chains. See link:docs/cause-chains.adoc[docs/cause-chains.adoc].
+
+=== Trimming on function models
+
+* New in `ktriz-core`, package `dev.ktriz.function`: `FunctionModel.trimmingAnalysis(keep)` lists ranked trimming candidates with the functions that need a new carrier, the questions of the trimming rules A, B and C, possible carriers and the functions that fall away. It decides nothing. `TrimmingAnalysis.toText()` gives an English report.
+* Scripts can use it without imports, and `ktriz run` shows the report.
+* New MCP tool `analyze_trimming`.
+* The `ktriz-model` format does not cover trimming analyses. See link:docs/trimming.adoc[docs/trimming.adoc].
+
+=== Analyses (trizAnalysis)
+
+* New in `ktriz-core`, package `dev.ktriz.analysis`: `trizAnalysis { }` collects a problem statement, an optional function model and cause chain, technical and physical contradictions, Su-Field models and solution ideas in a `TrizAnalysis`. An idea has at most one origin (inventive principle, separation principle or standard solution). Texts and lists have size limits.
+* `TrizAnalysis.toText()` and `toMarkdown()` produce a report in English or German with the recommended principles of every technical contradiction. The Markdown report escapes user texts.
+* Scripts can use `trizAnalysis` without imports. `ktriz run` shows the text report; with `--output json` the Markdown report is in the new `report` field, or `reportOmitted` gives the reason.
+* No JSON format and no MCP tool for analyses. See link:docs/analysis.adoc[docs/analysis.adoc].
+
 === Checking scripts without running them
 
-* New `ktriz check <script.ktriz.kts> [--output json]` and MCP tool `check_script` (now fourteen tools): compile only, nothing is executed. `check_script` compiles in a child process with a heap limit, a 30 s deadline and at most two at a time.
-* API: `KtrizScriptHost.check`/`checkSource`, `KtrizCheckOutcome`, code `KTRIZ-S-004`; in `ktriz-mcp` `guardedCheck`, `suggestionsFor` and `diagnosticsJson`.
+* New `ktriz check <script.ktriz.kts> [--output json]` and MCP tool `check_script` (one of the new tools): compile only, nothing is executed. `check_script` compiles in a child process with a heap limit, a 30 s deadline and at most two at a time.
+* API: `KtrizScriptHost.check`/`checkSource`, `KtrizCheckOutcome`, code `KTRIZ-S-004`.
 * `ktriz-mcp` now depends on `ktriz-script`: its POM brings the embedded Kotlin compiler and the distribution grows from about 22 MB to about 80 MB.
 
 === Model JSON
@@ -140,7 +153,7 @@ contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringPar
 === Inventive principles
 
 * Every one of the 40 principles now has a summary, actions and examples in English and German. All texts are original wording written for kTRIZ.
-* API: `TextLanguage`, `PrincipleText`, `InventivePrincipleTexts`, `InventivePrinciple.text(language)` and `InventivePrinciple.label(language)`; in `ktriz-mcp` `resolvePrinciple`, `suggestPrinciples` and `toDescribedJson`.
+* API in `ktriz-core`: `TextLanguage`, `PrincipleText`, `InventivePrinciple.text(language)` and `InventivePrinciple.label(language)`.
 * CLI: new `ktriz principle <id|symbol|name> [--lang en|de] [--output json]`. `ktriz resolve` prints the summary under each principle; the JSON of `resolve` and `list principles` gains `summary`.
 * MCP: `list_inventive_principles` returns summaries and accepts `language`, `detail` and `principle`; `resolve_contradiction` accepts `language` and returns `summary`, `actions` and `examples` per principle. Existing fields are unchanged.
 
@@ -155,11 +168,9 @@ contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringPar
 
 === Robustness
 
-* **Breaking:** `Component.name` and `FunctionEdge.verb` must be neither blank nor longer than 200 characters (new constant `MAX_MODEL_TEXT_LENGTH`); the DSL, the constructors and `copy()` throw `IllegalArgumentException`.
-* **Breaking:** the matrix parser is stricter. Ids consist of the ASCII digits only (no sign), duplicate principle ids are compared as numbers (`8 08` is rejected), the header row is only allowed as the first non-comment line, and only one leading byte-order mark is ignored.
 * MCP: a render cancelled before it started no longer leaks one of the two render permits.
 * MCP: every `Throwable` in a tool call, `Error`s included, becomes `internal_error` (class name only in the response); the cause and stack trace are logged to stderr. A renderer `Error` arrives as `RenderFailedException`.
-* `ktriz mcp` and `ktriz-mcp` abort the start with exit code 1 and a message on stderr when the contradiction matrix cannot be loaded. New public API in `ktriz-mcp`: `runMcpServerProcess()`, `matrixLoadFailure()`.
+* `ktriz mcp` and `ktriz-mcp` abort the start with exit code 1 and a message on stderr when the contradiction matrix cannot be loaded.
 * Script host: captured stdout is limited to 6 MiB (`StdoutCapture`, `stdoutTruncated`); errors such as `StackOverflowError` and exceptions with a throwing `message` are reported as runtime errors.
 * `ktriz run --output json`: a script that ends the process (`exitProcess`, `System.exit`) now yields one error document with `exitCalled: true` and exit code 1, also for `exitProcess(0)`. New fields `stdoutTruncated` and `messageTruncated` (the runtime error message is cut at 65,536 characters). Output of threads the script leaves behind goes to stderr.
 
@@ -168,10 +179,8 @@ contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringPar
 * New: `ktriz list <parameters|principles|fields|separations|laws|solutions>` and `ktriz resolve --improving <parameter> --worsening <parameter>`, both with `--lang en|de` and `--output json`; `ktriz --version`, `-h`/`--help` after subcommands. A malformed invocation now names its cause.
 * `ktriz run` shows the value of the last expression in readable form when the script printed nothing, and says so when there is nothing to show. The output of a script that prints is unchanged.
 * `--output json` has new, additive fields: `returnValue` (and `returnValueTruncated`) on success, `suggestions` per compile diagnostic.
-* **Behaviour change:** in text mode, `ktriz run` errors are written to stderr, no longer to stdout.
 * Misspelt engineering parameters get "Did you mean" suggestions.
 * MCP: parameter suggestions are computed differently (typo distance, German labels, no plain substring hits); an id outside `1..39` carries a `message` and an empty suggestion list.
-* New public API in `ktriz-mcp`: `suggestParameters(input)`.
 
 === Corrections
 
@@ -181,9 +190,14 @@ contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringPar
 * Contradiction matrix provenance: two of the four transcriptions (ANT, XLS) have a stated common origin, so there are at most three independent voices. This also corrects the earlier entry below that speaks of four independent transcriptions. Data cells are unchanged; the text of `BUNDLED_PROVENANCE` (visible in MCP output) changed.
 * Changed German labels (visible in MCP output): "Aufbau und Zerstörung von Su-Feldern" is now "Aufbau und Zerstörung von Stoff-Feld-Modellen"; "Entwicklung von Su-Feldern" is now "Entwicklung von Stoff-Feld-Modellen"; "Standard-Lösungen für Messen und Erkennen" is now "Standardlösungen für Messen und Erkennen"; "Anwendungsstrategien der Standard-Lösungen" is now "Anwendungsstrategien der Standardlösungen"; "Trennung nach Bedingung (in der Beziehung)" is now "Trennung durch Bedingungswechsel".
 
+=== Distribution
+
+* The GitHub release carries the command-line distribution `ktriz-0.5.0.zip` (needs JDK 21 or newer), with `LICENSE`, `NOTICE`, and `THIRD-PARTY-NOTICES` with the licence texts of the bundled third-party jars in `licenses/`.
+* `ktriz-json` is the fifth library on Maven Central.
+
 === Documentation
 
-* README: the status block describes the v0.4.0 state, and a new "Use as a library" section gives the Maven Central coordinates; `docs/release.adoc` and the documentation table describe the publishing as in use.
+* README: a new "Use as a library" section gives the Maven Central coordinates; `docs/release.adoc` and the documentation table describe the publishing as in use.
 
 == v0.4.0 -- 2026-11-12
 

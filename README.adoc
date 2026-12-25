@@ -4,8 +4,9 @@ image::docs/images/ktriz-banner.png[kTRIZ — Kotlin TRIZ DSL,link=https://githu
 
 Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 
-WARNING: kTRIZ is pre-release software. The current tag is `v0.4.0`. The libraries are
-published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); there is no
+WARNING: kTRIZ is pre-release software. The current tag is `v0.5.0`. The libraries are
+published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
+command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); there is no
 Homebrew formula and no installer yet. The API is unstable, and breaking changes may happen in any release. What exists: the
 contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
@@ -38,12 +39,12 @@ sibling projects kUML (models for the IT domain) and kSTEP (STEP/EXPRESS for
 mechanical engineering) -- kTRIZ applies it to inventive problem solving.
 
 The limits are worth stating. Swapping the two poles of a contradiction by argument position is
-impossible, because `contradiction` only accepts named arguments (unreleased, not in 0.4.0). Putting
+impossible, because `contradiction` only accepts named arguments (since v0.5.0). Putting
 the wrong parameter under `improving =` is still not detected.
 
 == Status
 
-What works today (v0.4.0 plus unreleased changes on `master`; 831 Kotest test cases):
+What works today (v0.5.0; 887 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -51,28 +52,41 @@ What works today (v0.4.0 plus unreleased changes on `master`; 831 Kotest test ca
   full classical 39x39 matrix (1248 populated cells). Every principle has a
   summary, actions and examples in English and German (`ktriz principle`).
 * Function models (`functionModel { }`) and substance-field models
-  (`suField()`, `incompleteSuField()`; the function syntax is unreleased, not in 0.4.0), both with SVG rendering, plus the 76 classical standard
+  (`suField()`, `incompleteSuField()`), both with SVG rendering, plus the 76 classical standard
   solutions.
-* Chain and double Su-Field models (`chainSuField()`, `doubleSuField()`) with SVG rendering
-  (unreleased).
-* Physical contradictions (`physicalContradiction()`, function syntax unreleased, not in 0.4.0) with the four
+* Chain and double Su-Field models (`chainSuField()`, `doubleSuField()`) with SVG rendering.
+* Physical contradictions (`physicalContradiction()`) with the four
   classical separation principles.
-* Whole analyses (`trizAnalysis { }`) with text and Markdown reports in English and German
-  (unreleased).
+* Whole analyses (`trizAnalysis { }`) with text and Markdown reports in English and German.
 * Trimming on function models (`trimmingAnalysis()`, MCP `analyze_trimming`): candidates and the
-  questions of the trimming rules, no decisions (unreleased).
+  questions of the trimming rules, no decisions.
 * Cause-effect chains (`causeChain { }`, MCP `analyze_cause_chain`): root causes, paths and a question
-  per cause when looking for a key disadvantage, no selection; also part of `trizAnalysis` (unreleased).
+  per cause when looking for a key disadvantage, no selection; also part of `trizAnalysis`.
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in
   three groups).
 * A `*.ktriz.kts` scripting host (`ktriz run`), a compile-only check (`ktriz check`) and an MCP
   server with sixteen tools (`ktriz mcp`) for LLM agents.
-* A versioned JSON format for models with `ktriz render` (unreleased).
+* A versioned JSON format for models with `ktriz render`.
+
+[#download]
+== Download
+
+Each release from v0.5.0 on carries the command-line tool as `ktriz-<version>.zip` on the
+https://github.com/ktriz-lang/kTRIZ/releases[GitHub releases page]. It needs a JDK 21 or newer
+(`JAVA_HOME` set or `java` on the `PATH`):
+
+[source,shell]
+----
+unzip ktriz-0.5.0.zip
+export PATH="$PWD/ktriz-0.5.0/bin:$PATH"
+ktriz --version
+----
 
 [#quick-start]
 == Quick start
 
-Needs JDK 21. No Kotlin knowledge is required for the first two commands:
+Building from source needs JDK 21 (with the downloaded ZIP, skip the first two lines). No Kotlin
+knowledge is required for the first commands:
 
 [source,shell]
 ----
@@ -89,7 +103,7 @@ ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guid
 [#analysis-example]
 == A whole analysis
 
-Unreleased, not in 0.4.0: `trizAnalysis { }` keeps one session together and turns it into a report.
+Since v0.5.0, `trizAnalysis { }` keeps one session together and turns it into a report.
 In a `.ktriz.kts` script:
 
 [source,kotlin]
@@ -118,19 +132,19 @@ See link:docs/analysis.adoc#analysis[Analyses].
 | Topic | What it covers
 
 | link:docs/analysis.adoc[Analyses]
-| `trizAnalysis { }`: problem, function model, cause chain, contradictions, Su-Field models and ideas in one value, with text and Markdown reports (unreleased).
+| `trizAnalysis { }`: problem, function model, cause chain, contradictions, Su-Field models and ideas in one value, with text and Markdown reports.
 
 | link:docs/function-models.adoc[Function models]
 | `functionModel { }`, the four function qualities, SVG rendering with kUML's layout engine.
 
 | link:docs/trimming.adoc[Trimming]
-| `trimmingAnalysis()`: which components of a function model could be examined for removal, with questions and possible carriers (unreleased).
+| `trimmingAnalysis()`: which components of a function model could be examined for removal, with questions and possible carriers.
 
 | link:docs/cause-chains.adoc[Cause-effect chains]
-| `causeChain { }`: from a target disadvantage with AND and OR down to root causes, with paths and questions (unreleased).
+| `causeChain { }`: from a target disadvantage with AND and OR down to root causes, with paths and questions.
 
 | link:docs/substance-field-models.adoc[Substance-field models]
-| `suField()` / `incompleteSuField()`, field types, the 5 standard-solution classes and 76 standard solutions, SVG rendering of the S1-S2-Field triangle; chain and double models (unreleased).
+| `suField()` / `incompleteSuField()`, field types, the 5 standard-solution classes and 76 standard solutions, SVG rendering of the S1-S2-Field triangle; chain and double models.
 
 | link:docs/physical-contradictions.adoc[Physical contradictions]
 | `physicalContradiction()` and the four classical separation principles.
@@ -163,7 +177,8 @@ See link:docs/analysis.adoc#analysis[Analyses].
 [#use-as-library]
 == Use as a library
 
-Since `v0.4.0` the libraries are on Maven Central under the group `dev.ktriz` (JDK 21 or newer):
+The libraries are on Maven Central under the group `dev.ktriz` (since v0.4.0, `ktriz-json` since
+v0.5.0; JDK 21 or newer):
 
 // doc-compile: skip - Gradle build script, not compilable Kotlin code
 [source,kotlin]
@@ -171,15 +186,16 @@ Since `v0.4.0` the libraries are on Maven Central under the group `dev.ktriz` (J
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("dev.ktriz:ktriz-core:0.4.0")         // DSL, matrix, models
-    // implementation("dev.ktriz:ktriz-render-kuml:0.4.0") // SVG rendering
-    // implementation("dev.ktriz:ktriz-script:0.4.0")      // *.ktriz.kts scripting host
-    // implementation("dev.ktriz:ktriz-mcp:0.4.0")         // MCP server as a library
+    implementation("dev.ktriz:ktriz-core:0.5.0")         // DSL, matrix, models
+    // implementation("dev.ktriz:ktriz-render-kuml:0.5.0") // SVG rendering
+    // implementation("dev.ktriz:ktriz-script:0.5.0")      // *.ktriz.kts scripting host
+    // implementation("dev.ktriz:ktriz-mcp:0.5.0")         // MCP server as a library
+    // implementation("dev.ktriz:ktriz-json:0.5.0")        // ktriz-model JSON format
 }
 ----
 
-The command-line tool `ktriz` (`ktriz run`, `ktriz mcp`) is not published as a library; build it with
-`./gradlew :ktriz-cli:installDist` (see <<building,Building>>). The `ktriz-core` jar contains the
+The command-line tool `ktriz` (`ktriz run`, `ktriz mcp`) is not published as a library; download the ZIP (see
+<<download,Download>>) or build it with `./gradlew :ktriz-cli:installDist` (see <<building,Building>>). The `ktriz-core` jar contains the
 bundled contradiction matrix; whether EU database rights attach to that compilation is not
 conclusively settled (see link:docs/contradiction-matrix.adoc#matrix[Contradiction matrix data]).
 
@@ -248,7 +264,7 @@ loop actually consumes, not just the raw compiler text.
 | The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `trizAnalysis`, `suField`, `incompleteSuField`, `chainSuField`, `doubleSuField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Bundles the classical 39x39 contradiction matrix as a classpath resource (`contradiction-matrix-1971.csv`). No dependencies beyond the Kotlin standard library and the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
 
 | `ktriz-json`
-| The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). `api ktriz-core`; not part of `v0.4.0`.
+| The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). `api ktriz-core`; published since `v0.5.0`.
 
 | `ktriz-script`
 | The `*.ktriz.kts` scripting host: `KtrizScript`/`KtrizScriptCompilationConfiguration`, `KtrizScriptHost.eval`/`evalSource`, `KtrizScriptOutcome`, and the compile-only `check`/`checkSource` with `KtrizCheckOutcome`. `api ktriz-core` (not `implementation`) so `ktriz-core` types resolve inside a script's `wholeClasspath = true` compilation. Deliberately unsandboxed -- see link:docs/scripting.adoc#scripting[Running a script].

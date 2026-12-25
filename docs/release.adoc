@@ -36,7 +36,7 @@ aborts with an error if any of them is empty, so nothing is uploaded unsigned.
 == What gets published
 
 Coordinates `dev.ktriz:<module>:<version>` for `ktriz-core`, `ktriz-render-kuml`,
-`ktriz-script`, `ktriz-mcp` and (from the next release) `ktriz-json`. `ktriz-cli` and `ktriz-tests` are not published. The list is a
+`ktriz-script`, `ktriz-mcp` and (since `v0.5.0`) `ktriz-json`. `ktriz-cli` and `ktriz-tests` are not published. The list is a
 whitelist in the root `build.gradle.kts` (`publishedModules`), so new modules are never
 published by accident. Each module ships a JAR, a sources JAR and an empty javadoc JAR.
 
@@ -69,6 +69,9 @@ Without a `signingInMemoryKey` property nothing is signed and nothing leaves the
 . Push the tag explicitly: `git push origin refs/tags/vX.Y.Z`.
 . Watch the workflow run. It aborts if the tag and the Gradle version differ.
 . Check `https://repo1.maven.org/maven2/dev/ktriz/` afterwards; indexing can take a while.
+. Build the command-line distribution from the tagged commit with `./gradlew :ktriz-cli:distZip`
+  and attach `ktriz-cli/build/distributions/ktriz-X.Y.Z.zip` to the GitHub release (the workflow
+  does not create the release).
 
 [#immutable]
 == Maven Central is immutable

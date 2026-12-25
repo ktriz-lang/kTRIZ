@@ -1,0 +1,123 @@
+kTRIZ command-line distribution: third-party notices
+====================================================
+
+The lib/ directory contains the kTRIZ jars (ktriz-*.jar, Apache-2.0, see LICENSE and
+NOTICE) and the third-party jars listed below. All of them are redistributed unmodified.
+The licence texts are in the licenses/ directory. The build fails if this list does not
+match the jars of the distribution (Gradle task checkThirdPartyNotices).
+
+Jar list
+--------
+Format: jar | version | licence | source
+
+annotations-23.0.0.jar | 23.0.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/annotations/23.0.0/annotations-23.0.0-sources.jar
+config-1.4.5.jar | 1.4.5 | Apache-2.0 | https://repo1.maven.org/maven2/com/typesafe/config/1.4.5/config-1.4.5-sources.jar
+error_prone_annotations-2.47.0.jar | 2.47.0 | Apache-2.0 | https://repo1.maven.org/maven2/com/google/errorprone/error_prone_annotations/2.47.0/error_prone_annotations-2.47.0-sources.jar
+failureaccess-1.0.3.jar | 1.0.3 | Apache-2.0 | https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3-sources.jar
+guava-33.6.0-jre.jar | 33.6.0-jre | Apache-2.0 | https://repo1.maven.org/maven2/com/google/guava/guava/33.6.0-jre/guava-33.6.0-jre-sources.jar
+j2objc-annotations-3.1.jar | 3.1 | Apache-2.0 | https://repo1.maven.org/maven2/com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1-sources.jar
+jansi-2.4.2.jar | 2.4.2 | Apache-2.0 | https://repo1.maven.org/maven2/org/fusesource/jansi/jansi/2.4.2/jansi-2.4.2-sources.jar
+jspecify-1.0.0.jar | 1.0.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jspecify/jspecify/1.0.0/jspecify-1.0.0-sources.jar
+kotlin-build-tools-api-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.10/kotlin-build-tools-api-2.4.10-sources.jar
+kotlin-compiler-embeddable-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.10/kotlin-compiler-embeddable-2.4.10-sources.jar
+kotlin-daemon-embeddable-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.10/kotlin-daemon-embeddable-2.4.10-sources.jar
+kotlin-logging-jvm-8.0.4.jar | 8.0.4 | Apache-2.0 | https://repo1.maven.org/maven2/io/github/oshai/kotlin-logging-jvm/8.0.4/kotlin-logging-jvm-8.0.4-sources.jar
+kotlin-reflect-2.3.0.jar | 2.3.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-reflect/2.3.0/kotlin-reflect-2.3.0-sources.jar
+kotlin-script-runtime-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.4.10/kotlin-script-runtime-2.4.10-sources.jar
+kotlin-scripting-common-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-scripting-common/2.4.10/kotlin-scripting-common-2.4.10-sources.jar
+kotlin-scripting-compiler-embeddable-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-embeddable/2.4.10/kotlin-scripting-compiler-embeddable-2.4.10-sources.jar
+kotlin-scripting-compiler-impl-embeddable-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-scripting-compiler-impl-embeddable/2.4.10/kotlin-scripting-compiler-impl-embeddable-2.4.10-sources.jar
+kotlin-scripting-jvm-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-scripting-jvm/2.4.10/kotlin-scripting-jvm-2.4.10-sources.jar
+kotlin-scripting-jvm-host-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-scripting-jvm-host/2.4.10/kotlin-scripting-jvm-host-2.4.10-sources.jar
+kotlin-sdk-core-jvm-0.14.0.jar | 0.14.0 | MIT AND Apache-2.0 | https://repo1.maven.org/maven2/io/modelcontextprotocol/kotlin-sdk-core-jvm/0.14.0/kotlin-sdk-core-jvm-0.14.0-sources.jar
+kotlin-sdk-server-jvm-0.14.0.jar | 0.14.0 | MIT AND Apache-2.0 | https://repo1.maven.org/maven2/io/modelcontextprotocol/kotlin-sdk-server-jvm/0.14.0/kotlin-sdk-server-jvm-0.14.0-sources.jar
+kotlin-stdlib-2.4.10.jar | 2.4.10 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.10/kotlin-stdlib-2.4.10-sources.jar
+kotlinx-collections-immutable-jvm-0.5.0.jar | 0.5.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-collections-immutable-jvm/0.5.0/kotlinx-collections-immutable-jvm-0.5.0-sources.jar
+kotlinx-coroutines-core-jvm-1.11.0.jar | 1.11.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.11.0/kotlinx-coroutines-core-jvm-1.11.0-sources.jar
+kotlinx-io-bytestring-jvm-0.9.1.jar | 0.9.1 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-io-bytestring-jvm/0.9.1/kotlinx-io-bytestring-jvm-0.9.1-sources.jar
+kotlinx-io-core-jvm-0.9.1.jar | 0.9.1 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-io-core-jvm/0.9.1/kotlinx-io-core-jvm-0.9.1-sources.jar
+kotlinx-serialization-core-jvm-1.11.0.jar | 1.11.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.11.0/kotlinx-serialization-core-jvm-1.11.0-sources.jar
+kotlinx-serialization-json-io-jvm-1.11.0.jar | 1.11.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-io-jvm/1.11.0/kotlinx-serialization-json-io-jvm-1.11.0-sources.jar
+kotlinx-serialization-json-jvm-1.11.0.jar | 1.11.0 | Apache-2.0 | https://repo1.maven.org/maven2/org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.11.0/kotlinx-serialization-json-jvm-1.11.0-sources.jar
+ktor-events-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-events-jvm/3.4.3/ktor-events-jvm-3.4.3-sources.jar
+ktor-http-cio-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-http-cio-jvm/3.4.3/ktor-http-cio-jvm-3.4.3-sources.jar
+ktor-http-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-http-jvm/3.4.3/ktor-http-jvm-3.4.3-sources.jar
+ktor-io-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-io-jvm/3.4.3/ktor-io-jvm-3.4.3-sources.jar
+ktor-network-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-network-jvm/3.4.3/ktor-network-jvm-3.4.3-sources.jar
+ktor-serialization-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-serialization-jvm/3.4.3/ktor-serialization-jvm-3.4.3-sources.jar
+ktor-serialization-kotlinx-json-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-serialization-kotlinx-json-jvm/3.4.3/ktor-serialization-kotlinx-json-jvm-3.4.3-sources.jar
+ktor-serialization-kotlinx-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-serialization-kotlinx-jvm/3.4.3/ktor-serialization-kotlinx-jvm-3.4.3-sources.jar
+ktor-server-content-negotiation-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-server-content-negotiation-jvm/3.4.3/ktor-server-content-negotiation-jvm-3.4.3-sources.jar
+ktor-server-core-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-server-core-jvm/3.4.3/ktor-server-core-jvm-3.4.3-sources.jar
+ktor-server-sse-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-server-sse-jvm/3.4.3/ktor-server-sse-jvm-3.4.3-sources.jar
+ktor-server-websockets-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-server-websockets-jvm/3.4.3/ktor-server-websockets-jvm-3.4.3-sources.jar
+ktor-sse-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-sse-jvm/3.4.3/ktor-sse-jvm-3.4.3-sources.jar
+ktor-utils-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-utils-jvm/3.4.3/ktor-utils-jvm-3.4.3-sources.jar
+ktor-websocket-serialization-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-websocket-serialization-jvm/3.4.3/ktor-websocket-serialization-jvm-3.4.3-sources.jar
+ktor-websockets-jvm-3.4.3.jar | 3.4.3 | Apache-2.0 | https://repo1.maven.org/maven2/io/ktor/ktor-websockets-jvm/3.4.3/ktor-websockets-jvm-3.4.3-sources.jar
+kuml-layout-api-jvm-0.50.0.jar | 0.50.0 | Apache-2.0 | https://repo1.maven.org/maven2/dev/kuml/kuml-layout-api-jvm/0.50.0/kuml-layout-api-jvm-0.50.0-sources.jar
+kuml-layout-elk-0.50.0.jar | 0.50.0 | Apache-2.0 | https://repo1.maven.org/maven2/dev/kuml/kuml-layout-elk/0.50.0/kuml-layout-elk-0.50.0-sources.jar
+listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar | 9999.0-empty-to-avoid-conflict-with-guava | Apache-2.0 | https://repo1.maven.org/maven2/com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom
+org.eclipse.elk.alg.common-0.11.0.jar | 0.11.0 | EPL-2.0 | https://repo1.maven.org/maven2/org/eclipse/elk/org.eclipse.elk.alg.common/0.11.0/org.eclipse.elk.alg.common-0.11.0-sources.jar
+org.eclipse.elk.alg.layered-0.11.0.jar | 0.11.0 | EPL-2.0 | https://repo1.maven.org/maven2/org/eclipse/elk/org.eclipse.elk.alg.layered/0.11.0/org.eclipse.elk.alg.layered-0.11.0-sources.jar
+org.eclipse.elk.core-0.11.0.jar | 0.11.0 | EPL-2.0 | https://repo1.maven.org/maven2/org/eclipse/elk/org.eclipse.elk.core/0.11.0/org.eclipse.elk.core-0.11.0-sources.jar
+org.eclipse.elk.graph-0.11.0.jar | 0.11.0 | EPL-2.0 | https://repo1.maven.org/maven2/org/eclipse/elk/org.eclipse.elk.graph/0.11.0/org.eclipse.elk.graph-0.11.0-sources.jar
+org.eclipse.emf.common-2.12.0.jar | 2.12.0 | EPL-1.0 | https://repo1.maven.org/maven2/org/eclipse/emf/org.eclipse.emf.common/2.12.0/org.eclipse.emf.common-2.12.0-sources.jar
+org.eclipse.emf.ecore-2.12.0.jar | 2.12.0 | EPL-1.0 | https://repo1.maven.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore/2.12.0/org.eclipse.emf.ecore-2.12.0-sources.jar
+org.eclipse.emf.ecore.xmi-2.12.0.jar | 2.12.0 | EPL-1.0 | https://repo1.maven.org/maven2/org/eclipse/emf/org.eclipse.emf.ecore.xmi/2.12.0/org.eclipse.emf.ecore.xmi-2.12.0-sources.jar
+org.eclipse.xtext.xbase.lib-2.43.0.jar | 2.43.0 | EPL-2.0 | https://repo1.maven.org/maven2/org/eclipse/xtext/org.eclipse.xtext.xbase.lib/2.43.0/org.eclipse.xtext.xbase.lib-2.43.0-sources.jar
+slf4j-api-2.0.18.jar | 2.0.18 | MIT | https://repo1.maven.org/maven2/org/slf4j/slf4j-api/2.0.18/slf4j-api-2.0.18-sources.jar
+slf4j-simple-2.0.18.jar | 2.0.18 | MIT | https://repo1.maven.org/maven2/org/slf4j/slf4j-simple/2.0.18/slf4j-simple-2.0.18-sources.jar
+
+Source code of the EPL-licensed jars
+------------------------------------
+The org.eclipse.elk.*, org.eclipse.xtext.* jars are licensed under the Eclipse Public
+License 2.0 (licenses/EPL-2.0.txt); the org.eclipse.emf.* jars under the Eclipse Public
+License 1.0 (licenses/EPL-1.0.txt). Their source code is available from the "source" URLs
+above (Maven Central), and from https://github.com/eclipse-elk/elk,
+https://github.com/eclipse-emf/org.eclipse.emf and https://github.com/eclipse-xtext/xtext.
+They are provided "AS IS", without warranties or liability of the contributors; see the
+licences for details.
+
+MIT-licensed jars
+-----------------
+slf4j-api, slf4j-simple: Copyright (c) 2004-2022 QOS.ch Sarl (licenses/MIT-slf4j.txt).
+kotlin-sdk-core-jvm, kotlin-sdk-server-jvm: Copyright (c) 2024-2026 Model Context Protocol
+a Series of LF Projects, LLC (licenses/MCP-kotlin-sdk-LICENSE.txt; the project is moving
+from MIT to Apache-2.0).
+
+NOTICE files of Apache-2.0 components
+-------------------------------------
+Kotlin Compiler (kotlin-*-2.4.10.jar, kotlin-reflect)
+    Copyright 2010-2024 JetBrains s.r.o and respective authors and developers
+kotlinx.coroutines library
+    Copyright 2016-2025 JetBrains s.r.o and contributors
+kotlinx.serialization library
+    Copyright 2017-2019 JetBrains s.r.o and respective authors and developers
+kotlinx-io library
+    Copyright 2017-2023 JetBrains s.r.o and respective authors and developers
+IntelliJ IDEA code bundled in kotlin-compiler-embeddable
+    This software includes code from IntelliJ IDEA
+    Copyright (C) JetBrains s.r.o.
+    https://www.jetbrains.com/idea/
+
+Code bundled inside the Kotlin jars
+-----------------------------------
+kotlin-compiler-embeddable repackages third-party code. Kotlin's own list is at
+https://github.com/JetBrains/kotlin/blob/v2.4.10/license/README.md
+
+Apache-2.0 (licenses/Apache-2.0.txt): IntelliJ Platform, Guava, fastutil, Aalto XML, Vavr,
+    lz4-java, StreamEx, OpenTelemetry API, Apache log4j, javax.inject,
+    kotlinx.collections.immutable, Jansi (with native libraries)
+BSD: ASM (licenses/BSD-asm.txt), Protocol Buffers, also in kotlin-reflect
+    (licenses/BSD-protobuf.txt), ANTLR 4 runtime (licenses/BSD-antlr4.txt),
+    JLine (licenses/BSD-jline.txt), Stax2 API (licenses/BSD-stax2.txt),
+    PicoContainer (licenses/BSD-picocontainer.txt), LZ4 native library
+    (licenses/BSD-lz4.txt), Dart-derived JavaScript AST (licenses/BSD-dart.txt),
+    ThreeTen backport, also in kotlin-stdlib (licenses/BSD-threetenbp.txt)
+JDOM licence (licenses/JDOM.txt): JDOM. This product includes software developed by the
+    JDOM Project (http://www.jdom.org/).
+MIT: ANTLR JavaScript grammar (licenses/MIT-antlr-js-grammar.txt)
+Boost Software License 1.0 (licenses/BSL-1.0-boost.txt): parts of kotlin-stdlib
+Netscape Public License 1.1 (licenses/NPL-1.1-rhino.txt): the JavaScript parser error
+    classes derived from Rhino; source in the Kotlin repository under js/js.parser

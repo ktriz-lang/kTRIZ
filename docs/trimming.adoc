@@ -11,7 +11,7 @@ Trimming removes a component from a system and keeps the useful functions it per
 useful function that would need a new carrier, the questions of the trimming rules. It returns
 candidates and questions; it decides nothing.
 
-This is on `master`, unreleased, not in 0.4.0.
+Available since v0.5.0.
 
 [#trimming-rules]
 == The rules
