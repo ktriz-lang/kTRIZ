@@ -81,7 +81,37 @@ hardcoded line styles and no generic node/edge diagram entry point a
 `FunctionQuality` could map onto. `USEFUL` renders as a plain solid stroke,
 `INSUFFICIENT` as a dashed stroke, `EXCESSIVE` as two parallel lines (the
 engineering-drawing convention for an over-strong connection), and `HARMFUL`
-as a sine-perturbed wavy path.
+as a sine-perturbed wavy path in red (`#B3261E`, also used for its arrowhead
+and verb label). The wave, not the colour, is what distinguishes it. Every
+route ends in a short straight piece so the arrowhead points clearly into its
+target.
+
+[#function-model-svg-options]
+=== Legend, background and options
+
+Below the diagram a legend names the line styles the diagram actually uses
+(`useful`, `insufficient`, `excessive`, `harmful`). The diagram is painted on a
+white paper rectangle. Both can be switched off:
+
+[source,kotlin]
+----
+import dev.ktriz.render.kuml.SvgRenderOptions
+import dev.ktriz.render.kuml.renderSvg
+
+val svg = fm.renderSvg(SvgRenderOptions(legend = false, background = false))
+----
+
+Use `background = false` only for light hosts: lines and texts are dark and
+are not readable on a dark background without the paper. The canvas is sized
+from what is drawn, with a 16 px margin on every side.
+
+=== Accessibility
+
+The root `<svg>` element carries `role="img"`, a `<title>` (for example
+`TRIZ function model: 3 components, 3 functions`) and a `<desc>` that states
+every function in words (`Coolant cools Engine (useful).`), followed by the
+components that have no function. A viewer that shows the root `<title>` as a
+tooltip will show it over the whole diagram.
 
 === Dense edge bundles
 
@@ -92,25 +122,26 @@ from each corner, 14 px apart where the box allows it), edges running the
 same direction sit next to each other, and the lines bow apart in the middle
 without crossing. A component that carries such a bundle is widened to fit
 its end points, up to 320 px; components without a bundle keep their
-text-driven size, and a diagram without any bundle renders exactly as before.
-Wavy (`HARMFUL`) strokes inside a bundle use a smaller amplitude (at most 40%
-of the gap to the neighbouring end point) so they do not swing into the next
-line.
+text-driven size.
+Wavy (`HARMFUL`) strokes swing 4 px; inside a bundle they swing at most 40%
+of the gap to the neighbouring end point so they do not reach into the next
+line. Solid and dashed arrowheads narrow from 12 px to as little as 9 px in
+tight bundles.
 
 Known limits:
 
 * The usable length of a 320 px box side is `320 - 2 x 12 = 296` px. A bundle
   docks to one side of each of its two nodes, so its edges share that side.
-  The arrowhead is 8 px wide, which gives `296 / 8 = 37` edges: beyond about
-  37 edges between one pair the end points are closer than an arrowhead is
-  wide and neighbouring arrowheads touch (at 24 edges the gap is about 12 px).
+  A doubled or wavy arrowhead is 12 px wide, which gives `296 / 12`, about 24
+  edges; a solid or dashed one narrows to 9 px, about 32 edges. Beyond that,
+  neighbouring arrowheads touch or overlap. Below roughly 6 px between end
+  points the lines of a bundle merge visually.
 * Verb labels avoid foreign lines within three levels of the route midpoint;
   where a crossing is unavoidable, a 3 px halo in the paper colour keeps the
   text readable. Measured on mixed stress bundles, label/line crossing pairs fell
-  from 3 to 0 (6 edges), 7 to 6 (12 edges) and 43 to 29 (24 edges). In very dense
+  from 2 to 0 (6 edges), 7 to 6 (12 edges) and 41 to 27 (24 edges). In very dense
   bundles labels still cross lines, and some labels of the 24-edge bundle sit
-  a few lines away from their own edge. In a dark host theme the lines and node
-  frames stay dark on the transparent canvas (not addressed).
+  a few lines away from their own edge.
 * The route inside the bundle follows the ELK route for the pair, resampled;
   lines can brush the neighbouring node or unrelated edges that ELK routed
   around.

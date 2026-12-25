@@ -2,6 +2,7 @@ package dev.ktriz.tests
 
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.functionModel
+import dev.ktriz.render.kuml.SvgRenderOptions
 import dev.ktriz.render.kuml.renderSvg
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.SuFieldQuality
@@ -16,6 +17,7 @@ import org.w3c.dom.Element
 import java.awt.Font
 import java.awt.font.FontRenderContext
 import java.io.ByteArrayInputStream
+import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 private fun parse(svg: String): Document =
@@ -31,6 +33,11 @@ private fun Document.translate(): Pair<Double, Double> {
     val m = Regex("translate\\((-?[0-9.]+),(-?[0-9.]+)\\)").find(g.getAttribute("transform")) ?: return 0.0 to 0.0
     return m.groupValues[1].toDouble() to m.groupValues[2].toDouble()
 }
+
+private fun Document.byClass(
+    tag: String,
+    cssClass: String,
+): List<Element> = tags(tag).filter { it.getAttribute("class") == cssClass }
 
 private data class P(
     val x: Double,
@@ -89,6 +96,19 @@ private fun mixedBundle(
         }
     }
 
+private fun singleEdgeModel(): FunctionModel =
+    functionModel {
+        val a = component("Engine")
+        val b = component("Coolant")
+        val c = component("Cylinder block")
+        val d = component("Piston")
+        useful(from = b, to = a, verb = "cools")
+        harmful(from = a, to = c, verb = "overheats")
+        insufficient(from = d, to = c, verb = "seals")
+        excessive(from = a, to = d, verb = "pushes")
+        harmful(from = c, to = c, verb = "wears")
+    }
+
 private fun resource(name: String): String =
     FunctionModelBundleRenderTest::class.java
         .getResourceAsStream(
@@ -126,20 +146,10 @@ class FunctionModelBundleRenderTest :
         // had before this change (the reference was generated from the unmodified renderer). The
         // only deliberate change since: edge-verb label <text> elements gained the five halo
         // attributes (fill, stroke, stroke-width, stroke-linejoin, paint-order) -- the reference
-        // was updated for exactly that; su-field.svg stays untouched, which the next test proves.
+        // was updated for exactly that. Later the references were regenerated for the readability
+        // wave (margin, paper, title and desc, arrowheads, colours, legend).
         "a model with only single edges and a self-loop keeps the pre-bundle reference structure (font-independent)" {
-            val fm =
-                functionModel {
-                    val a = component("Engine")
-                    val b = component("Coolant")
-                    val c = component("Cylinder block")
-                    val d = component("Piston")
-                    useful(from = b, to = a, verb = "cools")
-                    harmful(from = a, to = c, verb = "overheats")
-                    insufficient(from = d, to = c, verb = "seals")
-                    excessive(from = a, to = d, verb = "pushes")
-                    harmful(from = c, to = c, verb = "wears")
-                }
+            val fm = singleEdgeModel()
             shouldMatchReference(fm.renderSvg(), resource("function-model-single-edges.svg"))
         }
 
@@ -161,7 +171,7 @@ class FunctionModelBundleRenderTest :
         // Bundled nodes grow, single-edge nodes do not (Rams: no growth without need).
         "nodes carrying a 24-edge bundle are widened to the 320 px cap, single-edge nodes keep their size" {
             val bundle = parse(mixedBundle(24, solidOnly = true).renderSvg())
-            bundle.tags("rect").forEach { it.getAttribute("width").toDouble() shouldBe 320.0 }
+            bundle.byClass("rect", "ktriz-node").forEach { it.getAttribute("width").toDouble() shouldBe 320.0 }
 
             val single =
                 parse(
@@ -171,7 +181,7 @@ class FunctionModelBundleRenderTest :
                         useful(a, b, "acts")
                     }.renderSvg(),
                 )
-            single.tags("rect").forEach { it.getAttribute("width").toDouble() shouldBe 96.0 }
+            single.byClass("rect", "ktriz-node").forEach { it.getAttribute("width").toDouble() shouldBe 96.0 }
         }
 
         // The old failure mode: lines of a bundle crossing each other. Only solid and dashed
@@ -180,7 +190,7 @@ class FunctionModelBundleRenderTest :
         "no two edges of a bundle cross, for 6, 12 and 24 edges with mixed directions" {
             for (n in listOf(6, 12, 24)) {
                 val doc = parse(mixedBundle(n, solidOnly = true).renderSvg())
-                val paths = doc.tags("path").map { pathPoints(it.getAttribute("d")) }
+                val paths = doc.byClass("path", "ktriz-edge").map { pathPoints(it.getAttribute("d")) }
                 paths shouldHaveSize n
                 var crossings = 0
                 for (i in paths.indices) {
@@ -208,7 +218,7 @@ class FunctionModelBundleRenderTest :
         // start on one side of all edges arriving at Alpha.
         "forward and backward edges of a bundle occupy separate runs on the node side" {
             val doc = parse(mixedBundle(12, solidOnly = true).renderSvg())
-            val paths = doc.tags("path").map { pathPoints(it.getAttribute("d")) }
+            val paths = doc.byClass("path", "ktriz-edge").map { pathPoints(it.getAttribute("d")) }
             // Edge i is Alpha->Beta unless i % 3 == 2 (Beta->Alpha); paths are in edge order.
             val fwd = paths.indices.filter { it % 3 != 2 }.map { paths[it].first().x }
             val bwd = paths.indices.filter { it % 3 == 2 }.map { paths[it].last().x }
@@ -219,7 +229,7 @@ class FunctionModelBundleRenderTest :
         // Every anchor is distinct: no two edge ends of a bundle at the same node coincide.
         "all edge endpoints of a 24-edge bundle are distinct" {
             val doc = parse(mixedBundle(24, solidOnly = true).renderSvg())
-            val paths = doc.tags("path").map { pathPoints(it.getAttribute("d")) }
+            val paths = doc.byClass("path", "ktriz-edge").map { pathPoints(it.getAttribute("d")) }
             val ends = paths.flatMap { listOf(it.first(), it.last()) }
             ends.map { "%.2f,%.2f".format(it.x, it.y) }.toSet() shouldHaveSize ends.size
         }
@@ -264,14 +274,16 @@ class FunctionModelBundleRenderTest :
                     (x + tx) shouldBeLessThanOrEqualTo w
                     (y + ty) shouldBeLessThanOrEqualTo h
                 }
-                doc.tags("path").forEach { el -> pathPoints(el.getAttribute("d")).forEach { inside(it.x, it.y) } }
-                doc.tags("polygon").forEach { el ->
+                doc.byClass("path", "ktriz-edge").forEach { el ->
+                    pathPoints(el.getAttribute("d")).forEach { inside(it.x, it.y) }
+                }
+                doc.byClass("polygon", "ktriz-arrow").forEach { el ->
                     el.getAttribute("points").split(" ").forEach { pair ->
                         val (x, y) = pair.split(",")
                         inside(x.toDouble(), y.toDouble())
                     }
                 }
-                doc.tags("text").filter { it.getAttribute("font-size") == "12.0" }.forEach { el ->
+                doc.byClass("text", "ktriz-verb").forEach { el ->
                     val text = el.textContent
                     val b = font.getStringBounds(text, frc)
                     val cx = el.getAttribute("x").toDouble()
@@ -286,10 +298,12 @@ class FunctionModelBundleRenderTest :
         // survives obsidian-ktriz's style stripping); node names and Su-Field output do not.
         "every edge label has the halo attributes, node names and Su-Field output have none" {
             val doc = parse(mixedBundle(6, solidOnly = false).renderSvg())
-            val labels = doc.tags("text").filter { it.getAttribute("font-size") == "12.0" }
+            val labels = doc.byClass("text", "ktriz-verb")
+            // mixedBundle() makes every fourth edge, starting with the fourth, harmful.
+            val harmfulVerbs = setOf("act3")
             labels shouldHaveSize 6
             labels.forEach {
-                it.getAttribute("fill") shouldBe "#000000"
+                it.getAttribute("fill") shouldBe if (it.textContent in harmfulVerbs) "#B3261E" else "#000000"
                 it.getAttribute("stroke") shouldBe "#ffffff"
                 it.getAttribute("stroke-width") shouldBe "3.0"
                 it.getAttribute("stroke-linejoin") shouldBe "round"
@@ -308,5 +322,37 @@ class FunctionModelBundleRenderTest :
                     quality(SuFieldQuality.INSUFFICIENT)
                 }
             sf.renderSvg().contains("paint-order") shouldBe false
+        }
+
+        // Fixtures for visual inspection and the source of the reference file
+        // golden/function-model-single-edges.svg, written to build/sample-output/function-model/.
+        afterSpec {
+            val dir = File("build/sample-output/function-model").apply { mkdirs() }
+            val selfLoops =
+                functionModel {
+                    val t = component("Turbine")
+                    harmful(t, t, "cracks")
+                }
+            val stackedLoops =
+                functionModel {
+                    val t = component("Turbine")
+                    harmful(t, t, "cracks")
+                    harmful(t, t, "erodes")
+                    useful(t, t, "spins")
+                    insufficient(t, t, "cools")
+                    excessive(t, t, "heats")
+                }
+            val samples =
+                mapOf(
+                    "single-edges" to singleEdgeModel().renderSvg(),
+                    "single-edges-no-background" to singleEdgeModel().renderSvg(SvgRenderOptions(background = false)),
+                    "self-loop-harmful" to selfLoops.renderSvg(),
+                    "self-loops-stacked" to stackedLoops.renderSvg(),
+                    "bundle-6" to mixedBundle(6, solidOnly = false).renderSvg(),
+                    "bundle-12" to mixedBundle(12, solidOnly = false).renderSvg(),
+                    "bundle-24" to mixedBundle(24, solidOnly = false).renderSvg(),
+                    "empty" to functionModel {}.renderSvg(),
+                )
+            samples.forEach { (name, svg) -> File(dir, "$name.svg").writeText(svg) }
         }
     })

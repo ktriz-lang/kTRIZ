@@ -6,6 +6,15 @@ without a deprecation period.
 
 == Unreleased
 
+=== Diagrams
+
+* Changed output of both SVG renderers: the canvas is sized from what is drawn with a 16 px margin, so width, height and offsets differ; a white paper rectangle is painted behind the diagram.
+* Arrowheads are 12 px long and 12 px wide (solid and dashed ones narrow to 9 px in tight bundles), every route ends in a straight piece in front of the tip, the dash pattern of `insufficient` is fitted to each line, and the wave of `harmful` swings 4 px instead of 6.
+* Colours: `harmful` lines, arrowheads and verb labels are red (`#B3261E`); Su-Field legs are thinner and grey.
+* A legend names the line styles in use. New `SvgRenderOptions(legend, background)` and `renderSvg(options)` for `FunctionModel` and `SuField`; `renderSvg()` is unchanged in signature.
+* Accessibility: the root element has `role="img"`, a `<title>` and a `<desc>` that lists the functions or the Su-Field in words.
+* Elements carry CSS classes (`ktriz-paper`, `ktriz-node`, `ktriz-edge`, `ktriz-arrow`, `ktriz-verb`, `ktriz-legend*`).
+
 === Robustness
 
 * **Breaking:** `Component.name` and `FunctionEdge.verb` must be neither blank nor longer than 200 characters (new constant `MAX_MODEL_TEXT_LENGTH`); the DSL, the constructors and `copy()` throw `IllegalArgumentException`.

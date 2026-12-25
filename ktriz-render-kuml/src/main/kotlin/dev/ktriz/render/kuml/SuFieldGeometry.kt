@@ -12,8 +12,7 @@ internal const val VERTEX_SUBSCRIPT_FONT_SIZE_PX = 9f
 internal const val VERTEX_SUBSCRIPT_DY_PX = 3f
 internal const val LABEL_GAP_PX = 8f // circle edge -> outside label
 internal const val MAX_LABEL_WIDTH_PX = MAX_NODE_WIDTH_PX // 320f, reused
-// Canvas padding reuses EdgeGeometry.kt's CANVAS_MARGIN_PX (4f) -- see SuFieldSvgRenderer.kt's
-// SuFieldScene.bounds().
+// Canvas padding comes from BoundsBuilder (SvgBounds.kt), which adds CANVAS_MARGIN_PX on every side.
 
 /** The three vertex slots of a Su-Field triangle, in the classical apex/left/right layout. */
 internal enum class SuFieldVertex { S1, S2, FIELD }

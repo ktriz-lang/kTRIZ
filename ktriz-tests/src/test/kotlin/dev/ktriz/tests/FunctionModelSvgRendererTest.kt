@@ -30,6 +30,21 @@ private fun Document.elementsByTag(tag: String): List<Element> {
     return (0 until nodeList.length).map { nodeList.item(it) as Element }
 }
 
+private fun Document.byClass(
+    tag: String,
+    cssClass: String,
+): List<Element> = elementsByTag(tag).filter { it.getAttribute("class") == cssClass }
+
+private fun Document.nodeRects(): List<Element> = byClass("rect", "ktriz-node")
+
+private fun Document.edgePaths(): List<Element> = byClass("path", "ktriz-edge")
+
+private fun Document.arrows(): List<Element> = byClass("polygon", "ktriz-arrow")
+
+/** Only the tooltips of truncated texts, not the document's own title. */
+private fun Document.textTitles(): List<Element> =
+    elementsByTag("title").filter { (it.parentNode as Element).tagName == "text" }
+
 /**
  * The (x, y) offset of the top-level `<g transform="translate(x,y)">` wrapper renderSvg() emits
  * around the body when any rendered geometry needed the canvas widened to the left/top of ELK's
@@ -77,7 +92,7 @@ class FunctionModelSvgRendererTest :
 
             val doc = parseSvg(fm.renderSvg())
 
-            doc.elementsByTag("rect") shouldHaveSize 3
+            doc.nodeRects() shouldHaveSize 3
         }
 
         "a USEFUL edge renders as a single solid path with no stroke-dasharray" {
@@ -89,13 +104,13 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
 
             paths shouldHaveSize 1
             paths.single().hasAttribute("stroke-dasharray") shouldBe false
         }
 
-        "an INSUFFICIENT edge renders with stroke-dasharray 8 4" {
+        "an INSUFFICIENT edge renders with a fitted 2 to 1 stroke-dasharray" {
             val fm =
                 functionModel {
                     val a = component("A")
@@ -104,10 +119,16 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
 
             paths shouldHaveSize 1
-            paths.single().getAttribute("stroke-dasharray") shouldBe "8 4"
+            val (dash, gap) =
+                paths
+                    .single()
+                    .getAttribute("stroke-dasharray")
+                    .split(" ")
+                    .map { it.toDouble() }
+            abs(dash / gap - 2.0) shouldBeLessThan 0.001
         }
 
         "an EXCESSIVE edge renders as two parallel path elements (doubled line)" {
@@ -120,7 +141,7 @@ class FunctionModelSvgRendererTest :
 
             val doc = parseSvg(fm.renderSvg())
 
-            doc.elementsByTag("path") shouldHaveSize 2
+            doc.edgePaths() shouldHaveSize 2
         }
 
         "a HARMFUL edge renders as a path with more than two coordinate pairs (a wavy, non-straight route)" {
@@ -132,7 +153,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
 
             paths shouldHaveSize 1
             val d = paths.single().getAttribute("d")
@@ -188,8 +209,8 @@ class FunctionModelSvgRendererTest :
             val doc = parseSvg(fm.renderSvg())
 
             doc.documentElement.tagName shouldBe "svg"
-            doc.elementsByTag("rect") shouldHaveSize 0
-            doc.elementsByTag("path") shouldHaveSize 0
+            doc.nodeRects() shouldHaveSize 0
+            doc.edgePaths() shouldHaveSize 0
         }
 
         "a self-loop edge (from == to) renders without throwing" {
@@ -201,8 +222,8 @@ class FunctionModelSvgRendererTest :
 
             val doc = parseSvg(fm.renderSvg())
 
-            doc.elementsByTag("rect") shouldHaveSize 1
-            doc.elementsByTag("path").shouldNotBeEmpty()
+            doc.nodeRects() shouldHaveSize 1
+            doc.edgePaths().shouldNotBeEmpty()
         }
 
         "an edge label sits at the route's true midpoint, not at the target endpoint" {
@@ -219,7 +240,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
 
             // A single unbent (EdgeRoute.Direct) route serializes as "M x0 y0 L x1 y1" -- the
             // route's own source/target points, ground truth independent of ELK's chosen layout
@@ -258,7 +279,7 @@ class FunctionModelSvgRendererTest :
             val svg = fm.renderSvg()
             val doc = parseSvg(svg)
 
-            doc.elementsByTag("rect") shouldHaveSize 2
+            doc.nodeRects() shouldHaveSize 2
             svg shouldContain "Ghost"
         }
 
@@ -271,7 +292,7 @@ class FunctionModelSvgRendererTest :
             val fm = functionModel { component(longName) }
 
             val doc = parseSvg(fm.renderSvg())
-            val rect = doc.elementsByTag("rect").single()
+            val rect = doc.nodeRects().single()
             val width = rect.getAttribute("width").toDouble()
 
             // Fixed V1 box was 140x60 -- a real-world long name must now grow past that,
@@ -280,7 +301,7 @@ class FunctionModelSvgRendererTest :
             (width <= 320.0) shouldBe true
             (width % 8.0 == 0.0) shouldBe true
 
-            val titles = doc.elementsByTag("title")
+            val titles = doc.textTitles()
             titles shouldHaveSize 1
             titles.single().textContent shouldBe longName
         }
@@ -291,7 +312,7 @@ class FunctionModelSvgRendererTest :
             val fm = functionModel { component(longName) }
 
             val doc = parseSvg(fm.renderSvg())
-            val titles = doc.elementsByTag("title")
+            val titles = doc.textTitles()
 
             titles shouldHaveSize 1
             titles.single().textContent shouldBe longName
@@ -301,7 +322,7 @@ class FunctionModelSvgRendererTest :
             val fm = functionModel { component("X") }
 
             val doc = parseSvg(fm.renderSvg())
-            val rect = doc.elementsByTag("rect").single()
+            val rect = doc.nodeRects().single()
 
             rect.getAttribute("width").toDouble() shouldBe 96.0
         }
@@ -336,10 +357,10 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val polygons = doc.elementsByTag("polygon")
+            val polygons = doc.arrows()
             polygons shouldHaveSize 1
 
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val coords = Regex("-?\\d+\\.?\\d*").findAll(path.getAttribute("d")).map { it.value.toDouble() }.toList()
             coords shouldHaveSize 4
             val (_, _, x1, y1) = coords
@@ -361,10 +382,10 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val polygons = doc.elementsByTag("polygon")
+            val polygons = doc.arrows()
             polygons shouldHaveSize 1
 
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val coords = Regex("-?\\d+\\.?\\d*").findAll(path.getAttribute("d")).map { it.value.toDouble() }.toList()
             val (_, _, x1, y1) = coords
 
@@ -385,8 +406,8 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val polygons = doc.elementsByTag("polygon")
-            val paths = doc.elementsByTag("path")
+            val polygons = doc.arrows()
+            val paths = doc.edgePaths()
 
             // The arrowhead is derived from the shared, unoffset base route, not from either of
             // the two rendered parallel strokes -- exactly one arrowhead per edge regardless of
@@ -412,8 +433,9 @@ class FunctionModelSvgRendererTest :
                 polygons.single().getAttribute("points").split(" ").first().split(",").let { (x, y) ->
                     x.toDouble() to y.toDouble()
                 }
-            abs(tip.first - expectedTip.first) shouldBeLessThan 0.01
-            abs(tip.second - expectedTip.second) shouldBeLessThan 0.01
+            // Both strokes end inside the arrowhead, 11px before its tip.
+            val gap = kotlin.math.hypot(tip.first - expectedTip.first, tip.second - expectedTip.second)
+            abs(gap - 11.0) shouldBeLessThan 0.01
         }
 
         "a HARMFUL edge's arrowhead is aligned with the straight route axis, not the wavy tangent" {
@@ -425,7 +447,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val coords = Regex("-?\\d+\\.?\\d*").findAll(path.getAttribute("d")).map { it.value.toDouble() }.toList()
             // wavyPathPoints() preserves the route's first/last points unperturbed -- the first
             // and last coordinate pairs of the wavy path's own "d" are already the true, straight
@@ -436,7 +458,7 @@ class FunctionModelSvgRendererTest :
             val y1 = coords[coords.size - 1]
 
             val points =
-                doc.elementsByTag("polygon").single().getAttribute("points").split(" ").map { pair ->
+                doc.arrows().single().getAttribute("points").split(" ").map { pair ->
                     val (x, y) = pair.split(",")
                     x.toDouble() to y.toDouble()
                 }
@@ -446,7 +468,7 @@ class FunctionModelSvgRendererTest :
             val lineLen = kotlin.math.sqrt(dx * dx + dy * dy)
             points.forEach { (px, py) ->
                 val distanceToAxis = abs(dx * (y0 - py) - (x0 - px) * dy) / lineLen
-                distanceToAxis shouldBeLessThan 5.0
+                distanceToAxis shouldBeLessThan 6.01
             }
         }
 
@@ -461,7 +483,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
             paths shouldHaveSize 3
 
             val dAttrs = paths.map { it.getAttribute("d") }.toSet()
@@ -558,7 +580,7 @@ class FunctionModelSvgRendererTest :
             val doc = parseSvg(fm.renderSvg())
             val svgWidth = doc.documentElement.getAttribute("width").toDouble()
             val label = doc.elementsByTag("text").single { it.textContent == "wears" }
-            val labelX = label.getAttribute("x").toDouble()
+            val labelX = label.getAttribute("x").toDouble() + doc.groupTranslateOffset().first
 
             // Measured independently of the renderer's own (internal, cross-module-invisible)
             // font-metrics helper, using the same public JDK API at the same font/size it uses.
@@ -579,7 +601,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val coords = Regex("-?\\d+\\.?\\d*").findAll(path.getAttribute("d")).map { it.value.toDouble() }.toList()
 
             coords shouldHaveSize 4
@@ -593,7 +615,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val d = path.getAttribute("d")
 
             val lCount = Regex("L ").findAll(d).count()
@@ -602,14 +624,14 @@ class FunctionModelSvgRendererTest :
             val coords = Regex("-?\\d+\\.?\\d*").findAll(d).map { it.value.toDouble() }.toList()
             val maxX = coords.filterIndexed { i, _ -> i % 2 == 0 }.max()
 
-            val rect = doc.elementsByTag("rect").single()
+            val rect = doc.nodeRects().single()
             val nodeRightEdge = rect.getAttribute("x").toDouble() + rect.getAttribute("width").toDouble()
             maxX shouldBeGreaterThan nodeRightEdge
 
             val svgWidth = doc.documentElement.getAttribute("width").toDouble()
             svgWidth shouldBeGreaterThan nodeRightEdge
 
-            doc.elementsByTag("polygon") shouldHaveSize 1
+            doc.arrows() shouldHaveSize 1
         }
 
         "no rendered edge point falls outside the SVG's own viewBox, even with many bowed edges and a self-loop" {
@@ -645,10 +667,10 @@ class FunctionModelSvgRendererTest :
 
             val allCoords =
                 (
-                    doc.elementsByTag("path").flatMap { p ->
+                    doc.edgePaths().flatMap { p ->
                         Regex("-?\\d+\\.?\\d*").findAll(p.getAttribute("d")).map { it.value.toDouble() }
                     } +
-                        doc.elementsByTag("polygon").flatMap { poly ->
+                        doc.arrows().flatMap { poly ->
                             poly.getAttribute("points").split(" ").flatMap { pair ->
                                 pair.split(",").map(String::toDouble)
                             }
@@ -673,15 +695,16 @@ class FunctionModelSvgRendererTest :
                     val turbine = component("Turbine")
                     insufficient(from = turbine, to = turbine, verb = "vibrates")
                 }
-            val dashedPath = parseSvg(fmDashed.renderSvg()).elementsByTag("path").single()
-            dashedPath.getAttribute("stroke-dasharray") shouldBe "8 4"
+            val dashedPath = parseSvg(fmDashed.renderSvg()).edgePaths().single()
+            val (dash, gap) = dashedPath.getAttribute("stroke-dasharray").split(" ").map { it.toDouble() }
+            abs(dash / gap - 2.0) shouldBeLessThan 0.001
 
             val fmHarmful =
                 functionModel {
                     val turbine = component("Turbine")
                     harmful(from = turbine, to = turbine, verb = "cracks")
                 }
-            val harmfulPath = parseSvg(fmHarmful.renderSvg()).elementsByTag("path").single()
+            val harmfulPath = parseSvg(fmHarmful.renderSvg()).edgePaths().single()
             val lCount = Regex("L ").findAll(harmfulPath.getAttribute("d")).count()
             lCount shouldBeGreaterThan 1
         }
@@ -698,7 +721,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val path = doc.elementsByTag("path").single()
+            val path = doc.edgePaths().single()
             val coords = Regex("-?\\d+\\.?\\d*").findAll(path.getAttribute("d")).map { it.value.toDouble() }.toList()
             val (_, y0, _, y1) = coords
             val expectedY = (y0 + y1) / 2.0 - 4.0
@@ -762,7 +785,7 @@ class FunctionModelSvgRendererTest :
             labelBoxes shouldHaveSize 20
 
             val nodeBoxes =
-                doc.elementsByTag("rect").map { r ->
+                doc.nodeRects().map { r ->
                     val x = r.getAttribute("x").toDouble()
                     val y = r.getAttribute("y").toDouble()
                     val w = r.getAttribute("width").toDouble()
@@ -810,7 +833,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
             paths shouldHaveSize 24
 
             fun endpoints(d: String): List<Double> =
@@ -818,7 +841,7 @@ class FunctionModelSvgRendererTest :
 
             // Ground truth axis: the two node rects' centers (independent of the bow offsets
             // themselves, which perturb every interior sample point but never the two endpoints).
-            val rects = doc.elementsByTag("rect")
+            val rects = doc.nodeRects()
 
             fun center(r: Element) =
                 (r.getAttribute("x").toDouble() + r.getAttribute("width").toDouble() / 2) to
@@ -861,7 +884,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
             paths shouldHaveSize 24
 
             fun maxX(d: String): Double =
@@ -903,23 +926,24 @@ class FunctionModelSvgRendererTest :
 
             val allCoords =
                 (
-                    doc.elementsByTag("path").flatMap { p ->
+                    doc.edgePaths().flatMap { p ->
                         Regex("-?\\d+\\.?\\d*").findAll(p.getAttribute("d")).map { it.value.toDouble() }
                     } +
-                        doc.elementsByTag("polygon").flatMap { poly ->
+                        doc.arrows().flatMap { poly ->
                             poly.getAttribute("points").split(" ").flatMap { pair ->
                                 pair.split(",").map(String::toDouble)
                             }
                         }
                 ).toList()
 
+            val (tx, ty) = doc.groupTranslateOffset()
             allCoords.filterIndexed { i, _ -> i % 2 == 0 }.forEach { x ->
-                (x >= -0.01) shouldBe true
-                (x <= width + 0.01) shouldBe true
+                (x + tx >= -0.01) shouldBe true
+                (x + tx <= width + 0.01) shouldBe true
             }
             allCoords.filterIndexed { i, _ -> i % 2 == 1 }.forEach { y ->
-                (y >= -0.01) shouldBe true
-                (y <= height + 0.01) shouldBe true
+                (y + ty >= -0.01) shouldBe true
+                (y + ty <= height + 0.01) shouldBe true
             }
 
             // Label boxes too, measured independently via the same public JDK API as the earlier
@@ -932,8 +956,8 @@ class FunctionModelSvgRendererTest :
                 ).filter { it.textContent.startsWith("v") || it.textContent.startsWith("loop") }
                 .forEach { el ->
                     val b = font.getStringBounds(el.textContent, frc)
-                    val cx = el.getAttribute("x").toDouble()
-                    val baselineY = el.getAttribute("y").toDouble()
+                    val cx = el.getAttribute("x").toDouble() + tx
+                    val baselineY = el.getAttribute("y").toDouble() + ty
                     val minX = cx - b.width / 2.0
                     val maxX = cx + b.width / 2.0
                     val minY = baselineY + b.y
@@ -954,7 +978,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val paths = doc.elementsByTag("path")
+            val paths = doc.edgePaths()
             paths shouldHaveSize 2
 
             fun maxX(d: String): Double =
@@ -987,7 +1011,7 @@ class FunctionModelSvgRendererTest :
                 }
 
             val doc = parseSvg(fm.renderSvg())
-            val titles = doc.elementsByTag("title")
+            val titles = doc.textTitles()
 
             // renderNode never emits a title here (the single "Turbine" name is short and never
             // truncates), so every <title> present must come from renderEdge's truncated branch.

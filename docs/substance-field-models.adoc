@@ -122,9 +122,10 @@ similar to those used in function modeling for devices"): `COMPLETE` a
 plain solid line, `INSUFFICIENT` dashed, `EXCESSIVE` two parallel lines,
 `HARMFUL` a sine-perturbed wavy path, and `INCOMPLETE` -- a structurally
 incomplete triangle -- draws no base line at all, because there is nothing
-to judge. The F-S1 and F-S2 legs are always a single plain solid line
-regardless of quality; they carry no judgement of their own and never get
-an arrowhead. S1/S2 render as small circles labelled `S1`/`S2` with the
+to judge. A harmful action, its arrowhead and its legend sample are red
+(`#B3261E`). The F-S1 and F-S2 legs are always a single plain solid line,
+thinner and grey (`#767676`), regardless of quality; they carry no judgement of
+their own and never get an arrowhead. S1/S2 render as small circles labelled `S1`/`S2` with the
 substance's name outside the circle; F renders as a circle with the field's
 classical symbol (e.g. `F` with a `Mec` subscript for
 `FieldType.MECHANICAL`) and the field's full name above it. A vertex that
@@ -133,3 +134,11 @@ not drawn -- no placeholder shape is invented for it.
 
 Field/vertex labels are English-only in V1 (`FieldType.labelEn`, not
 `labelDe`).
+
+Below the triangle one legend line names the judged action, for example
+`S2 acts on S1: insufficient`; an incomplete triangle has none. The root
+element carries `role="img"`, a `<title>` (`Su-Field model: insufficient`) and
+a `<desc>` naming S1, S2, the field and the action. The legend and the white
+paper rectangle can be switched off with
+`sf.renderSvg(SvgRenderOptions(legend = false, background = false))`; use
+`background = false` only for light hosts.

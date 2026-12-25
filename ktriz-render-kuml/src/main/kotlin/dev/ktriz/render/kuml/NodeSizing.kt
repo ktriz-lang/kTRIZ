@@ -182,5 +182,38 @@ internal fun edgeLabelBoxAt(
     )
 }
 
+/**
+ * The space a `<text>` may occupy, for canvas sizing only: the measured width times
+ * [FONT_SUBSTITUTION_SLACK] (the viewer may use a wider font), placed by [anchor] (`start`,
+ * `middle` or `end`), with the font's ascent and descent around the baseline. With
+ * [dominantMiddle] the given [y] is the text's middle rather than its baseline. [padPx] adds
+ * room for a halo stroke. [fontSizePx] must be one of the two sizes this module renders with.
+ */
+internal fun textBoundsAt(
+    text: String,
+    anchor: String,
+    x: Float,
+    y: Float,
+    fontSizePx: Float,
+    dominantMiddle: Boolean = false,
+    padPx: Float = 0f,
+): LabelBox {
+    val capped = if (text.length > MAX_MEASURED_CHARS) text.take(MAX_MEASURED_CHARS) else text
+    val font = if (fontSizePx == EDGE_LABEL_FONT_SIZE_PX) edgeLabelMeasureFont else measureFont
+    val bounds = font.getStringBounds(capped, frc)
+    val width = bounds.width.toFloat() * FONT_SUBSTITUTION_SLACK
+    val left =
+        when (anchor) {
+            "start" -> x
+            "end" -> x - width
+            else -> x - width / 2f
+        }
+    val baseline = if (dominantMiddle) y + fontSizePx * MIDDLE_BASELINE_SHIFT_EM else y
+    val top = baseline + bounds.y.toFloat()
+    return LabelBox(left, top, left + width, top + bounds.height.toFloat()).inflate(padPx)
+}
+
+private const val MIDDLE_BASELINE_SHIFT_EM = 0.3f
+
 /** This node/canvas [Rect] as a [LabelBox], for overlap checks against edge-verb labels. */
 internal fun Rect.toLabelBox(): LabelBox = LabelBox(origin.x, origin.y, origin.x + size.width, origin.y + size.height)

@@ -148,10 +148,10 @@ class EdgeAnchorTest :
 
         // Wavy strokes inside a bundle must not swing wider than the gap to the neighbour:
         // 40% of the spacing, never above the single-edge amplitude.
-        "group wave amplitude is min(6, 0.4 x spacing)" {
+        "group wave amplitude is min(4, 0.4 x spacing)" {
+            groupWaveAmplitudePx(9f) shouldBe GROUP_WAVE_AMPLITUDE_FACTOR * 9f
             groupWaveAmplitudePx(10f) shouldBe 4f
-            groupWaveAmplitudePx(14f) shouldBe 5.6f
-            groupWaveAmplitudePx(15f) shouldBe WAVE_AMPLITUDE_PX
+            groupWaveAmplitudePx(14f) shouldBe WAVE_AMPLITUDE_PX
             groupWaveAmplitudePx(100f) shouldBe WAVE_AMPLITUDE_PX
             groupWaveAmplitudePx(0f) shouldBe 0f
             groupWaveAmplitudePx(Float.MAX_VALUE) shouldBe WAVE_AMPLITUDE_PX

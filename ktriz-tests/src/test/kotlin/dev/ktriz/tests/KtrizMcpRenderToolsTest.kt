@@ -272,6 +272,31 @@ class KtrizMcpRenderToolsTest :
             result.structured()["components"]!!.jsonArray shouldHaveSize 200
         }
 
+        "render_function_model_svg at the longest output stays below the size limit" {
+            // All edges harmful (wavy paths are point-rich) and names full of '&' (five characters each
+            // when escaped), which the description repeats for every edge.
+            val names = List(MAX_RENDER_COMPONENTS) { "$it".padEnd(MAX_NAME_LENGTH, '&') }
+            val verbChars = (MAX_RENDER_TOTAL_NAME_CHARS - names.sumOf { it.length }) / MAX_RENDER_EDGES
+            val result =
+                renderFunctionModelSvgHandler(
+                    args(
+                        "components" to buildJsonArray { names.forEach { add(JsonPrimitive(it)) } },
+                        "edges" to
+                            buildJsonArray {
+                                repeat(MAX_RENDER_EDGES) { i ->
+                                    val from = names[i % names.size]
+                                    val to = names[(i * 29 + 1) % names.size]
+                                    add(edge(from, to, "harmful", "&".repeat(verbChars)))
+                                }
+                            },
+                    ),
+                    timeoutMs = GENEROUS_MS,
+                )
+
+            result.errorKind().shouldBeNull()
+            println("render_function_model_svg longest output: ${result.text().length} chars")
+        }
+
         "render_function_model_svg at the maximum size finishes well inside a generous deadline" {
             val started = System.nanoTime()
             val result =

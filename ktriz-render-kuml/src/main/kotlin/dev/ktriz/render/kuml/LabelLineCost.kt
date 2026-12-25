@@ -31,7 +31,12 @@ internal fun FunctionModel.lineObstacles(geometry: EdgeGeometry): List<LineObsta
     edges.indices.mapNotNull { j ->
         val pts = geometry.bases[j]?.takeIf { it.size >= 2 } ?: return@mapNotNull null
         val style = edges[j].quality.strokeStyle()
-        val amplitude = if (style == EdgeStrokeStyle.WAVY) geometry.waveAmplitude[j] ?: WAVE_AMPLITUDE_PX else 0f
+        val amplitude =
+            if (style == EdgeStrokeStyle.WAVY) {
+                groupWaveAmplitudePx(geometry.anchorSpacing[j] ?: Float.MAX_VALUE)
+            } else {
+                0f
+            }
         val doubled = if (style == EdgeStrokeStyle.DOUBLED) DOUBLE_STROKE_GAP_PX / 2f else 0f
         LineObstacle(j, pts, amplitude + doubled + STROKE_WIDTH_PX / 2f)
     }

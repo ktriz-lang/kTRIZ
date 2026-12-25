@@ -3,9 +3,6 @@ package dev.ktriz.render.kuml
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.sufield.SuFieldQuality
 
-/** `stroke-dasharray` for [EdgeStrokeStyle.DASHED] -- 8px dash, 4px gap. */
-internal const val DASH_ARRAY = "8 4"
-
 /**
  * Perpendicular gap in px between the two parallel paths of an [EdgeStrokeStyle.DOUBLED] edge.
  * With `STROKE_WIDTH_PX = 2f`, a 3px gap left only ~1px of visible white space between the two
@@ -15,10 +12,22 @@ internal const val DASH_ARRAY = "8 4"
 internal const val DOUBLE_STROKE_GAP_PX = 5f
 
 /** Length in px of the triangular arrowhead drawn at every edge's target, along the route axis. */
-internal const val ARROW_LENGTH_PX = 10f
+internal const val ARROW_LENGTH_PX = 12f
 
 /** Half-width in px of the triangular arrowhead's base, perpendicular to the route axis. */
-internal const val ARROW_HALF_WIDTH_PX = 4f
+internal const val ARROW_HALF_WIDTH_PX = 6f
+
+/** Smallest half-width of a solid or dashed arrowhead inside a tight bundle. */
+internal const val ARROW_MIN_HALF_WIDTH_PX = 4.5f
+
+/** Half-width of a solid or dashed arrowhead as a fraction of the neighbouring anchor spacing. */
+internal const val ARROW_HALF_WIDTH_SPACING_FACTOR = 0.45f
+
+/** The arrowhead is never longer than this fraction of its edge, so very short edges keep a visible line. */
+internal const val ARROW_LENGTH_FRACTION = 0.3f
+
+/** Colour of everything that marks a harmful effect: wave, arrowhead, verb label, legend sample. */
+internal const val HARMFUL_COLOR = "#B3261E"
 
 /**
  * kTRIZ's own visual vocabulary for [FunctionQuality] -- kUML's SVG renderer has no generic

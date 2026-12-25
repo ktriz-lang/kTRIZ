@@ -2,6 +2,7 @@ package dev.ktriz.render.kuml
 
 import dev.ktriz.function.FunctionEdge
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.function.FunctionQuality
 import dev.kuml.layout.EdgeId
 import dev.kuml.layout.LayoutHints
 import dev.kuml.layout.LayoutResult
@@ -42,16 +43,20 @@ private const val EMPTY_CANVAS_HEIGHT_PX = 120f
  * clamped) node box is truncated with an ellipsis and carries the full name in a `<title>`
  * tooltip -- see `NodeSizing.kt`'s `displayTextFor`.
  *
- * Every edge gets a triangular arrowhead at its target, oriented from the edge's own *base*
- * route geometry -- never from whichever stroke is actually drawn, so a wavy `HARMFUL` line's
- * arrowhead still points along the straight route axis (see `EdgeGeometry.kt`'s
- * `arrowheadPoints`). Two or more edges between the same unordered component pair form a bundle:
+ * Every edge gets a triangular arrowhead at its target. The last part of the route in front of it
+ * is drawn straight and the arrowhead follows that straight end -- never whichever stroke is
+ * actually drawn, so a wavy `HARMFUL` line's arrowhead does not tilt with the last wiggle (see
+ * `StrokeGeometry.kt`'s `strokeGeometry`). Two or more edges between the same unordered component pair form a bundle:
  * each edge ends on its own anchor point along the node's box side (nodes carrying a bundle are
  * widened, up to 320 px, so the anchors keep room between them) and the edges bow apart via a
  * sine-shaped perpendicular offset so they stay individually visible (see `computeEdgeBases` and
  * `EdgeBundles.kt`); a single edge between a pair is left on its raw ELK route. Self-loops (`from == to`)
  * draw a dedicated fixed-radius arc anchored on the node's right edge instead of relying on
- * ELK's own self-loop routing, and the canvas is widened to fit it if needed.
+ * ELK's own self-loop routing.
+ *
+ * The canvas is derived from what is actually drawn (nodes, strokes, arrowheads, texts and the
+ * legend) with [CANVAS_MARGIN_PX] on every side. The root element carries `role="img"` with a
+ * `<title>` and a `<desc>` that lists every function in words (see `SvgAnnotations.kt`).
  *
  * Edge-verb labels are placed by a greedy 2D collision-avoidance pass ([placeEdgeLabels]):
  * for every edge (in declaration order, so placement is deterministic), a small set of candidate
@@ -65,24 +70,108 @@ private const val EMPTY_CANVAS_HEIGHT_PX = 120f
  * two nodes. This replaces a purely alternating vertical stagger that had no knowledge of actual
  * label width and could still collide for long verbs or large edge groups.
  */
-public fun FunctionModel.renderSvg(): String {
+public fun FunctionModel.renderSvg(): String = renderSvg(SvgRenderOptions())
+
+/** [renderSvg] with [options] for the legend and the paper background. */
+public fun FunctionModel.renderSvg(options: SvgRenderOptions): String {
+    val title = functionModelTitle(this)
+    val desc = functionModelDesc(this)
     if (components.isEmpty() && edges.isEmpty()) {
-        return svgDocument(width = EMPTY_CANVAS_WIDTH_PX, height = EMPTY_CANVAS_HEIGHT_PX, body = "")
+        return svgDocument(EMPTY_CANVAS_WIDTH_PX, EMPTY_CANVAS_HEIGHT_PX, title, desc, options.background, body = "")
     }
 
     val plan = computeRenderPlan()
-    val result = plan.result
-    val geometry = plan.geometry
-    val labels = plan.labels
-    val body = renderBody(result, geometry, labels)
-    val bounds = canvasBoundsFor(result, geometry, labels)
+    val drawn = drawnEdges(plan.geometry, plan.labels)
+    val bounds = BoundsBuilder()
+    plan.result.nodes.forEach { (nodeId, nodeLayout) -> bounds.addNode(nodeId, nodeLayout.bounds) }
+    drawn.forEach { bounds.addEdge(it) }
+
+    val legend = if (options.legend) legendFor(drawn) else null
+    val content = bounds.content()
+    val legendTop = content.maxY + LEGEND_GAP_PX
+    legend?.addBounds(bounds, content.minX, legendTop)
+
+    val body =
+        buildString {
+            drawn.forEach { append(renderEdge(it)) }
+            plan.result.nodes.forEach { (nodeId, nodeLayout) -> append(renderNode(nodeId, nodeLayout.bounds)) }
+            legend?.let { append(it.toSvg(content.minX, legendTop)) }
+        }
+    val canvas = bounds.canvas()
     val positionedBody =
-        if (bounds.offsetX > 0f || bounds.offsetY > 0f) {
-            """<g transform="translate(${bounds.offsetX},${bounds.offsetY})">$body</g>"""
+        if (canvas.offsetX != 0f || canvas.offsetY != 0f) {
+            """<g transform="translate(${canvas.offsetX},${canvas.offsetY})">$body</g>"""
         } else {
             body
         }
-    return svgDocument(width = bounds.width, height = bounds.height, body = positionedBody)
+    return svgDocument(canvas.width, canvas.height, title, desc, options.background, positionedBody)
+}
+
+/** One edge that is actually drawn: it has a base route and a label placement. */
+private class DrawnEdge(
+    val edge: FunctionEdge,
+    val stroke: StrokeGeometry,
+    val placement: EdgeLabelPlacement,
+)
+
+private fun FunctionModel.drawnEdges(
+    geometry: EdgeGeometry,
+    labels: Map<Int, EdgeLabelPlacement>,
+): List<DrawnEdge> =
+    edges.indices.mapNotNull { index ->
+        val base = geometry.bases[index] ?: return@mapNotNull null
+        val placement = labels[index] ?: return@mapNotNull null
+        val edge = edges[index]
+        val spacing = geometry.anchorSpacing[index] ?: Float.MAX_VALUE
+        DrawnEdge(edge, strokeGeometry(base, edge.quality.strokeStyle(), spacing), placement)
+    }
+
+private fun BoundsBuilder.addNode(
+    nodeId: NodeId,
+    node: Rect,
+) {
+    val box = node.toLabelBox().inflate(STROKE_WIDTH_PX / 2f)
+    includeBox(box)
+    val display = displayTextFor(nodeId.value, node.size.width - 2 * NODE_PAD_X_PX)
+    includeBox(
+        textBoundsAt(
+            display.text,
+            "middle",
+            node.origin.x + node.size.width / 2,
+            node.origin.y + node.size.height / 2,
+            NODE_FONT_SIZE_PX,
+            dominantMiddle = true,
+        ),
+    )
+}
+
+private fun BoundsBuilder.addEdge(drawn: DrawnEdge) {
+    drawn.stroke.paths.forEach { path -> path.forEach { include(it.x, it.y, STROKE_WIDTH_PX / 2f) } }
+    drawn.stroke.arrow.forEach { include(it.x, it.y) }
+    includeBox(
+        textBoundsAt(
+            drawn.placement.text,
+            "middle",
+            drawn.placement.centerX,
+            drawn.placement.baselineY,
+            EDGE_LABEL_FONT_SIZE_PX,
+            padPx = LABEL_HALO_WIDTH_PX / 2f,
+        ),
+    )
+}
+
+/** The legend rows for the qualities that are actually drawn, in a fixed reading order. */
+private fun legendFor(drawn: List<DrawnEdge>): Legend? {
+    val used = drawn.mapTo(HashSet()) { it.edge.quality }
+    val rows =
+        listOf(
+            FunctionQuality.USEFUL,
+            FunctionQuality.INSUFFICIENT,
+            FunctionQuality.EXCESSIVE,
+            FunctionQuality.HARMFUL,
+        ).filter { it in used }
+            .map { LegendRow(it.strokeStyle(), it.name.lowercase()) }
+    return if (rows.isEmpty()) null else Legend(rows)
 }
 
 /** Layout, edge geometry and label placement of one render -- split out so tests can inspect it. */
@@ -100,55 +189,14 @@ internal fun FunctionModel.computeRenderPlan(avoidLines: Boolean = true): Render
 }
 
 /**
- * The canvas size actually needed to fit every rendered edge point *and* every edge verb label
- * without clipping, plus the `<g transform="translate(...)">` offset required if any of them
- * falls outside ELK's own `result.canvas` on any side. Self-loops and bowed multi-edges are
- * drawn from [EdgeGeometry.bases], not from ELK's raw routes, so their geometry can legitimately
- * extend beyond the canvas ELK computed for the unmodified layout -- on any of the four sides, not
- * just to the right (a self-loop bulges right, but a bowed multi-edge's perpendicular offset can
- * push points left, above, or below just as easily, depending on the pair's layout orientation).
- * Edge-point geometry alone is not enough, though: a verb label is drawn centered
- * (`text-anchor="middle"`) at its route's midpoint with no relation to any rendered point's
- * coordinates, so a self-loop or edge whose midpoint sits near a canvas edge can still have its
- * *label* clip even when every path/polygon point is comfortably inside -- see this file's git
- * history for the "wears" self-loop label this was caught against by manual visual inspection
- * (automated point-coordinate tests never render text, so they could not have caught it). Label
- * boxes here are computed with the exact same [edgeLabelBoxAt] helper [placeEdgeLabels] used to
- * place them -- a single source of truth, rather than the flat [EDGE_LABEL_FONT_SIZE_PX]
- * approximation this function used before real per-label bounding boxes existed.
- * [CANVAS_MARGIN_PX] is applied on every side that actually needs widening, so nothing lands
- * exactly on the SVG edge.
- */
-private fun FunctionModel.canvasBoundsFor(
-    result: LayoutResult,
-    geometry: EdgeGeometry,
-    labels: Map<Int, EdgeLabelPlacement>,
-): CanvasBounds {
-    val edgePoints = geometry.bases.values.flatten()
-    val labelCorners =
-        labels.values.flatMap { placement ->
-            val box = edgeLabelBoxAt(placement.text, placement.centerX, placement.baselineY)
-            listOf(Point(x = box.minX, y = box.minY), Point(x = box.maxX, y = box.maxY))
-        }
-    val points = edgePoints + labelCorners
-    val minX = minOf(0f, (points.minOfOrNull { it.x } ?: 0f) - CANVAS_MARGIN_PX)
-    val minY = minOf(0f, (points.minOfOrNull { it.y } ?: 0f) - CANVAS_MARGIN_PX)
-    val maxX = maxOf(result.canvas.width, (points.maxOfOrNull { it.x } ?: 0f) + CANVAS_MARGIN_PX)
-    val maxY = maxOf(result.canvas.height, (points.maxOfOrNull { it.y } ?: 0f) + CANVAS_MARGIN_PX)
-    val offsetX = -minX
-    val offsetY = -minY
-    return CanvasBounds(width = maxX + offsetX, height = maxY + offsetY, offsetX = offsetX, offsetY = offsetY)
-}
-
-/**
  * [bases]: for every edge, the finished *base* geometry its stroke style, arrowhead, and label
  * placement are derived from -- keyed by the edge's index in [FunctionModel.edges], every edge
  * with a non-degenerate route present.
  */
 internal data class EdgeGeometry(
     val bases: Map<Int, List<Point>>,
-    /** Wave amplitude per bundled edge; edges absent here (single edges, self-loops) use [WAVE_AMPLITUDE_PX]. */
-    val waveAmplitude: Map<Int, Float> = emptyMap(),
+    /** Anchor spacing per bundled edge; edges absent here (single edges, self-loops) are unconstrained. */
+    val anchorSpacing: Map<Int, Float> = emptyMap(),
 )
 
 /**
@@ -156,8 +204,8 @@ internal data class EdgeGeometry(
  * route for that edge is discarded); any other edge keeps its raw ELK route unless two or more
  * edges connect the same unordered component pair. Such a bundle is routed by [bundleRoutes]:
  * every endpoint gets its own anchor on the node's box side (nodes were grown to fit them, see
- * `measureNodeSize`), the raw route is deformed onto the anchors and bowed apart, and wavy
- * strokes get a smaller amplitude matched to the anchor spacing. A lone edge between a pair is
+ * `measureNodeSize`), the raw route is deformed onto the anchors and bowed apart, and the anchor
+ * spacing is kept so wave amplitude and arrowhead width can follow it. A lone edge between a pair is
  * returned unresampled, on purpose -- see `EdgeGeometry.kt`'s `resampleEvenlyByArcLength` KDoc
  * for why that distinction matters for an existing test.
  *
@@ -181,7 +229,7 @@ private fun FunctionModel.computeEdgeBases(result: LayoutResult): EdgeGeometry {
     val bundles = bundleRoutes(result, pairGroups(), selfLoopNodes)
 
     val out = LinkedHashMap<Int, List<Point>>()
-    val amplitudes = HashMap<Int, Float>()
+    val spacings = HashMap<Int, Float>()
     edges.forEachIndexed { index, edge ->
         if (edge.from.name == edge.to.name) {
             val bounds = result.nodes[NodeId(edge.from.name)]?.bounds ?: return@forEachIndexed
@@ -191,7 +239,7 @@ private fun FunctionModel.computeEdgeBases(result: LayoutResult): EdgeGeometry {
             val bundle = bundles[index]
             if (bundle != null) {
                 out[index] = bundle.points
-                amplitudes[index] = groupWaveAmplitudePx(bundle.anchorSpacingPx)
+                spacings[index] = bundle.anchorSpacingPx
             } else {
                 val route = result.edges[EdgeId("e$index")] ?: return@forEachIndexed
                 val raw = route.polylinePoints()
@@ -206,7 +254,7 @@ private fun FunctionModel.computeEdgeBases(result: LayoutResult): EdgeGeometry {
     // selfLoopK/selfLoopN and the bundle routes only ever assign to indices also present in
     // `out` -- edges dropped above (degenerate route, missing node bounds) simply have no entry
     // in `out` and are skipped by every out[index]-keyed consumer below.
-    return EdgeGeometry(bases = out, waveAmplitude = amplitudes)
+    return EdgeGeometry(bases = out, anchorSpacing = spacings)
 }
 
 /** A resolved, collision-checked verb-label placement for one edge -- see [placeEdgeLabels]. */
@@ -354,22 +402,6 @@ internal fun FunctionModel.placeEdgeLabels(
     return out
 }
 
-private fun FunctionModel.renderBody(
-    result: LayoutResult,
-    geometry: EdgeGeometry,
-    labels: Map<Int, EdgeLabelPlacement>,
-): String =
-    buildString {
-        edges.forEachIndexed { index, edge ->
-            val base = geometry.bases[index] ?: return@forEachIndexed
-            val placement = labels[index] ?: return@forEachIndexed
-            append(renderEdge(edge, base, placement, geometry.waveAmplitude[index] ?: WAVE_AMPLITUDE_PX))
-        }
-        result.nodes.forEach { (nodeId, nodeLayout) ->
-            append(renderNode(nodeId, nodeLayout.bounds))
-        }
-    }
-
 private fun renderNode(
     nodeId: NodeId,
     bounds: Rect,
@@ -380,50 +412,34 @@ private fun renderNode(
     val display = displayTextFor(nodeId.value, innerWidth)
     val titleTag = if (display.truncated) "<title>${xmlEscapeText(titleTextFor(nodeId.value))}</title>" else ""
     return """
-        |<rect x="${bounds.origin.x}" y="${bounds.origin.y}" width="${bounds.size.width}" height="${bounds.size.height}" fill="$NODE_FILL_COLOR" stroke="$NODE_STROKE_COLOR" stroke-width="$STROKE_WIDTH_PX"/>
-        |<text x="$cx" y="$cy" text-anchor="middle" dominant-baseline="middle" font-family="$NODE_FONT_FAMILY" font-size="$NODE_FONT_SIZE_PX">$titleTag${xmlEscapeText(
+        |<rect class="ktriz-node" x="${bounds.origin.x}" y="${bounds.origin.y}" width="${bounds.size.width}" height="${bounds.size.height}" fill="$NODE_FILL_COLOR" stroke="$NODE_STROKE_COLOR" stroke-width="$STROKE_WIDTH_PX"/>
+        |<text x="$cx" y="$cy" text-anchor="middle" dominant-baseline="middle" font-family="$NODE_FONT_FAMILY" font-size="$NODE_FONT_SIZE_PX" fill="$LABEL_TEXT_COLOR">$titleTag${xmlEscapeText(
         display.text,
     )}</text>
         |
         """.trimMargin()
 }
 
-private fun renderEdge(
-    edge: FunctionEdge,
-    base: List<Point>,
-    placement: EdgeLabelPlacement,
-    waveAmplitudePx: Float,
-): String {
-    val style = edge.quality.strokeStyle()
-    val paths: List<List<Point>> =
-        when (style) {
-            EdgeStrokeStyle.SOLID, EdgeStrokeStyle.DASHED -> listOf(base)
-            EdgeStrokeStyle.DOUBLED ->
-                listOf(
-                    base.offsetPerpendicular(DOUBLE_STROKE_GAP_PX / 2f),
-                    base.offsetPerpendicular(-DOUBLE_STROKE_GAP_PX / 2f),
-                )
-            EdgeStrokeStyle.WAVY -> listOf(wavyPathPoints(base, amplitudePx = waveAmplitudePx))
-        }
-    val dashAttr = if (style == EdgeStrokeStyle.DASHED) """ stroke-dasharray="$DASH_ARRAY"""" else ""
+private fun renderEdge(drawn: DrawnEdge): String {
+    val stroke = drawn.stroke
+    val placement = drawn.placement
+    val dashAttr = stroke.dashArray?.let { """ stroke-dasharray="$it"""" } ?: ""
     val pathTags =
-        paths.joinToString("") { pts ->
+        stroke.paths.joinToString("") { pts ->
             val d = xmlEscapeAttr(pts.toSvgPathData())
-            """<path d="$d" fill="none" stroke="$EDGE_STROKE_COLOR" stroke-width="$STROKE_WIDTH_PX"$dashAttr/>"""
+            """<path class="ktriz-edge" d="$d" fill="none" stroke="${stroke.color}" """ +
+                """stroke-width="$STROKE_WIDTH_PX" stroke-linejoin="round"$dashAttr/>"""
         }
-    // The arrowhead's direction always comes from the base geometry (after bow-offset/self-loop
-    // synthesis, before wavy perturbation) -- never from the stroke actually drawn. Otherwise a
-    // wavy HARMFUL edge's arrowhead would follow the last wiggle's tangent instead of the
-    // straight route axis.
-    val arrow = arrowheadPoints(base).toSvgPolygonPoints()
-    val arrowTag = """<polygon points="$arrow" fill="$EDGE_STROKE_COLOR"/>"""
+    val arrowTag =
+        """<polygon class="ktriz-arrow" points="${stroke.arrow.toSvgPolygonPoints()}" fill="${stroke.color}"/>"""
     // A truncated verb (label placement couldn't avoid overlap even after shrinking) carries the
     // full verb as a <title> tooltip, mirroring renderNode's truncated-name tooltip.
-    val titleTag = if (placement.truncated) "<title>${xmlEscapeText(titleTextFor(edge.verb))}</title>" else ""
+    val titleTag = if (placement.truncated) "<title>${xmlEscapeText(titleTextFor(drawn.edge.verb))}</title>" else ""
     val labelText = xmlEscapeText(placement.text)
+    val textColor = if (drawn.edge.quality == FunctionQuality.HARMFUL) HARMFUL_COLOR else LABEL_TEXT_COLOR
     val label =
-        """<text x="${placement.centerX}" y="${placement.baselineY}" text-anchor="middle" """ +
-            """font-family="$NODE_FONT_FAMILY" font-size="$EDGE_LABEL_FONT_SIZE_PX" fill="$LABEL_TEXT_COLOR" """ +
+        """<text class="ktriz-verb" x="${placement.centerX}" y="${placement.baselineY}" text-anchor="middle" """ +
+            """font-family="$NODE_FONT_FAMILY" font-size="$EDGE_LABEL_FONT_SIZE_PX" fill="$textColor" """ +
             """stroke="$LABEL_HALO_COLOR" stroke-width="$LABEL_HALO_WIDTH_PX" stroke-linejoin="round" """ +
             """paint-order="stroke">$titleTag$labelText</text>"""
     return pathTags + arrowTag + label

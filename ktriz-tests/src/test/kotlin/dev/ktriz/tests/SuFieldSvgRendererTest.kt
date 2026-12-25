@@ -68,6 +68,16 @@ private fun tipOf(polygon: Element): Pair<Double, Double> =
         .split(",")
         .let { (x, y) -> x.toDouble() to y.toDouble() }
 
+private fun Document.circles(): List<Element> = elementsByTag("circle").withClass("su-field-vertex")
+
+private fun Document.actionPaths(): List<Element> =
+    elementsByTag("path").filter { it.getAttribute("class").startsWith("su-field-") }
+
+private fun Document.arrows(): List<Element> = elementsByTag("polygon").withClass("su-field-arrow")
+
+private fun Document.textTitles(): List<Element> =
+    elementsByTag("title").filter { (it.parentNode as Element).tagName == "text" }
+
 private val workpiece = Component("Workpiece")
 private val tool = Component("Grinding wheel")
 
@@ -80,9 +90,9 @@ class SuFieldSvgRendererTest :
             val sf = completeTriangle(COMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
-            doc.elementsByTag("circle") shouldHaveSize 3
-            doc.elementsByTag("path") shouldHaveSize 3
-            doc.elementsByTag("polygon") shouldHaveSize 1
+            doc.circles() shouldHaveSize 3
+            doc.actionPaths() shouldHaveSize 3
+            doc.arrows() shouldHaveSize 1
 
             val action = doc.elementsByTag("path").withClass("su-field-action").single()
             action.hasAttribute("stroke-dasharray") shouldBe false
@@ -93,7 +103,8 @@ class SuFieldSvgRendererTest :
             val doc = parseSvg(sf.renderSvg())
 
             val action = doc.elementsByTag("path").withClass("su-field-action").single()
-            action.getAttribute("stroke-dasharray") shouldBe "8 4"
+            val (dash, gap) = action.getAttribute("stroke-dasharray").split(" ").map { it.toDouble() }
+            abs(dash / gap - 2.0) shouldBeLessThan 0.001
 
             val legs = doc.elementsByTag("path").withClass("su-field-leg")
             legs shouldHaveSize 2
@@ -106,7 +117,7 @@ class SuFieldSvgRendererTest :
 
             val actions = doc.elementsByTag("path").withClass("su-field-action")
             actions shouldHaveSize 2
-            val polygons = doc.elementsByTag("polygon")
+            val polygons = doc.arrows()
             polygons shouldHaveSize 1
 
             val (x1a, y1a) = lastCoordPair(actions[0])
@@ -114,8 +125,8 @@ class SuFieldSvgRendererTest :
             val expectedTip = (x1a + x1b) / 2.0 to (y1a + y1b) / 2.0
 
             val tip = tipOf(polygons.single())
-            abs(tip.first - expectedTip.first) shouldBeLessThan 0.01
-            abs(tip.second - expectedTip.second) shouldBeLessThan 0.01
+            val gap = kotlin.math.hypot(tip.first - expectedTip.first, tip.second - expectedTip.second)
+            abs(gap - 11.0) shouldBeLessThan 0.01
         }
 
         "HARMFUL renders a wavy action path but plain straight legs" {
@@ -137,9 +148,9 @@ class SuFieldSvgRendererTest :
             val sf = SuField(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
-            doc.elementsByTag("circle") shouldHaveSize 1
-            doc.elementsByTag("path") shouldHaveSize 0
-            doc.elementsByTag("polygon") shouldHaveSize 0
+            doc.circles() shouldHaveSize 1
+            doc.actionPaths() shouldHaveSize 0
+            doc.arrows() shouldHaveSize 0
             sf.renderSvg() shouldContain "Workpiece"
         }
 
@@ -147,20 +158,20 @@ class SuFieldSvgRendererTest :
             val sf = SuField(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
-            doc.elementsByTag("circle") shouldHaveSize 2
-            doc.elementsByTag("path") shouldHaveSize 0
-            doc.elementsByTag("polygon") shouldHaveSize 0
+            doc.circles() shouldHaveSize 2
+            doc.actionPaths() shouldHaveSize 0
+            doc.arrows() shouldHaveSize 0
         }
 
         "INCOMPLETE with s2 null and field set renders S1 and F joined by a single leg, no arrowhead" {
             val sf = SuField(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
-            doc.elementsByTag("circle") shouldHaveSize 2
-            val paths = doc.elementsByTag("path")
+            doc.circles() shouldHaveSize 2
+            val paths = doc.actionPaths()
             paths shouldHaveSize 1
             paths.single().getAttribute("class") shouldBe "su-field-leg"
-            doc.elementsByTag("polygon") shouldHaveSize 0
+            doc.arrows() shouldHaveSize 0
         }
 
         "no INCOMPLETE shape invents a placeholder vertex or an empty symbol" {
@@ -172,7 +183,7 @@ class SuFieldSvgRendererTest :
                 )
             shapes.forEach { (sf, expectedVertexCount) ->
                 val doc = parseSvg(sf.renderSvg())
-                val circles = doc.elementsByTag("circle")
+                val circles = doc.circles()
                 circles shouldHaveSize expectedVertexCount
 
                 val symbols = doc.elementsByTag("text").withClass("su-field-symbol")
@@ -353,7 +364,7 @@ class SuFieldSvgRendererTest :
             val sf = completeTriangle(COMPLETE).copy(s1 = Component(longName))
             val doc = parseSvg(sf.renderSvg())
 
-            val titles = doc.elementsByTag("title")
+            val titles = doc.textTitles()
             titles.shouldNotBeEmpty()
             titles.any { it.textContent == longName } shouldBe true
 
@@ -366,7 +377,7 @@ class SuFieldSvgRendererTest :
 
             fun s1Cx(sf: SuField): Double {
                 val doc = parseSvg(sf.renderSvg())
-                val circles = doc.elementsByTag("circle")
+                val circles = doc.circles()
                 // The smallest cx is always S1's (S1 sits at the leftmost slot in the local frame).
                 return circles.minOf { it.getAttribute("cx").toDouble() }
             }
@@ -378,14 +389,14 @@ class SuFieldSvgRendererTest :
             val sf = completeTriangle(INSUFFICIENT)
             val doc = parseSvg(sf.renderSvg())
 
-            val circles = doc.elementsByTag("circle")
+            val circles = doc.circles()
             val s1Cx = circles.minOf { it.getAttribute("cx").toDouble() }
             val s2Cx = circles.maxOf { it.getAttribute("cx").toDouble() }
             s2Cx shouldBeGreaterThan s1Cx
 
             val action = doc.elementsByTag("path").withClass("su-field-action").single()
             val (endX, endY) = lastCoordPair(action)
-            val tip = tipOf(doc.elementsByTag("polygon").single())
+            val tip = tipOf(doc.arrows().single())
 
             abs(tip.first - endX) shouldBeLessThan 0.01
             abs(tip.second - endY) shouldBeLessThan 0.01

@@ -13,9 +13,8 @@ import dev.kuml.layout.Point
  * Unlike [dev.ktriz.function.FunctionModel.renderSvg] (`FunctionModelSvgRenderer.kt`), this
  * renderer never invokes [dev.kuml.layout.elk.ElkLayoutEngine], or any kUML layout API at all
  * -- it uses only kUML's plain geometry *types* ([Point], [dev.kuml.layout.Rect],
- * [dev.kuml.layout.Size]), which every helper in `EdgeGeometry.kt` (`wavyPathPoints`,
- * `offsetPerpendicular`, `arrowheadPoints`, `toSvgPathData`, `toSvgPolygonPoints`) already
- * speaks, so this module stays free to reuse them verbatim.
+ * [dev.kuml.layout.Size]), which every helper in `EdgeGeometry.kt` and `StrokeGeometry.kt`
+ * already speaks, so this module stays free to reuse them verbatim.
  *
  * A layout engine's value is that it *decides* something the caller cannot. Here there is
  * nothing to decide: F sits at the apex, S1 bottom-left, S2 bottom-right, because the classical
@@ -35,8 +34,8 @@ import dev.kuml.layout.Point
  * agnostic to how many vertices exist.
  *
  * Two-phase construction, not `<g transform="translate(...)">`: [buildScene] lays the triangle
- * out in a local frame centred on the apex/base midline (S1/S2 can be negative-x), [bounds]
- * measures it, and [SuFieldScene.translated] shifts every coordinate into non-negative,
+ * out in a local frame centred on the apex/base midline (S1/S2 can be negative-x), a
+ * [BoundsBuilder] measures it, and [SuFieldScene.translated] shifts every coordinate into non-negative,
  * viewBox-relative space *before* [SuFieldScene.toSvgBody] serializes it. Every coordinate that
  * ends up in the emitted markup is therefore already absolute -- a test can read `cx`/`d`/
  * `points` directly and assert "no point outside the viewBox" without reconstructing a
@@ -55,14 +54,34 @@ import dev.kuml.layout.Point
  * [dev.ktriz.sufield.SuFieldQuality] -- reusing [EdgeStrokeStyle] itself (`EdgeStroke.kt`)
  * rather than inventing a second stroke vocabulary, per MATRIZ: "Symbols of interactions used
  * in Su-Field models are similar to those used in function modeling for devices." A leg
- * (F-S1, F-S2) is always a single plain solid line -- it exists whenever its two endpoints
- * exist, carries no quality judgement of its own, and never gets an arrowhead.
+ * (F-S1, F-S2) is always a single plain solid line, thinner and grey so the judged action stands
+ * out -- it exists whenever its two endpoints exist, carries no quality judgement of its own,
+ * and never gets an arrowhead. A legend below the triangle names the action's quality, and the
+ * root element carries `role="img"` with a `<title>` and a `<desc>`.
  */
-public fun SuField.renderSvg(): String {
+public fun SuField.renderSvg(): String = renderSvg(SvgRenderOptions())
+
+/** [renderSvg] with [options] for the legend and the paper background. */
+public fun SuField.renderSvg(options: SvgRenderOptions): String {
     val scene = buildScene()
-    val bounds = scene.bounds()
-    val positioned = scene.translated(bounds.offsetX, bounds.offsetY)
-    return svgDocument(width = bounds.width, height = bounds.height, body = positioned.toSvgBody())
+    val bounds = BoundsBuilder()
+    scene.addTo(bounds)
+
+    val legend =
+        if (options.legend) {
+            quality.strokeStyle()?.let { Legend(listOf(LegendRow(it, "S2 acts on S1: ${quality.name.lowercase()}"))) }
+        } else {
+            null
+        }
+    val content = bounds.content()
+    val legendTop = content.maxY + LEGEND_GAP_PX
+    legend?.addBounds(bounds, content.minX, legendTop)
+
+    val canvas = bounds.canvas()
+    val body =
+        scene.translated(canvas.offsetX, canvas.offsetY).toSvgBody() +
+            (legend?.toSvg(content.minX + canvas.offsetX, legendTop + canvas.offsetY) ?: "")
+    return svgDocument(canvas.width, canvas.height, suFieldTitle(this), suFieldDesc(this), options.background, body)
 }
 
 private data class VertexCircle(
@@ -84,8 +103,10 @@ private data class OutsideLabel(
 
 private data class StyledPath(
     val points: List<Point>,
-    val dashed: Boolean,
     val cssClass: String,
+    val color: String = LEG_STROKE_COLOR,
+    val width: Float = LEG_STROKE_WIDTH_PX,
+    val dashArray: String? = null,
 )
 
 private data class SuFieldScene(
@@ -93,6 +114,7 @@ private data class SuFieldScene(
     val paths: List<StyledPath>,
     // null unless a base action is drawn
     val arrow: List<Point>?,
+    val arrowColor: String,
     val labels: List<OutsideLabel>,
 )
 
@@ -123,10 +145,10 @@ private fun SuField.buildScene(): SuFieldScene {
         val fieldPoint = placement.getValue(SuFieldVertex.FIELD)
         circles += VertexCircle(center = fieldPoint, symbol = "F", subscript = field.abbreviation)
         labels += topLabel(fieldPoint, field.labelEn)
-        paths += StyledPath(points = trimmedSegment(fieldPoint, s1Point), dashed = false, cssClass = "su-field-leg")
+        paths += StyledPath(points = trimmedSegment(fieldPoint, s1Point), cssClass = "su-field-leg")
         if (s2 != null) {
             val s2Point = placement.getValue(SuFieldVertex.S2)
-            paths += StyledPath(points = trimmedSegment(fieldPoint, s2Point), dashed = false, cssClass = "su-field-leg")
+            paths += StyledPath(points = trimmedSegment(fieldPoint, s2Point), cssClass = "su-field-leg")
         }
     }
 
@@ -134,29 +156,26 @@ private fun SuField.buildScene(): SuFieldScene {
     // own constructor invariant) guarantees both s2 and field are set -- so both getValue()
     // lookups below are safe without re-checking nullability here.
     var arrow: List<Point>? = null
+    var arrowColor = EDGE_STROKE_COLOR
     quality.strokeStyle()?.let { style ->
         val s2Point = placement.getValue(SuFieldVertex.S2)
-        val base = trimmedSegment(s2Point, s1Point)
-        val actionPaths: List<List<Point>> =
-            when (style) {
-                EdgeStrokeStyle.SOLID, EdgeStrokeStyle.DASHED -> listOf(base)
-                EdgeStrokeStyle.DOUBLED ->
-                    listOf(
-                        base.offsetPerpendicular(DOUBLE_STROKE_GAP_PX / 2f),
-                        base.offsetPerpendicular(-DOUBLE_STROKE_GAP_PX / 2f),
-                    )
-                EdgeStrokeStyle.WAVY -> listOf(wavyPathPoints(base))
-            }
-        actionPaths.forEach { pts ->
-            paths += StyledPath(points = pts, dashed = style == EdgeStrokeStyle.DASHED, cssClass = "su-field-action")
+        val stroke = strokeGeometry(trimmedSegment(s2Point, s1Point), style)
+        stroke.paths.forEach { pts ->
+            paths +=
+                StyledPath(
+                    points = pts,
+                    cssClass = "su-field-action",
+                    color = stroke.color,
+                    width = STROKE_WIDTH_PX,
+                    dashArray = stroke.dashArray,
+                )
         }
-        // Always from the unperturbed base, never from a doubled/wavy drawn stroke -- exactly
-        // one arrowhead regardless of how many <path> elements the style draws. See
-        // FunctionModelSvgRenderer.kt's renderEdge for the same rule.
-        arrow = arrowheadPoints(base)
+        // Exactly one arrowhead regardless of how many <path> elements the style draws.
+        arrow = stroke.arrow
+        arrowColor = stroke.color
     }
 
-    return SuFieldScene(circles = circles, paths = paths, arrow = arrow, labels = labels)
+    return SuFieldScene(circles = circles, paths = paths, arrow = arrow, arrowColor = arrowColor, labels = labels)
 }
 
 /** S1/S2's outside label: horizontal, anchored away from the triangle, vertically centred on the circle. */
@@ -198,57 +217,23 @@ private fun topLabel(
     )
 }
 
-/**
- * The canvas bounds needed to fit every circle, path point, arrow point, and outside label
- * without clipping -- [dev.ktriz.render.kuml.CANVAS_MARGIN_PX] padded on all four sides. A
- * side label's (`anchor` `"end"`/`"start"`) vertical extent never exceeds the circle it sits
- * beside (font size well under `2 * VERTEX_RADIUS_PX`, `dominant-baseline="middle"`), so only
- * its horizontal extent is tracked; the field's top label (`anchor` `"middle"`) is the one that
- * can extend above every circle, so both its horizontal extent and its vertical extent above
- * its own baseline are tracked -- the exact clipped-label bug class documented in
- * `FunctionModelSvgRenderer.kt`'s `canvasBoundsFor` KDoc.
- */
-private fun SuFieldScene.bounds(): CanvasBounds {
-    val xs = mutableListOf<Float>()
-    val ys = mutableListOf<Float>()
-
-    circles.forEach { c ->
-        xs += c.center.x - VERTEX_RADIUS_PX
-        xs += c.center.x + VERTEX_RADIUS_PX
-        ys += c.center.y - VERTEX_RADIUS_PX
-        ys += c.center.y + VERTEX_RADIUS_PX
-    }
-    paths.forEach { p ->
-        p.points.forEach { pt ->
-            xs += pt.x
-            ys += pt.y
-        }
-    }
-    arrow?.forEach { pt ->
-        xs += pt.x
-        ys += pt.y
-    }
+/** Everything this scene draws; the labels' boxes matter, a long name reaches far beyond its circle. */
+private fun SuFieldScene.addTo(bounds: BoundsBuilder) {
+    circles.forEach { c -> bounds.include(c.center.x, c.center.y, VERTEX_RADIUS_PX + STROKE_WIDTH_PX / 2f) }
+    paths.forEach { p -> p.points.forEach { bounds.include(it.x, it.y, p.width / 2f) } }
+    arrow?.forEach { bounds.include(it.x, it.y) }
     labels.forEach { l ->
-        when (l.anchor) {
-            "end" -> xs += listOf(l.x - l.widthPx, l.x)
-            "start" -> xs += listOf(l.x, l.x + l.widthPx)
-            else -> {
-                xs += listOf(l.x - l.widthPx / 2f, l.x + l.widthPx / 2f)
-                // SVG text y is a baseline, not a box top -- pad upward by the font size for
-                // the glyphs' ascent above the baseline (same convention as
-                // FunctionModelSvgRenderer.kt's canvasBoundsFor for edge verb labels).
-                ys += listOf(l.y - l.fontSizePx, l.y)
-            }
-        }
+        bounds.includeBox(
+            textBoundsAt(
+                l.display.text,
+                l.anchor,
+                l.x,
+                l.y,
+                l.fontSizePx,
+                dominantMiddle = l.anchor != "middle",
+            ),
+        )
     }
-
-    val minX = (xs.minOrNull() ?: 0f) - CANVAS_MARGIN_PX
-    val minY = (ys.minOrNull() ?: 0f) - CANVAS_MARGIN_PX
-    val maxX = (xs.maxOrNull() ?: 0f) + CANVAS_MARGIN_PX
-    val maxY = (ys.maxOrNull() ?: 0f) + CANVAS_MARGIN_PX
-    val offsetX = -minX
-    val offsetY = -minY
-    return CanvasBounds(width = maxX + offsetX, height = maxY + offsetY, offsetX = offsetX, offsetY = offsetY)
 }
 
 private fun SuFieldScene.translated(
@@ -259,6 +244,7 @@ private fun SuFieldScene.translated(
         circles = circles.map { it.copy(center = Point(x = it.center.x + dx, y = it.center.y + dy)) },
         paths = paths.map { p -> p.copy(points = p.points.map { pt -> Point(x = pt.x + dx, y = pt.y + dy) }) },
         arrow = arrow?.map { Point(x = it.x + dx, y = it.y + dy) },
+        arrowColor = arrowColor,
         labels = labels.map { it.copy(x = it.x + dx, y = it.y + dy) },
     )
 
@@ -266,16 +252,16 @@ private fun SuFieldScene.toSvgBody(): String =
     buildString {
         paths.forEach { p ->
             val d = xmlEscapeAttr(p.points.toSvgPathData())
-            val dashAttr = if (p.dashed) """ stroke-dasharray="$DASH_ARRAY"""" else ""
+            val dashAttr = p.dashArray?.let { """ stroke-dasharray="$it"""" } ?: ""
             append(
-                """<path class="${p.cssClass}" d="$d" fill="none" stroke="$EDGE_STROKE_COLOR" """ +
-                    """stroke-width="$STROKE_WIDTH_PX"$dashAttr/>""",
+                """<path class="${p.cssClass}" d="$d" fill="none" stroke="${p.color}" """ +
+                    """stroke-width="${p.width}" stroke-linejoin="round"$dashAttr/>""",
             )
         }
         arrow?.let { pts ->
             append(
                 """<polygon class="su-field-arrow" points="${pts.toSvgPolygonPoints()}" """ +
-                    """fill="$EDGE_STROKE_COLOR"/>""",
+                    """fill="$arrowColor"/>""",
             )
         }
         circles.forEach { c -> append(c.toSvgTag()) }
@@ -296,7 +282,7 @@ private fun VertexCircle.toSvgTag(): String {
     val symbolTag =
         """<text class="su-field-symbol" x="${center.x}" y="${center.y}" text-anchor="middle" """ +
             """dominant-baseline="middle" font-family="$NODE_FONT_FAMILY" """ +
-            """font-size="$VERTEX_SYMBOL_FONT_SIZE_PX">$symbolBody</text>"""
+            """font-size="$VERTEX_SYMBOL_FONT_SIZE_PX" fill="$LABEL_TEXT_COLOR">$symbolBody</text>"""
     return circleTag + symbolTag
 }
 
@@ -307,5 +293,6 @@ private fun OutsideLabel.toSvgTag(): String {
     // other baseline-positioned text this module emits (node names, edge verbs).
     val baselineAttr = if (anchor == "middle") "" else """ dominant-baseline="middle""""
     return """<text class="su-field-label" x="$x" y="$y" text-anchor="$anchor"$baselineAttr """ +
-        """font-family="$NODE_FONT_FAMILY" font-size="$fontSizePx">$titleTag${xmlEscapeText(display.text)}</text>"""
+        """font-family="$NODE_FONT_FAMILY" font-size="$fontSizePx" fill="$LABEL_TEXT_COLOR">""" +
+        """$titleTag${xmlEscapeText(display.text)}</text>"""
 }

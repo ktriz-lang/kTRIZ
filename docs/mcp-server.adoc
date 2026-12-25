@@ -140,7 +140,8 @@ The two render tools run the layout on a daemon worker thread with a fixed
 layout run that ignores the interrupt keeps its slot until it really ends, so
 at most two such threads can ever exist. Output larger than 2,000,000
 characters is refused with `render_output_too_large`. All names are XML-escaped
-by the renderer. The servers start with `-Djava.awt.headless=true` (also set as
+by the renderer. The render tools use the renderer's default options (legend
+and white background). The servers start with `-Djava.awt.headless=true` (also set as
 the first statement of `main`), so no GUI toolkit or Dock icon is started.
 
 Measured on an Apple-silicon Mac with JDK 21 (`ktriz mcp` and the standalone

@@ -10,7 +10,14 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-internal const val WAVE_AMPLITUDE_PX = 6f
+internal const val WAVE_AMPLITUDE_PX = 4f
+
+/** Length over which the wave amplitude ramps from 0 at each end of a wavy stroke. */
+internal const val WAVE_TAPER_PX = 6f
+
+/** Length of the straight end of a wavy edge in front of its tip (never more than a fraction of the edge). */
+internal const val WAVY_STRAIGHT_END_PX = 22f
+internal const val WAVY_STRAIGHT_END_FRACTION = 0.4f
 internal const val WAVE_WAVELENGTH_PX = 24f
 internal const val WAVE_STEP_PX = 4f
 
@@ -27,7 +34,7 @@ internal const val SELF_LOOP_MIN_STACK_STEP_PX = 3f
 internal const val SELF_LOOP_SAMPLES = 24
 internal const val SELF_LOOP_EXIT_FRACTION = 0.30f
 internal const val SELF_LOOP_RETURN_FRACTION = 0.70f
-internal const val CANVAS_MARGIN_PX = 4f
+internal const val CANVAS_MARGIN_PX = 16f
 internal const val EDGE_LABEL_BASE_OFFSET_PX = 4f
 internal const val EDGE_LABEL_STACK_STEP_PX = 13f
 
@@ -143,12 +150,16 @@ internal fun midpointOf(points: List<Point>): Point {
  * lands exactly on the node boundary a straight route would have hit. Returns [points]
  * unchanged if it has fewer than two points or zero total length (degenerate/self-loop route
  * with a single coincident point).
+ *
+ * With [taperPx] > 0 the amplitude ramps linearly from 0 at the start and back to 0 at the end
+ * over that length, so the wave runs smoothly into the straight pieces next to it.
  */
 internal fun wavyPathPoints(
     points: List<Point>,
     amplitudePx: Float = WAVE_AMPLITUDE_PX,
     wavelengthPx: Float = WAVE_WAVELENGTH_PX,
     stepPx: Float = WAVE_STEP_PX,
+    taperPx: Float = 0f,
 ): List<Point> {
     if (points.size < 2) return points
     val segments = points.zipWithNext()
@@ -177,7 +188,8 @@ internal fun wavyPathPoints(
         val len = segLen.takeIf { it > 0f } ?: 1f
         val nx = -(b.y - a.y) / len
         val ny = (b.x - a.x) / len
-        val offset = sin((walked / wavelengthPx) * 2f * PI.toFloat()) * amplitudePx
+        val ramp = if (taperPx > 0f) minOf(1f, walked / taperPx, (totalLength - walked) / taperPx) else 1f
+        val offset = sin((walked / wavelengthPx) * 2f * PI.toFloat()) * amplitudePx * ramp
         result += Point(x = px + nx * offset, y = py + ny * offset)
         walked += stepPx
     }
