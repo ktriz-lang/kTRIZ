@@ -47,6 +47,8 @@ sealed interface KtrizScriptOutcome {
         val returnTypeName: String?,
         /** Only non-null when the caller opted into `captureStdout = true`. */
         val capturedStdout: String?,
+        /** `true` when [capturedStdout] hit the capture limit and later output was dropped. */
+        val stdoutTruncated: Boolean = false,
     ) : KtrizScriptOutcome
 
     /**
@@ -68,6 +70,8 @@ sealed interface KtrizScriptOutcome {
         val message: String,
         val exceptionClass: String,
         val capturedStdout: String?,
+        /** `true` when [capturedStdout] hit the capture limit and later output was dropped. */
+        val stdoutTruncated: Boolean = false,
     ) : KtrizScriptOutcome
 
     /** [KtrizScriptOutcomeCodes.NOT_EVALUATED] -- the scripting host returned

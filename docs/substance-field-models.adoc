@@ -46,6 +46,9 @@ structurally complete triangle to judge in the first place. A malformed
 combination throws `IllegalArgumentException` with a message naming both the
 declared quality and which slot is missing or unexpectedly present.
 
+Substance names follow the same rule as in function models: not blank and at
+most 200 characters.
+
 NOTE: This wave ships the core `SuField` data model, the `suField { }` DSL,
 `StandardSolutionClass` (the 5-class structure of the 76 TRIZ standard
 solutions -- see below), `StandardSolution` (the 76 individual solutions

@@ -48,6 +48,15 @@ the `ktriz-cli` binary instead (`.../ktriz-cli/build/install/ktriz/bin/ktriz`)
 with `"args": ["mcp"]` if you prefer a single installed executable for both
 `ktriz run` and `ktriz mcp`.
 
+The server loads the contradiction matrix before it starts serving. If that
+fails (a broken `ktriz.matrix.file`, see
+link:contradiction-matrix.adoc#matrix[Contradiction matrix data]), it exits with
+code 1, writes the cause to stderr and nothing to stdout.
+
+An unexpected failure inside a tool is answered with `internal_error` and the
+exception class name only; the message, causes and stack trace are logged to
+the server's stderr.
+
 === Client configuration
 
 A generic `mcpServers` entry, pointing at the `installDist` binary:

@@ -2,10 +2,12 @@ package dev.ktriz.physical
 
 import dev.ktriz.dsl.KtrizDsl
 import dev.ktriz.function.Component
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
+import dev.ktriz.function.requireModelText
 
 /** Maximum length of [PhysicalContradiction.property], [PhysicalContradiction.state] and
- *  [PhysicalContradiction.oppositeState] (equals the MCP module's `MAX_NAME_LENGTH`). */
-const val MAX_PHYSICAL_TEXT_LENGTH = 200
+ *  [PhysicalContradiction.oppositeState]; the same limit as [MAX_MODEL_TEXT_LENGTH]. */
+const val MAX_PHYSICAL_TEXT_LENGTH = MAX_MODEL_TEXT_LENGTH
 
 /** Maximum length of the optional because-texts (below the MCP module's 512 string cap). */
 const val MAX_PHYSICAL_REASON_LENGTH = 500
@@ -48,7 +50,6 @@ data class PhysicalContradiction(
     val separation: SeparationPrinciple? = null,
 ) {
     init {
-        checkText("element", element.name, MAX_PHYSICAL_TEXT_LENGTH)
         checkText("property", property, MAX_PHYSICAL_TEXT_LENGTH)
         checkText("state", state, MAX_PHYSICAL_TEXT_LENGTH)
         checkText("oppositeState", oppositeState, MAX_PHYSICAL_TEXT_LENGTH)
@@ -64,13 +65,7 @@ data class PhysicalContradiction(
         field: String,
         value: String,
         max: Int,
-    ) {
-        require(value.isNotBlank()) { "PhysicalContradiction.$field must not be blank." }
-        require(value.length <= max) {
-            "PhysicalContradiction.$field exceeds the maximum length of $max characters " +
-                "(got ${value.length}; starts with '${value.echo()}')."
-        }
-    }
+    ) = requireModelText("PhysicalContradiction.$field", value, max)
 }
 
 /**

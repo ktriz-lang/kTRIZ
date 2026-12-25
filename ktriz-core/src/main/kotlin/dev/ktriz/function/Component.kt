@@ -14,7 +14,14 @@ package dev.ktriz.function
  * [FunctionModelBuilder]'s KDoc, section "A `Component` built outside `component()`", for
  * why that is an accepted, tested V1 limitation rather than something this class guards
  * against.
+ *
+ * @throws IllegalArgumentException if [name] is blank or longer than [MAX_MODEL_TEXT_LENGTH]
+ * characters.
  */
 data class Component(
     val name: String,
-)
+) {
+    init {
+        requireModelText("Component.name", name)
+    }
+}

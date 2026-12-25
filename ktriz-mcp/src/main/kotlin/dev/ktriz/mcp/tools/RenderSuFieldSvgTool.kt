@@ -31,6 +31,7 @@ private const val TOOL_NAME = "render_su_field_svg"
 fun renderSuFieldSvgHandler(
     arguments: JsonObject?,
     maxSvgChars: Int = MAX_SVG_OUTPUT_CHARS,
+    timeoutMs: Long = RENDER_TIMEOUT_MS,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val model =
@@ -41,9 +42,9 @@ fun renderSuFieldSvgHandler(
         // The Su-Field geometry is fixed (no ELK), but AWT font measurement still runs; the guard
         // keeps the behaviour uniform across both render tools.
         val svg =
-            when (val outcome = guardedRender { model.renderSvg() }) {
+            when (val outcome = guardedRender(timeoutMs) { model.renderSvg() }) {
                 is RenderOutcome.Ok -> outcome.svg
-                RenderOutcome.TimedOut -> return@mcpToolCall renderTimeoutError(TOOL_NAME, RENDER_TIMEOUT_MS)
+                RenderOutcome.TimedOut -> return@mcpToolCall renderTimeoutError(TOOL_NAME, timeoutMs)
                 RenderOutcome.Busy -> return@mcpToolCall renderBusyError(TOOL_NAME)
             }
         if (svg.length > maxSvgChars) {

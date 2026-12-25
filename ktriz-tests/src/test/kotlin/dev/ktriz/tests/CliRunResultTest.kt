@@ -1,6 +1,7 @@
 package dev.ktriz.tests
 
 import dev.ktriz.cli.MAX_JSON_RETURN_VALUE_CHARS
+import dev.ktriz.cli.errorJson
 import dev.ktriz.cli.renderReturnValue
 import dev.ktriz.cli.successJson
 import dev.ktriz.cli.trackingStdout
@@ -164,6 +165,33 @@ class CliRunResultTest :
             val json = successJson(success("x", stdout = "y".repeat(4 * 1024 * 1024 + 1)))
             json["returnValue"] shouldBe JsonNull
             json["returnValueTruncated"]!!.jsonPrimitive.boolean shouldBe true
+        }
+
+        "a toString that throws a NotImplementedError does not escape" {
+            val unfinished =
+                object {
+                    override fun toString(): String = TODO()
+                }
+            render(unfinished) shouldBe "<could not render the value: NotImplementedError>"
+        }
+
+        "a huge runtime error message is cut and flagged; normal results carry no truncation flags" {
+            val long = KtrizScriptOutcome.RuntimeError("x".repeat(100_000), "E", "out")
+            val json = errorJson(long)
+            json["message"]!!.jsonPrimitive.content.length shouldBe 65_536
+            json["messageTruncated"]!!.jsonPrimitive.boolean shouldBe true
+            json.containsKey("stdoutTruncated") shouldBe false
+
+            val short = errorJson(KtrizScriptOutcome.RuntimeError("m", "E", "out"))
+            short.containsKey("messageTruncated") shouldBe false
+            successJson(success("v", stdout = "out")).containsKey("stdoutTruncated") shouldBe false
+        }
+
+        "a capture cut is flagged in both documents" {
+            val cutSuccess = KtrizScriptOutcome.Success(null, null, "a", stdoutTruncated = true)
+            successJson(cutSuccess)["stdoutTruncated"]!!.jsonPrimitive.boolean shouldBe true
+            val cutError = KtrizScriptOutcome.RuntimeError("m", "E", "a", stdoutTruncated = true)
+            errorJson(cutError)["stdoutTruncated"]!!.jsonPrimitive.boolean shouldBe true
         }
 
         "a Kotlin null is a JSON null and Unit adds no field" {

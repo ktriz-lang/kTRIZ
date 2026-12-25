@@ -1,10 +1,10 @@
 package dev.ktriz.script
 
 import io.github.oshai.kotlinlogging.KotlinLogging
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.PrintStream
 import java.nio.charset.StandardCharsets
+import java.util.concurrent.CancellationException
 import kotlin.script.experimental.api.EvaluationResult
 import kotlin.script.experimental.api.ResultValue
 import kotlin.script.experimental.api.ResultWithDiagnostics
@@ -85,12 +85,27 @@ object KtrizScriptHost {
      *
      * @param captureStdout when `true`, the script's stdout is captured into
      *   [KtrizScriptOutcome.Success.capturedStdout]/[KtrizScriptOutcome.RuntimeError.capturedStdout]
-     *   instead of passing through to the process's real stdout. See the "stdout capture"
-     *   section below.
+     *   instead of passing through to the process's real stdout. At most
+     *   [MAX_CAPTURED_STDOUT_BYTES] are kept (`stdoutTruncated` marks a cut). See the "stdout
+     *   capture" section below.
      */
     fun eval(
         path: String,
         captureStdout: Boolean = false,
+    ): KtrizScriptOutcome = evalFile(path, if (captureStdout) StdoutCapture() else null)
+
+    /**
+     * Like [eval], but captures stdout into the caller's [capture], which can be read while the
+     * script is still running (for instance when the script ends the process itself).
+     */
+    fun eval(
+        path: String,
+        capture: StdoutCapture,
+    ): KtrizScriptOutcome = evalFile(path, capture)
+
+    private fun evalFile(
+        path: String,
+        capture: StdoutCapture?,
     ): KtrizScriptOutcome {
         // kotlin.Result.getOrElse is an inline function, so `return` inside this lambda is a
         // non-local return out of eval() itself, not out of getOrElse -- exactly what makes
@@ -99,7 +114,7 @@ object KtrizScriptHost {
             resolveSource(path).getOrElse { rejection ->
                 return (rejection as RejectedSourceException).outcome
             }
-        return evalToOutcome(captureStdout) { host.eval(file.toScriptSource(), compilationConfig, null) }
+        return evalToOutcome(capture) { host.eval(file.toScriptSource(), compilationConfig, null) }
     }
 
     /**
@@ -112,7 +127,9 @@ object KtrizScriptHost {
         fileName: String = "inline.ktriz.kts",
         captureStdout: Boolean = false,
     ): KtrizScriptOutcome =
-        evalToOutcome(captureStdout) { host.eval(code.toScriptSource(fileName), compilationConfig, null) }
+        evalToOutcome(if (captureStdout) StdoutCapture() else null) {
+            host.eval(code.toScriptSource(fileName), compilationConfig, null)
+        }
 
     // Security gate for eval(path). Order is load-bearing: a blank path is checked before it
     // is ever handed to java.io.File; a URI-shaped path is rejected before any filesystem call
@@ -213,19 +230,16 @@ object KtrizScriptHost {
     // throw directly. Catching here is what keeps that from ever reaching ktriz-cli as a raw
     // stack trace.
     private fun evalToOutcome(
-        captureStdout: Boolean,
+        capture: StdoutCapture?,
         block: () -> ResultWithDiagnostics<EvaluationResult>,
     ): KtrizScriptOutcome {
-        if (!captureStdout) {
+        if (capture == null) {
             return try {
                 mapResult(block(), capturedStdout = null)
-            } catch (e: Exception) {
-                logger.warn(e) { "kTRIZ script evaluation threw before producing a scripting result" }
-                KtrizScriptOutcome.RuntimeError(
-                    message = e.message ?: "unknown error",
-                    exceptionClass = e::class.qualifiedName ?: "unknown",
-                    capturedStdout = null,
-                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                hostFailure(e, captured = null)
             }
         }
 
@@ -236,38 +250,69 @@ object KtrizScriptHost {
         // server-embedding scenario. That is exactly why this is opt-in, never the default.
         return synchronized(host) {
             val originalOut = System.out
-            val buffer = ByteArrayOutputStream()
             // UTF-8 explicit: PrintStream(OutputStream) alone uses the platform default
             // charset, which silently mangles non-ASCII output (e.g. the hello-world script's
             // "↑"/"↓" arrows and German umlauts become "?").
-            val captured = PrintStream(buffer, true, StandardCharsets.UTF_8)
-            System.setOut(captured)
+            System.setOut(PrintStream(capture, true, StandardCharsets.UTF_8))
             try {
                 // mapResult itself is capture-agnostic (always called with capturedStdout =
-                // null); the buffer is only read *after* block() has run, and its text is
+                // null); the capture is only read *after* block() has run, and its text is
                 // spliced into the outcome here.
                 val outcome = mapResult(block(), capturedStdout = null)
-                withCapturedStdout(outcome, buffer.toString(StandardCharsets.UTF_8))
-            } catch (e: Exception) {
-                logger.warn(e) { "kTRIZ script evaluation threw before producing a scripting result" }
-                KtrizScriptOutcome.RuntimeError(
-                    message = e.message ?: "unknown error",
-                    exceptionClass = e::class.qualifiedName ?: "unknown",
-                    capturedStdout = buffer.toString(StandardCharsets.UTF_8),
-                )
+                withCapturedStdout(outcome, capture.snapshot())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                hostFailure(e, capture.snapshot())
             } finally {
                 System.setOut(originalOut)
             }
         }
     }
 
+    private fun hostFailure(
+        failure: Throwable,
+        captured: CapturedStdout?,
+    ): KtrizScriptOutcome.RuntimeError {
+        try {
+            logger.warn(failure) { "kTRIZ script evaluation threw before producing a scripting result" }
+        } catch (_: Throwable) {
+            // Logging a throwable reads its message, which may itself throw; the outcome matters more.
+        }
+        return runtimeError(failure, captured?.text, captured?.truncated ?: false)
+    }
+
+    // getMessage() can be script code (an exception class declared in the script) and may throw
+    // anything, so it is read defensively.
+    private fun runtimeError(
+        failure: Throwable,
+        capturedStdout: String?,
+        stdoutTruncated: Boolean = false,
+    ): KtrizScriptOutcome.RuntimeError {
+        val exceptionClass = failure::class.qualifiedName ?: "unknown"
+        val message =
+            try {
+                failure.message
+            } catch (_: Throwable) {
+                null
+            }
+        return KtrizScriptOutcome.RuntimeError(
+            message = message ?: exceptionClass,
+            exceptionClass = exceptionClass,
+            capturedStdout = capturedStdout,
+            stdoutTruncated = stdoutTruncated,
+        )
+    }
+
     private fun withCapturedStdout(
         outcome: KtrizScriptOutcome,
-        text: String,
+        captured: CapturedStdout,
     ): KtrizScriptOutcome =
         when (outcome) {
-            is KtrizScriptOutcome.Success -> outcome.copy(capturedStdout = text)
-            is KtrizScriptOutcome.RuntimeError -> outcome.copy(capturedStdout = text)
+            is KtrizScriptOutcome.Success ->
+                outcome.copy(capturedStdout = captured.text, stdoutTruncated = captured.truncated)
+            is KtrizScriptOutcome.RuntimeError ->
+                outcome.copy(capturedStdout = captured.text, stdoutTruncated = captured.truncated)
             is KtrizScriptOutcome.CompilationError -> outcome
             is KtrizScriptOutcome.NotEvaluated -> outcome
             is KtrizScriptOutcome.SourceRejected -> outcome
@@ -313,20 +358,10 @@ object KtrizScriptHost {
                     returnTypeName = null,
                     capturedStdout = capturedStdout,
                 )
-            is ResultValue.Error -> mapRuntimeException(returnValue.error, capturedStdout)
+            is ResultValue.Error -> runtimeError(returnValue.error, capturedStdout)
             is ResultValue.NotEvaluated ->
                 KtrizScriptOutcome.NotEvaluated("script did not evaluate to a result")
         }
-
-    private fun mapRuntimeException(
-        error: Throwable,
-        capturedStdout: String?,
-    ): KtrizScriptOutcome =
-        KtrizScriptOutcome.RuntimeError(
-            message = error.message ?: (error::class.qualifiedName ?: "unknown error"),
-            exceptionClass = error::class.qualifiedName ?: "unknown",
-            capturedStdout = capturedStdout,
-        )
 
     private fun ScriptDiagnostic.toView(): ScriptDiagnosticView =
         ScriptDiagnosticView(

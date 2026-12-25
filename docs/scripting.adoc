@@ -214,7 +214,7 @@ scripts you trust.
 | Syntax, type, or unresolved-reference error. `diagnostics` holds at least one `"ERROR"`-severity entry with the message/line/column.
 
 | `RuntimeError` (`KTRIZ-S-002`)
-| The script threw at runtime. Carries only the exception class and message, never a stack trace.
+| The script threw at runtime (an `Error` such as `StackOverflowError` included). Carries only the exception class and message, never a stack trace.
 
 | `NotEvaluated` (`KTRIZ-S-003`)
 | The scripting host returned no result at all.
@@ -222,6 +222,40 @@ scripts you trust.
 | `SourceRejected` (`KTRIZ-S-010`..`KTRIZ-S-015`)
 | The `.ktriz.kts` file was rejected before anything compiled or ran: a blank path, a URI-shaped path, a missing file, a non-regular file, an unreadable file, or a file over the 1 MiB limit.
 |===
+
+[#json-limits]
+=== JSON mode: limits and special cases
+
+In `--output json` mode stdout carries exactly one JSON document. Everything
+printed after the script has ended (for instance by a thread it left behind)
+goes to stderr.
+
+[cols="1,3"]
+|===
+| Field | Meaning
+
+| `stdoutTruncated`
+| Present and `true` when `stdout` was cut. At most 6 MiB of raw output are captured, and `stdout` takes at most 6 MiB in the encoded document (a control character costs six bytes).
+
+| `messageTruncated`
+| Present and `true` when the `message` of a `runtime_error` was cut at 65,536 characters.
+
+| `exitCalled`
+| Present and `true` when the script ended the process with `exitProcess` or `System.exit`. The document is a `runtime_error` (`KTRIZ-S-002`, `exceptionClass` `kotlin.system.exitProcess`) and the exit code is `1`, whatever status the script passed. In text mode the script's status is kept.
+|===
+
+When the process is stopped by a signal (SIGTERM, SIGINT), no document is
+written.
+
+Known limits:
+
+* `Runtime.getRuntime().halt(...)` ends the JVM without any hook: there is no
+  document, and the exit code is the one the script chose, possibly `0`.
+* A script that prints forever runs until the caller's timeout; only the
+  captured amount is bounded.
+* When a script calls `exitProcess` in JSON mode, shutdown hooks the script
+  registered itself may be cut short.
+* Very many compiler diagnostics are not capped.
 
 [#list-and-resolve]
 == Catalogues and matrix lookup without a script

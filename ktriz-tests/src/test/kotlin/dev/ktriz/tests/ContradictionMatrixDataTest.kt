@@ -224,4 +224,42 @@ class ContradictionMatrixDataTest :
 
             data.provenance shouldBe "unit-test-provenance-marker"
         }
+
+        fun parse(csv: String) = ContradictionMatrixData.parse(StringReader(csv), provenance = "test")
+
+        fun rejected(
+            csv: String,
+            message: String,
+        ) {
+            shouldThrow<IllegalStateException> { parse(csv) }.message!! shouldContain message
+        }
+
+        "duplicate principles are compared as numbers, leading zeros stay allowed" {
+            rejected("1,3,8 08,X", "duplicate principle id")
+            parse("01,003,08 15,X").populatedCellCount shouldBe 1
+        }
+
+        "ids consist of ASCII digits only" {
+            for (bad in listOf("+8", "-1", "\u0668", "99999999999", "1.0")) {
+                rejected("$bad,3,15,X", "not a valid integer")
+                rejected("1,$bad,15,X", "not a valid integer")
+                rejected("1,3,$bad,X", "not a valid integer")
+            }
+        }
+
+        "a header is only allowed as the first non-comment line" {
+            val header = "improving,worsening,principles,sources"
+            parse("# c\n\n$header\n1,3,15,X").populatedCellCount shouldBe 1
+            rejected("$header\n$header\n1,3,15,X", "line 2: header row is only allowed")
+            rejected("1,3,15,X\n$header", "line 2: header row is only allowed")
+        }
+
+        "one leading byte-order mark is ignored, a second one is not" {
+            val bom = "\uFEFF"
+            for (first in listOf("improving,worsening,principles,sources\n1,3,15,X", "# c\n1,3,15,X", "1,3,15,X")) {
+                parse(bom + first).populatedCellCount shouldBe 1
+                shouldThrow<IllegalStateException> { parse(bom + bom + first) }
+            }
+            rejected("1,3,15,X\n${bom}3,1,15,X", "line 2")
+        }
     })

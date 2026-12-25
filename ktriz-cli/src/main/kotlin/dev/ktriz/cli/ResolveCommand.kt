@@ -6,6 +6,7 @@ import dev.ktriz.core.contradiction
 import dev.ktriz.core.resolve
 import dev.ktriz.mcp.ParameterResolution
 import dev.ktriz.mcp.echoSafe
+import dev.ktriz.mcp.matrixLoadFailure
 import dev.ktriz.mcp.resolveParameter
 import dev.ktriz.mcp.toJson
 import kotlinx.serialization.json.JsonObject

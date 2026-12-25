@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.core.ContradictionMatrix
 import dev.ktriz.mcp.tools.registerBuildFunctionModelTool
 import dev.ktriz.mcp.tools.registerBuildPhysicalContradictionTool
 import dev.ktriz.mcp.tools.registerBuildSuFieldTool
@@ -24,6 +25,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.io.asSink
 import kotlinx.io.asSource
 import kotlinx.io.buffered
+import kotlin.system.exitProcess
 
 private val logger = ktrizMcpLogger {}
 
@@ -162,6 +164,31 @@ suspend fun runStdioServer(server: Server = buildServer()) {
     runSession(server, transport)
 }
 
+/**
+ * What to say when the contradiction matrix cannot be loaded (a broken `ktriz.matrix.file`). Unlike
+ * other throwables in this module, the message of [failure] is read: it is kTRIZ's own text about
+ * that file.
+ */
+fun matrixLoadFailure(failure: Exception): String =
+    "could not load the contradiction matrix: ${failure.message ?: failure::class.simpleName}"
+
+/**
+ * The whole `ktriz-mcp` / `ktriz mcp` process: loads the matrix first, so that a broken
+ * `ktriz.matrix.file` aborts the start with a message on stderr instead of failing on the first
+ * tool call, then serves stdio until the session closes. Returns the process exit code.
+ * [buildServer] and [runStdioServer] deliberately do not check, for embedded use.
+ */
+fun runMcpServerProcess(): Int {
+    try {
+        ContradictionMatrix.populatedCellCount
+    } catch (e: Exception) {
+        System.err.println("error: " + matrixLoadFailure(e))
+        return 1
+    }
+    runBlocking { runStdioServer() }
+    return 0
+}
+
 // Process entry point for `./ktriz-mcp/build/install/ktriz-mcp/bin/ktriz-mcp` (built via
 // `./gradlew :ktriz-mcp:installDist`) -- see README, "MCP server", for why real MCP clients must
 // use that startup path rather than `./gradlew :ktriz-mcp:run` (Gradle's own console output
@@ -170,10 +197,6 @@ fun main() {
     // Must be the first statement: AWT font metrics are used by the render tools, and the property
     // has no effect once AWT is initialised. The start script also passes it as a JVM argument.
     System.setProperty("java.awt.headless", "true")
-    runMain()
+    val exitCode = runMcpServerProcess()
+    if (exitCode != 0) exitProcess(exitCode)
 }
-
-private fun runMain() =
-    runBlocking {
-        runStdioServer()
-    }

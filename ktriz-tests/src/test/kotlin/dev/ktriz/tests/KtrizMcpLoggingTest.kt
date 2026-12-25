@@ -3,6 +3,7 @@ package dev.ktriz.tests
 import dev.ktriz.mcp.buildServer
 import dev.ktriz.mcp.mcpToolCall
 import dev.ktriz.mcp.renderTimeoutError
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
@@ -12,8 +13,10 @@ import io.modelcontextprotocol.kotlin.sdk.client.Client
 import io.modelcontextprotocol.kotlin.sdk.server.Server
 import io.modelcontextprotocol.kotlin.sdk.testing.ChannelTransport
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.io.PrintStream
+import java.util.concurrent.CancellationException
 
 @OptIn(ExperimentalMcpApi::class)
 private suspend fun connectedClient(server: Server): Client {
@@ -121,6 +124,41 @@ class KtrizMcpLoggingTest :
             err shouldContain "self_contradiction"
             err shouldNotContain "RAW_SECRET"
             capturedOut.toString(Charsets.UTF_8) shouldBe ""
+        }
+
+        "an internal_error logs the cause on stderr and keeps it out of the response and stdout" {
+            val originalOut = System.out
+            val originalErr = System.err
+            val capturedOut = ByteArrayOutputStream()
+            val capturedErr = ByteArrayOutputStream()
+            System.setOut(PrintStream(capturedOut, true, Charsets.UTF_8))
+            System.setErr(PrintStream(capturedErr, true, Charsets.UTF_8))
+            val result =
+                try {
+                    mcpToolCall("test_tool") {
+                        throw IllegalStateException("outer detail", IllegalArgumentException("inner detail"))
+                    }
+                } finally {
+                    System.setOut(originalOut)
+                    System.setErr(originalErr)
+                }
+            val err = capturedErr.toString(Charsets.UTF_8)
+            err shouldContain "outer detail"
+            err shouldContain "inner detail"
+            err shouldContain "Caused by"
+            val response = result.toString()
+            response shouldNotContain "outer detail"
+            response shouldNotContain "inner detail"
+            capturedOut.toString(Charsets.UTF_8) shouldBe ""
+        }
+
+        "Errors become internal_error with the class name; CancellationException is rethrown" {
+            val overflow = mcpToolCall("test_tool") { throw StackOverflowError() }
+            overflow.structuredContent!!["errorKind"]!!.jsonPrimitive.content shouldBe "internal_error"
+            overflow.structuredContent!!["message"]!!.jsonPrimitive.content shouldBe "StackOverflowError"
+            val memory = mcpToolCall("test_tool") { throw OutOfMemoryError("x") }
+            memory.structuredContent!!["message"]!!.jsonPrimitive.content shouldBe "OutOfMemoryError"
+            shouldThrow<CancellationException> { mcpToolCall("test_tool") { throw CancellationException("stop") } }
         }
 
         "a render_timeout error is logged as WARN, not ERROR" {

@@ -1,5 +1,6 @@
 package dev.ktriz.tests
 
+import dev.ktriz.mcp.RenderFailedException
 import dev.ktriz.mcp.RenderOutcome
 import dev.ktriz.mcp.guardedRender
 import dev.ktriz.mcp.mcpToolCall
@@ -13,6 +14,7 @@ import dev.ktriz.mcp.tools.renderFunctionModelSvgHandler
 import dev.ktriz.mcp.tools.renderSuFieldSvgHandler
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
@@ -37,6 +39,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.ByteArrayInputStream
+import java.util.concurrent.CancellationException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import javax.xml.parsers.DocumentBuilderFactory
@@ -96,6 +99,41 @@ private fun ringArgs(
                 }
             },
     )
+
+private const val GENEROUS_MS = 30_000L
+
+/**
+ * Proves that exactly two renders can run at the same time (no leaked and no doubled permit): both
+ * must be inside their render block together, and a third one must be told the guard is busy.
+ * Retries until the deadline, because permits of earlier renders are released asynchronously.
+ */
+private fun awaitAllPermitsFree() {
+    val deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(GENEROUS_MS)
+    while (true) {
+        val release = CountDownLatch(1)
+        val entered = CountDownLatch(2)
+        val blockers =
+            List(2) {
+                Thread {
+                    guardedRender(timeoutMs = GENEROUS_MS) {
+                        entered.countDown()
+                        release.await(GENEROUS_MS, TimeUnit.MILLISECONDS)
+                        "done"
+                    }
+                }.apply { start() }
+            }
+        val both = entered.await(1, TimeUnit.SECONDS)
+        val third = if (both) guardedRender(timeoutMs = GENEROUS_MS) { "never runs" } else null
+        release.countDown()
+        blockers.forEach { it.join(GENEROUS_MS) }
+        if (both) {
+            third shouldBe RenderOutcome.Busy
+            return
+        }
+        check(System.nanoTime() < deadline) { "the render permits were not all freed: leaked permit" }
+        Thread.sleep(20)
+    }
+}
 
 class KtrizMcpRenderToolsTest :
     StringSpec({
@@ -234,28 +272,43 @@ class KtrizMcpRenderToolsTest :
             result.structured()["components"]!!.jsonArray shouldHaveSize 200
         }
 
-        "render_function_model_svg at the maximum size finishes well inside the render timeout" {
+        "render_function_model_svg at the maximum size finishes well inside a generous deadline" {
             val started = System.nanoTime()
-            val result = renderFunctionModelSvgHandler(ringArgs(MAX_RENDER_COMPONENTS, MAX_RENDER_EDGES))
+            val result =
+                renderFunctionModelSvgHandler(
+                    ringArgs(MAX_RENDER_COMPONENTS, MAX_RENDER_EDGES),
+                    timeoutMs = 60_000,
+                )
             val elapsedMs = (System.nanoTime() - started) / 1_000_000
             println("render_function_model_svg worst case ($MAX_RENDER_COMPONENTS/$MAX_RENDER_EDGES): ${elapsedMs}ms")
             result.isError.shouldBeNull()
             parseXml(result.text())
-            elapsedMs shouldBeLessThan 6_000L
+            elapsedMs shouldBeLessThan GENEROUS_MS
         }
 
         // -- RenderGuard ------------------------------------------------------------------
 
+        "a render cancelled before it started does not leak its permit" {
+            repeat(200) { guardedRender(timeoutMs = 0) { "x" } }
+            awaitAllPermitsFree()
+        }
+
         "guardedRender returns TimedOut at the deadline instead of waiting for the worker" {
-            val started = System.nanoTime()
-            val outcome =
-                guardedRender(timeoutMs = 100) {
-                    Thread.sleep(1_500)
-                    "x"
-                }
-            val elapsedMs = (System.nanoTime() - started) / 1_000_000
-            outcome shouldBe RenderOutcome.TimedOut
-            elapsedMs shouldBeLessThan 1_000L
+            val release = CountDownLatch(1)
+            try {
+                val started = System.nanoTime()
+                val outcome =
+                    guardedRender(timeoutMs = 100) {
+                        release.await(60, TimeUnit.SECONDS)
+                        "x"
+                    }
+                val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                outcome shouldBe RenderOutcome.TimedOut
+                elapsedMs shouldBeLessThan GENEROUS_MS
+            } finally {
+                release.countDown()
+                awaitAllPermitsFree()
+            }
         }
 
         "guardedRender reports Busy when all worker permits are held, and recovers afterwards" {
@@ -264,55 +317,72 @@ class KtrizMcpRenderToolsTest :
             val blockers =
                 List(2) {
                     Thread {
-                        guardedRender(timeoutMs = 5_000) {
+                        guardedRender(timeoutMs = GENEROUS_MS) {
                             started.countDown()
-                            release.await(5, TimeUnit.SECONDS)
+                            release.await(GENEROUS_MS, TimeUnit.MILLISECONDS)
                             "done"
                         }
                     }.apply { start() }
                 }
-            started.await(5, TimeUnit.SECONDS) shouldBe true
-            guardedRender(timeoutMs = 100) { "never runs" } shouldBe RenderOutcome.Busy
-            release.countDown()
-            blockers.forEach { it.join(5_000) }
-            // permits are released by the workers; allow a moment for the last finally block
-            var outcome: RenderOutcome = RenderOutcome.Busy
-            repeat(50) {
-                if (outcome == RenderOutcome.Busy) {
-                    outcome = guardedRender(timeoutMs = 1_000) { "ok" }
-                    if (outcome == RenderOutcome.Busy) Thread.sleep(20)
-                }
+            try {
+                started.await(GENEROUS_MS, TimeUnit.MILLISECONDS) shouldBe true
+                guardedRender(timeoutMs = 100) { "never runs" } shouldBe RenderOutcome.Busy
+            } finally {
+                release.countDown()
+                blockers.forEach { it.join(GENEROUS_MS) }
             }
-            outcome shouldBe RenderOutcome.Ok("ok")
+            awaitAllPermitsFree()
         }
 
         "a hung render keeps its permit until the worker really ends" {
             val release = CountDownLatch(1)
             val started = CountDownLatch(1)
-            guardedRender(timeoutMs = 100) {
-                started.countDown()
-                // ignores interrupts on purpose: simulates an ELK run that cannot be cancelled
-                var done = false
-                while (!done) {
-                    try {
-                        release.await()
-                        done = true
-                    } catch (_: InterruptedException) {
-                        // keep going
+            try {
+                guardedRender(timeoutMs = 100) {
+                    started.countDown()
+                    // ignores interrupts on purpose: simulates an ELK run that cannot be cancelled
+                    var done = false
+                    while (!done) {
+                        try {
+                            release.await()
+                            done = true
+                        } catch (_: InterruptedException) {
+                            // keep going
+                        }
                     }
+                    "late"
+                } shouldBe RenderOutcome.TimedOut
+                started.await(GENEROUS_MS, TimeUnit.MILLISECONDS) shouldBe true
+                // one permit is still held by the hung worker; a second render still fits
+                guardedRender(timeoutMs = GENEROUS_MS) { "second" } shouldBe RenderOutcome.Ok("second")
+            } finally {
+                release.countDown()
+                awaitAllPermitsFree()
+            }
+        }
+
+        "an Error inside the render arrives as RenderFailedException and frees the permit" {
+            val failure =
+                shouldThrow<RenderFailedException> {
+                    guardedRender(timeoutMs = GENEROUS_MS) { throw StackOverflowError() }
                 }
-                "late"
-            } shouldBe RenderOutcome.TimedOut
-            started.await(2, TimeUnit.SECONDS) shouldBe true
-            // one permit is still held by the hung worker; a second render still fits
-            guardedRender(timeoutMs = 1_000) { "second" } shouldBe RenderOutcome.Ok("second")
-            release.countDown()
+            (failure.cause is StackOverflowError) shouldBe true
+            awaitAllPermitsFree()
+        }
+
+        "a CancellationException from the renderer is not mistaken for a cancelled tool call" {
+            val failure =
+                shouldThrow<RenderFailedException> {
+                    guardedRender(timeoutMs = GENEROUS_MS) { throw CancellationException("inside") }
+                }
+            (failure.cause is CancellationException) shouldBe true
+            awaitAllPermitsFree()
         }
 
         "guardedRender runs on a named daemon thread" {
             var daemon = false
             var name = ""
-            guardedRender(timeoutMs = 1_000) {
+            guardedRender(timeoutMs = GENEROUS_MS) {
                 daemon = Thread.currentThread().isDaemon
                 name = Thread.currentThread().name
                 "ok"

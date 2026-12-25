@@ -7,8 +7,10 @@ import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.KtrizScriptOutcome
 import dev.ktriz.script.KtrizScriptOutcomeCodes
 import dev.ktriz.script.ScriptDiagnosticView
+import dev.ktriz.script.StdoutCapture
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -19,28 +21,23 @@ import java.io.File
 // script doing `println(svg); svg` does not double the output for a consumer with a size limit.
 private const val MAX_STDOUT_CHARS_WITH_RETURN_VALUE = 4 * 1024 * 1024
 
+// Size budget of the JSON document: consumers reject more than 8 MiB (bytes as encoded). stdout is
+// capped by its *encoded* size (a control character takes six bytes), the other fields stay small.
+private const val MAX_JSON_STDOUT_BYTES = 6 * 1024 * 1024
+private const val MAX_JSON_MESSAGE_CHARS = 65_536
+
 private const val MAX_DIAGNOSTICS_WITH_SUGGESTIONS = 20
 
 private const val NOTHING_TO_SHOW =
     "Script ran successfully but printed nothing and returned no value. " +
         "End the script with an expression or use println(...)."
 
-// `captureStdout` is load-bearing in JSON mode: without it, a script's own println output would
+// Capturing is load-bearing in JSON mode: without it, a script's own println output would
 // land on stdout ahead of the JSON document. In text mode, capture stays off -- the script's output
 // streams directly to stdout as it runs, matching `kotlinc -script`; it is only watched so that a
 // script which printed nothing can have its return value shown instead.
 internal fun runScript(command: CliCommand.Run): Int {
-    if (command.jsonOutput) {
-        val outcome = KtrizScriptHost.eval(command.scriptPath, captureStdout = true)
-        writeJson(
-            if (outcome is KtrizScriptOutcome.Success) {
-                successJson(outcome)
-            } else {
-                errorJson(outcome, suggestionsFor(outcome, command.scriptPath))
-            },
-        )
-        return exitCodeFor(outcome)
-    }
+    if (command.jsonOutput) return runScriptJson(command.scriptPath)
     val (outcome, printed) = trackingStdout { KtrizScriptHost.eval(command.scriptPath, captureStdout = false) }
     if (outcome is KtrizScriptOutcome.Success) {
         if (!printed) showReturnValue(outcome)
@@ -48,6 +45,89 @@ internal fun runScript(command: CliCommand.Run): Int {
         System.err.println(errorText(outcome, suggestionsFor(outcome, command.scriptPath)))
     }
     return exitCodeFor(outcome)
+}
+
+/**
+ * JSON mode: exactly one document on stdout, whatever the script does. `System.out` is pointed at
+ * stderr and deliberately left there (this process runs one script and ends): output of a thread
+ * the script left behind must not follow the document.
+ */
+private fun runScriptJson(scriptPath: String): Int {
+    val capture = StdoutCapture()
+    val report = JsonRunResult(capture)
+    System.setOut(System.err)
+    report.install()
+    val (exitCode, document) =
+        try {
+            val outcome = KtrizScriptHost.eval(scriptPath, capture)
+            val json =
+                if (outcome is KtrizScriptOutcome.Success) {
+                    successJson(outcome)
+                } else {
+                    errorJson(outcome, suggestionsFor(outcome, scriptPath))
+                }
+            exitCodeFor(outcome) to encodeJson(json)
+        } catch (e: Throwable) {
+            1 to failureDocument(e, capture)
+        }
+    report.write(document)
+    report.remove()
+    return exitCode
+}
+
+// The CLI's own failure while building the result. The message is not read: it may be script code.
+private fun failureDocument(
+    failure: Throwable,
+    capture: StdoutCapture,
+): ByteArray =
+    try {
+        val captured = capture.snapshot()
+        val name = failure::class.qualifiedName ?: "unknown"
+        encodeJson(errorJson(KtrizScriptOutcome.RuntimeError(name, name, captured.text, captured.truncated)))
+    } catch (_: Throwable) {
+        MINIMAL_ERROR_DOCUMENT
+    }
+
+/**
+ * Number of leading chars of [text] whose JSON string encoding takes at most [maxBytes] UTF-8
+ * bytes; never splits a surrogate pair.
+ */
+private fun jsonPrefixLength(
+    text: String,
+    maxBytes: Int,
+): Int {
+    var bytes = 0
+    var i = 0
+    while (i < text.length) {
+        val c = text[i]
+        var chars = 1
+        val cost =
+            when {
+                c == '"' || c == '\\' || c == '\n' || c == '\r' || c == '\t' || c == '\b' || c == '\u000c' -> 2
+                c < ' ' -> 6
+                c.code < 0x80 -> 1
+                c.code < 0x800 -> 2
+                c.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate() -> {
+                    chars = 2
+                    4
+                }
+                else -> 3
+            }
+        if (bytes + cost > maxBytes) break
+        bytes += cost
+        i += chars
+    }
+    return i
+}
+
+/** `stdout`, cut to the size budget, plus `stdoutTruncated` only when something is missing. */
+internal fun JsonObjectBuilder.putStdout(
+    text: String,
+    alreadyTruncated: Boolean,
+) {
+    val end = jsonPrefixLength(text, MAX_JSON_STDOUT_BYTES)
+    put("stdout", if (end < text.length) text.substring(0, end) else text)
+    if (alreadyTruncated || end < text.length) put("stdoutTruncated", true)
 }
 
 private fun hasReturnValue(outcome: KtrizScriptOutcome.Success) =
@@ -167,7 +247,7 @@ fun successJson(outcome: KtrizScriptOutcome.Success): JsonObject =
         val stdout = outcome.capturedStdout ?: ""
         put("status", "success")
         put("returnType", outcome.returnTypeName)
-        put("stdout", stdout)
+        putStdout(stdout, outcome.stdoutTruncated)
         if (!hasReturnValue(outcome)) return@buildJsonObject
         if (stdout.length > MAX_STDOUT_CHARS_WITH_RETURN_VALUE) {
             put("returnValue", JsonNull)
@@ -213,9 +293,11 @@ fun errorJson(
                 put("status", "error")
                 put("errorKind", "runtime_error")
                 put("code", KtrizScriptOutcomeCodes.RUNTIME_ERROR)
-                put("message", outcome.message)
+                val message = truncate(outcome.message, MAX_JSON_MESSAGE_CHARS)
+                put("message", message.text)
+                if (message.truncated) put("messageTruncated", true)
                 put("exceptionClass", outcome.exceptionClass)
-                put("stdout", outcome.capturedStdout ?: "")
+                putStdout(outcome.capturedStdout ?: "", outcome.stdoutTruncated)
             }
         is KtrizScriptOutcome.NotEvaluated ->
             buildJsonObject {

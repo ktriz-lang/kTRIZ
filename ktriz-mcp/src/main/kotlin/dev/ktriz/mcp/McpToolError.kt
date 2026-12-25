@@ -61,7 +61,8 @@ fun requireBoundedString(
  * Runs [block], routing every exception tool-specific logic doesn't itself catch into one of this
  * file's structured [CallToolResult] error shapes instead of letting it reach the SDK's own
  * `Server.handleCallTool` catch -- which would interpolate a raw `e.message` into the response
- * sent back to the (untrusted) MCP caller. [CancellationException] is rethrown, never swallowed.
+ * sent back to the (untrusted) MCP caller. [CancellationException] is rethrown, never swallowed;
+ * every other [Throwable], [Error]s included, becomes `internal_error`.
  *
  * Deliberately not `suspend`: every handler in this module is a plain, synchronous function over
  * enum lookups and map access -- there is nothing to suspend on, and keeping this synchronous is
@@ -73,6 +74,7 @@ fun mcpToolCall(
     toolName: String,
     block: () -> CallToolResult,
 ): CallToolResult {
+    var failure: Throwable? = null
     val result =
         try {
             block()
@@ -80,22 +82,26 @@ fun mcpToolCall(
             throw e
         } catch (e: ToolInputException) {
             malformedInputError(toolName, e.message ?: "invalid arguments")
-        } catch (e: Exception) {
-            internalError(e::class.simpleName)
+        } catch (e: Throwable) {
+            failure = e
+            internalError((if (e is RenderFailedException) e.cause else e)::class.simpleName)
         }
-    logToolOutcome(toolName, result)
+    logToolOutcome(toolName, result, failure)
     return result
 }
 
 // Reuses the errorKind this file's own *Error() builders already put into structuredContent,
 // rather than a second parallel taxonomy. internal_error (an unexpected, unhandled exception) is
 // ERROR -- an operator-actionable anomaly; every other structured error is WARN -- caller-driven
-// and expected, but worth seeing; a clean result is DEBUG. Never logs a raw caller value or a raw
-// exception message -- only toolName and the already-sanitized errorKind the response itself
-// carries, so nothing reaches the log that the response wasn't already safe to send to the caller.
+// and expected, but worth seeing; a clean result is DEBUG. For every structured error, only
+// toolName and the already-sanitized errorKind the response carries are logged, never a raw caller
+// value or exception message. internal_error is the exception to that rule: the throwable, with its
+// stack trace and causes, goes to the local log (stderr) for diagnosis; the response to the caller
+// still carries only the class name.
 private fun logToolOutcome(
     toolName: String,
     result: CallToolResult,
+    failure: Throwable?,
 ) {
     if (result.isError != true) {
         logger.debug { "tool call succeeded: tool=$toolName" }
@@ -107,7 +113,7 @@ private fun logToolOutcome(
             ?.jsonPrimitive
             ?.content
     if (errorKind == "internal_error") {
-        logger.error { "tool call failed: tool=$toolName errorKind=$errorKind" }
+        logger.error(failure) { "tool call failed: tool=$toolName errorKind=$errorKind" }
     } else {
         logger.warn { "tool call failed: tool=$toolName errorKind=$errorKind" }
     }

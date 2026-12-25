@@ -97,9 +97,10 @@ class FunctionModelBuilder {
 /**
  * A TRIZ function model: which [components] exist and which [edges] connect them.
  *
- * Plain data, produced only by [functionModel]. Unlike [dev.ktriz.core.Contradiction] there
- * is no invariant to protect here, so no `init` block: any components/edges a
- * [FunctionModelBuilder] can produce are a valid [FunctionModel].
+ * Plain data, normally produced by [functionModel]. The model itself has no `init` block: the only
+ * rules (name and verb neither blank nor over [MAX_MODEL_TEXT_LENGTH]) are enforced by
+ * [Component] and [FunctionEdge], so every combination of existing components and edges is a
+ * valid [FunctionModel].
  */
 data class FunctionModel(
     val components: List<Component>,

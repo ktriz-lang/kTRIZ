@@ -1,6 +1,7 @@
 package dev.ktriz.tests
 
 import dev.ktriz.function.Component
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.function.functionModel
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.FieldType.MECHANICAL
@@ -242,5 +243,20 @@ class SuFieldTest :
                     field = MECHANICAL,
                     quality = INSUFFICIENT,
                 )
+        }
+
+        "Su-Field substance names follow the model text rule" {
+            for (bad in listOf("", "  ", "a".repeat(MAX_MODEL_TEXT_LENGTH + 1))) {
+                shouldThrow<IllegalArgumentException> {
+                    suField {
+                        s1(component(bad))
+                        quality(SuFieldQuality.INCOMPLETE)
+                    }
+                }
+            }
+            suField {
+                s1(component("a".repeat(MAX_MODEL_TEXT_LENGTH)))
+                quality(SuFieldQuality.INCOMPLETE)
+            }
         }
     })

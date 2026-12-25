@@ -2,10 +2,10 @@ package dev.ktriz.cli
 
 import dev.ktriz.mcp.KTRIZ_MCP_VERSION
 import dev.ktriz.mcp.echoSafe
-import dev.ktriz.mcp.runStdioServer
+import dev.ktriz.mcp.runMcpServerProcess
 import io.github.oshai.kotlinlogging.KotlinLoggingConfiguration
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonObject
+import java.io.PrintStream
 import kotlin.system.exitProcess
 
 // Deliberately plain println, not kotlin-logging, for USAGE_TEXT and every result this tool
@@ -211,10 +211,15 @@ private fun resolveResolveCommand(rest: List<String>): CliCommand {
 
 // JSON documents are written as UTF-8 bytes: println would use the locale's charset and could
 // turn umlauts into "?".
-internal fun writeJson(document: JsonObject) {
-    val bytes = (document.toString() + "\n").toByteArray(Charsets.UTF_8)
-    System.out.write(bytes, 0, bytes.size)
-    System.out.flush()
+internal fun encodeJson(document: JsonObject): ByteArray = (document.toString() + "\n").toByteArray(Charsets.UTF_8)
+
+internal fun writeJson(
+    document: JsonObject,
+    out: PrintStream = System.out,
+) {
+    val bytes = encodeJson(document)
+    out.write(bytes, 0, bytes.size)
+    out.flush()
 }
 
 /**
@@ -223,10 +228,7 @@ internal fun writeJson(document: JsonObject) {
  */
 fun runCli(args: Array<String>): Int =
     when (val command = resolveCommand(args)) {
-        CliCommand.StartMcpServer -> {
-            runBlocking { runStdioServer() }
-            0
-        }
+        CliCommand.StartMcpServer -> runMcpServerProcess()
         is CliCommand.Run -> runScript(command)
         is CliCommand.ListCatalog -> runList(command)
         is CliCommand.Resolve -> runResolve(command)

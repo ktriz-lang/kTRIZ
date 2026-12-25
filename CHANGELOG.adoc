@@ -6,6 +6,16 @@ without a deprecation period.
 
 == Unreleased
 
+=== Robustness
+
+* **Breaking:** `Component.name` and `FunctionEdge.verb` must be neither blank nor longer than 200 characters (new constant `MAX_MODEL_TEXT_LENGTH`); the DSL, the constructors and `copy()` throw `IllegalArgumentException`.
+* **Breaking:** the matrix parser is stricter. Ids consist of the ASCII digits only (no sign), duplicate principle ids are compared as numbers (`8 08` is rejected), the header row is only allowed as the first non-comment line, and only one leading byte-order mark is ignored.
+* MCP: a render cancelled before it started no longer leaks one of the two render permits.
+* MCP: every `Throwable` in a tool call, `Error`s included, becomes `internal_error` (class name only in the response); the cause and stack trace are logged to stderr. A renderer `Error` arrives as `RenderFailedException`.
+* `ktriz mcp` and `ktriz-mcp` abort the start with exit code 1 and a message on stderr when the contradiction matrix cannot be loaded. New public API in `ktriz-mcp`: `runMcpServerProcess()`, `matrixLoadFailure()`.
+* Script host: captured stdout is limited to 6 MiB (`StdoutCapture`, `stdoutTruncated`); errors such as `StackOverflowError` and exceptions with a throwing `message` are reported as runtime errors.
+* `ktriz run --output json`: a script that ends the process (`exitProcess`, `System.exit`) now yields one error document with `exitCalled: true` and exit code 1, also for `exitProcess(0)`. New fields `stdoutTruncated` and `messageTruncated` (the runtime error message is cut at 65,536 characters). Output of threads the script leaves behind goes to stderr.
+
 === Command line
 
 * New: `ktriz list <parameters|principles|fields|separations|laws|solutions>` and `ktriz resolve --improving <parameter> --worsening <parameter>`, both with `--lang en|de` and `--output json`; `ktriz --version`, `-h`/`--help` after subcommands. A malformed invocation now names its cause.

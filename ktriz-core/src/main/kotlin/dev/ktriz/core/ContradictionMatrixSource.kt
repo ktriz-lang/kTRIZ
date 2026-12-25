@@ -307,29 +307,20 @@ object ContradictionMatrixSource {
 
     // Strict UTF-8 decoding: CodingErrorAction.REPORT turns malformed input into a clear
     // failure here, instead of String(bytes, UTF_8)'s default of silently replacing bad bytes
-    // with U+FFFD, which would otherwise surface as a baffling downstream parser error. A
-    // leading UTF-8 BOM (EF BB BF), which a file saved from Windows/Excel commonly carries, is
-    // stripped first -- left in place, it would prepend U+FEFF to the header line, defeating
-    // ContradictionMatrixData.parse's literal `startsWith("improving,worsening,principles")`
-    // header check and making the header line parse as a malformed data line instead.
+    // with U+FFFD, which would otherwise surface as a baffling downstream parser error. A leading
+    // BOM stays in the text; ContradictionMatrixData.parse removes exactly one (stripping it here
+    // as well would let a doubled BOM through).
     private fun decodeStrictUtf8(
         bytes: ByteArray,
         path: Path,
     ): String {
-        val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
-        val withoutBom =
-            if (bytes.size >= bom.size && bytes.copyOfRange(0, bom.size).contentEquals(bom)) {
-                bytes.copyOfRange(bom.size, bytes.size)
-            } else {
-                bytes
-            }
         val decoder =
             StandardCharsets.UTF_8
                 .newDecoder()
                 .onMalformedInput(CodingErrorAction.REPORT)
                 .onUnmappableCharacter(CodingErrorAction.REPORT)
         return try {
-            decoder.decode(ByteBuffer.wrap(withoutBom)).toString()
+            decoder.decode(ByteBuffer.wrap(bytes)).toString()
         } catch (e: CharacterCodingException) {
             error("kTRIZ matrix file '$path' is not valid UTF-8: ${e.message}")
         }

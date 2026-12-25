@@ -1,6 +1,7 @@
 package dev.ktriz.tests
 
 import dev.ktriz.function.Component
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.render.kuml.renderSvg
 import dev.ktriz.sufield.FieldType.GRAVITATIONAL
 import dev.ktriz.sufield.FieldType.MECHANICAL
@@ -347,15 +348,14 @@ class SuFieldSvgRendererTest :
             a.renderSvg() shouldBe b.renderSvg()
         }
 
-        "a long S1 name truncates with an ellipsis, carries a bounded title, and keeps the canvas well under 1000px" {
-            val longName = "X".repeat(600)
+        "a long S1 name truncates on screen, keeps the full name as title and the canvas well under 1000px" {
+            val longName = "X".repeat(MAX_MODEL_TEXT_LENGTH)
             val sf = completeTriangle(COMPLETE).copy(s1 = Component(longName))
             val doc = parseSvg(sf.renderSvg())
 
             val titles = doc.elementsByTag("title")
             titles.shouldNotBeEmpty()
-            titles.forEach { (it.textContent.length <= 513) shouldBe true }
-            titles.any { it.textContent.endsWith("…") } shouldBe true
+            titles.any { it.textContent == longName } shouldBe true
 
             doc.documentElement.getAttribute("width").toDouble() shouldBeLessThan 1000.0
         }

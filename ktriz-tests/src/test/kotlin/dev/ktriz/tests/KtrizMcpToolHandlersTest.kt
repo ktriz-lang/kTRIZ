@@ -2,6 +2,8 @@ package dev.ktriz.tests
 
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.function.Component
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.mcp.tools.MAX_NAME_LENGTH
 import dev.ktriz.mcp.tools.buildFunctionModelHandler
 import dev.ktriz.mcp.tools.buildSuFieldHandler
@@ -13,6 +15,7 @@ import dev.ktriz.mcp.tools.resolveContradictionHandler
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolutionClass
 import dev.ktriz.sufield.SuFieldQuality
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.inspectors.forAll
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -1109,6 +1112,36 @@ class KtrizMcpToolHandlersTest :
         "list_standard_solution_classes ignores unrecognized arguments instead of rejecting them" {
             val result = listStandardSolutionClassesHandler(args("bogus" to "value"))
             result.isError.shouldBeNull()
+        }
+        "build_function_model has the same text limits as the core and never answers internal_error" {
+            fun build(
+                name: String,
+                verb: String,
+            ) = buildFunctionModelHandler(
+                buildJsonObject {
+                    put(
+                        "edges",
+                        buildJsonArray {
+                            add(
+                                buildJsonObject {
+                                    put("from", name)
+                                    put("to", "B")
+                                    put("quality", "useful")
+                                    put("verb", verb)
+                                },
+                            )
+                        },
+                    )
+                },
+            )
+            val max = "a".repeat(MAX_MODEL_TEXT_LENGTH)
+            build(max, max).isError shouldBe null
+            for (bad in listOf("", "  ", max + "a")) {
+                shouldThrow<IllegalArgumentException> { Component(bad) }
+                for (result in listOf(build(bad, "v"), build("A", bad))) {
+                    result.structuredContent!!["errorKind"]!!.jsonPrimitive.content shouldBe "malformed_input"
+                }
+            }
         }
     })
 

@@ -43,6 +43,10 @@ Self-loops (a component acting on itself, e.g. a part wearing itself out) are
 accepted on purpose -- see the KDoc on `FunctionModelBuilder` for the
 reasoning.
 
+Component names and verbs must not be blank and may be at most 200 characters
+long (`MAX_MODEL_TEXT_LENGTH`); otherwise an `IllegalArgumentException` is
+thrown, also from the constructors and `copy()`.
+
 [#function-model-svg]
 == Rendering a function model
 

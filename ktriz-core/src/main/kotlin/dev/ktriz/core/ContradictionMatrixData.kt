@@ -40,6 +40,7 @@ class ContradictionMatrixData private constructor(
         private const val EXPECTED_DATA_COLUMNS = 4
         private val WHITESPACE = Regex("\\s+")
         private val PURELY_NUMERIC = Regex("\\d+")
+        private const val BYTE_ORDER_MARK = "\uFEFF"
 
         /**
          * Parses the kTRIZ matrix CSV shape:
@@ -48,7 +49,11 @@ class ContradictionMatrixData private constructor(
          * 1,3,15 8 29 34,ANT+FFS+SOR+XLS
          * ```
          * - Blank lines and lines starting with `#` are comments and are skipped.
-         * - The literal header line `improving,worsening,principles...` is skipped if present.
+         * - The literal header line `improving,worsening,principles...` is skipped if present; it is
+         *   only allowed as the first line that is neither blank nor a comment.
+         * - One leading byte-order mark (U+FEFF) on the first line is ignored.
+         * - Ids consist of the ASCII digits `0`..`9` only (no sign, no other digits); leading zeros
+         *   are allowed.
          * - `principles` is a **space**-separated list of principle ids (1..40), highest rank
          *   first, with no id repeated. A comma-separated principle list (`15,8,29,34`) is
          *   rejected, not silently reinterpreted as extra columns -- see the column-count check
@@ -74,13 +79,22 @@ class ContradictionMatrixData private constructor(
         ): ContradictionMatrixData {
             val cells = mutableMapOf<Pair<Int, Int>, List<InventivePrinciple>>()
 
+            var contentSeen = false
             source.buffered().useLines { lines ->
                 lines.forEachIndexed { index, rawLine ->
                     val lineNumber = index + 1
-                    val line = rawLine.trim()
+                    // Before trim(): U+FEFF is not whitespace.
+                    val line = (if (index == 0) rawLine.removePrefix(BYTE_ORDER_MARK) else rawLine).trim()
 
                     if (line.isEmpty() || line.startsWith("#")) return@forEachIndexed
-                    if (line.startsWith("improving,worsening,principles")) return@forEachIndexed
+                    val isFirstContent = !contentSeen
+                    contentSeen = true
+                    if (line.startsWith("improving,worsening,principles")) {
+                        check(isFirstContent) {
+                            "line $lineNumber: header row is only allowed as the first non-comment line"
+                        }
+                        return@forEachIndexed
+                    }
 
                     val columns = line.split(",")
                     check(columns.size == EXPECTED_DATA_COLUMNS) {
@@ -110,7 +124,9 @@ class ContradictionMatrixData private constructor(
                         "line $lineNumber: empty principles list for cell ($improving, $worsening) -- " +
                             "an unpopulated cell must be omitted entirely, not written with no principles"
                     }
-                    check(principleTokens.size == principleTokens.toSet().size) {
+                    // Compared as numbers: '8' and '08' are the same principle.
+                    val principleIds = principleTokens.map { token -> parsePrincipleId(token, lineNumber) }
+                    check(principleIds.size == principleIds.toSet().size) {
                         "line $lineNumber: duplicate principle id in the principles list for cell " +
                             "($improving, $worsening): '${columns[2].trim()}' -- a ranked principle " +
                             "list must not repeat an id; deduplicate it before shipping this file"
@@ -120,11 +136,7 @@ class ContradictionMatrixData private constructor(
                     // which is a castable-back-to-MutableList ArrayList under the hood) so a
                     // caller cannot mutate a cell's principle list via an unchecked cast.
                     val principles =
-                        java.util.Collections.unmodifiableList(
-                            principleTokens
-                                .map { token -> parsePrincipleId(token, lineNumber) }
-                                .map(InventivePrinciple::ofId),
-                        )
+                        java.util.Collections.unmodifiableList(principleIds.map(InventivePrinciple::ofId))
 
                     val key = improving to worsening
                     check(key !in cells) {
@@ -138,13 +150,16 @@ class ContradictionMatrixData private constructor(
             return ContradictionMatrixData(cells = cells.toMap(), provenance = provenance)
         }
 
+        // toIntOrNull alone would accept a sign and non-ASCII digits.
+        private fun parseDigits(token: String): Int? = if (token.all { it in '0'..'9' }) token.toIntOrNull() else null
+
         private fun parseParameterId(
             token: String,
             lineNumber: Int,
             columnName: String,
         ): Int {
             val value =
-                token.toIntOrNull()
+                parseDigits(token)
                     ?: error("line $lineNumber: '$columnName' is not a valid integer: '$token'")
             check(value in MIN_PARAMETER_ID..MAX_PARAMETER_ID) {
                 "line $lineNumber: '$columnName' id $value is out of range " +
@@ -159,7 +174,7 @@ class ContradictionMatrixData private constructor(
             lineNumber: Int,
         ): Int {
             val value =
-                token.toIntOrNull()
+                parseDigits(token)
                     ?: error("line $lineNumber: principle id is not a valid integer: '$token'")
             check(value in MIN_PRINCIPLE_ID..MAX_PRINCIPLE_ID) {
                 "line $lineNumber: principle id $value is out of range " +

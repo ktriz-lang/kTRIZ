@@ -6,6 +6,7 @@ import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.resolve
 import dev.ktriz.evolution.EvolutionLaw
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.mcp.matrixLoadFailure
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.sufield.FieldType
@@ -40,11 +41,7 @@ fun renderReturnValue(
     withStdoutToStderr {
         try {
             truncate(describe(value, returnTypeName, maxChars), maxChars)
-        } catch (e: Exception) {
-            unrenderable(e, maxChars)
-        } catch (e: StackOverflowError) {
-            unrenderable(e, maxChars)
-        } catch (e: OutOfMemoryError) {
+        } catch (e: Throwable) {
             unrenderable(e, maxChars)
         }
     }
@@ -55,7 +52,7 @@ private fun unrenderable(
     maxChars: Int,
 ): RenderedValue = truncate("<could not render the value: ${failure::class.simpleName}>", maxChars)
 
-private fun truncate(
+internal fun truncate(
     text: String,
     maxChars: Int,
 ): RenderedValue {
@@ -153,13 +150,6 @@ private fun describeMap(
     if (entries.hasNext() && shown == MAX_ENTRIES) out.append("\n  ... (${map.size - shown} more entries)")
     return out.toString()
 }
-
-/**
- * What to say when the matrix cannot be loaded (a broken `ktriz.matrix.file`). Unlike other
- * throwables here, the message of [failure] is read: it is kTRIZ's own text about that file.
- */
-internal fun matrixLoadFailure(failure: Exception): String =
-    "could not load the contradiction matrix: ${failure.message ?: failure::class.simpleName}"
 
 private fun recommendationFor(contradiction: Contradiction): String {
     // Caught here, or the catch-all of renderReturnValue would swallow the cause.

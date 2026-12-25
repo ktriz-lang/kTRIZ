@@ -3,16 +3,21 @@ package dev.ktriz.tests
 import dev.ktriz.function.Component
 import dev.ktriz.function.FunctionEdge
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.function.FunctionQuality
 import dev.ktriz.function.FunctionQuality.EXCESSIVE
 import dev.ktriz.function.FunctionQuality.HARMFUL
 import dev.ktriz.function.FunctionQuality.INSUFFICIENT
 import dev.ktriz.function.FunctionQuality.USEFUL
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.function.functionModel
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.matchers.types.shouldBeSameInstanceAs
 
 class FunctionModelTest :
@@ -179,5 +184,30 @@ class FunctionModelTest :
                             FunctionEdge(coolant, engine, INSUFFICIENT, "circulates"),
                         ),
                 )
+        }
+
+        "names and verbs are rejected when blank or longer than 200, via DSL, constructor and copy" {
+            val max = "a".repeat(MAX_MODEL_TEXT_LENGTH)
+            val component = Component(max)
+            val edge = FunctionEdge(component, component, FunctionQuality.USEFUL, max)
+            for (bad in listOf("", "  ", max + "a")) {
+                shouldThrow<IllegalArgumentException> { Component(bad) }
+                shouldThrow<IllegalArgumentException> { component.copy(name = bad) }
+                shouldThrow<IllegalArgumentException> { functionModel { component(bad) } }
+                shouldThrow<IllegalArgumentException> {
+                    FunctionEdge(component, component, FunctionQuality.USEFUL, bad)
+                }
+                shouldThrow<IllegalArgumentException> { edge.copy(verb = bad) }
+                shouldThrow<IllegalArgumentException> {
+                    functionModel { useful(component("A"), component("B"), bad) }
+                }
+            }
+        }
+
+        "the length message does not echo the whole value" {
+            val long = "z".repeat(1_000)
+            val message = shouldThrow<IllegalArgumentException> { Component(long) }.message!!
+            message shouldContain "Component.name"
+            message shouldNotContain "z".repeat(65)
         }
     })

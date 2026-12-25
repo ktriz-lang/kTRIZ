@@ -39,6 +39,7 @@ private fun FunctionModel.totalNameChars(): Int = components.sumOf { it.name.len
 fun renderFunctionModelSvgHandler(
     arguments: JsonObject?,
     maxSvgChars: Int = MAX_SVG_OUTPUT_CHARS,
+    timeoutMs: Long = RENDER_TIMEOUT_MS,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val model = parseFunctionModelArguments(arguments, MAX_RENDER_COMPONENTS, MAX_RENDER_EDGES)
@@ -59,9 +60,9 @@ fun renderFunctionModelSvgHandler(
         }
 
         val svg =
-            when (val outcome = guardedRender { model.renderSvg() }) {
+            when (val outcome = guardedRender(timeoutMs) { model.renderSvg() }) {
                 is RenderOutcome.Ok -> outcome.svg
-                RenderOutcome.TimedOut -> return@mcpToolCall renderTimeoutError(TOOL_NAME, RENDER_TIMEOUT_MS)
+                RenderOutcome.TimedOut -> return@mcpToolCall renderTimeoutError(TOOL_NAME, timeoutMs)
                 RenderOutcome.Busy -> return@mcpToolCall renderBusyError(TOOL_NAME)
             }
         if (svg.length > maxSvgChars) {

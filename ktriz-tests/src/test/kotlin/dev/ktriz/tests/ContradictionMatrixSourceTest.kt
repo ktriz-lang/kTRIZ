@@ -2,6 +2,7 @@ package dev.ktriz.tests
 
 import dev.ktriz.core.ContradictionMatrix
 import dev.ktriz.core.ContradictionMatrixSource
+import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.EngineeringParameter.STRENGTH
 import dev.ktriz.core.EngineeringParameter.WEIGHT_OF_MOVING_OBJECT
 import dev.ktriz.core.InventivePrinciple
@@ -17,6 +18,7 @@ import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import java.security.MessageDigest
 
 /**
  * Covers [ContradictionMatrixSource] -- the pluggable matrix-source seam kTRIZ-ADR-0003 calls
@@ -66,6 +68,47 @@ class ContradictionMatrixSourceTest :
             } finally {
                 System.clearProperty(ContradictionMatrixSource.OVERRIDE_PROPERTY)
             }
+        }
+
+        "fromFile accepts one byte-order mark and rejects two" {
+            val bom = "\uFEFF"
+            val csv = "improving,worsening,principles,sources\n1,14,15,TEST\n"
+            ContradictionMatrixSource.fromFile(writeCsv("bom.csv", bom + csv)).populatedCellCount shouldBe 1
+            shouldThrow<IllegalStateException> {
+                ContradictionMatrixSource.fromFile(writeCsv("double-bom.csv", bom + bom + csv))
+            }
+        }
+
+        // ---- The bundled data -----------------------------------------------------------------
+
+        "the bundled matrix resource is unchanged and every cell matches an independent read" {
+            val bytes =
+                ContradictionMatrixSource::class.java
+                    .getResourceAsStream(ContradictionMatrixSource.BUNDLED_RESOURCE_NAME)!!
+                    .use { it.readBytes() }
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) } shouldBe
+                "ef9351b444e4e890f014f002e69e551ea6ccc04562afece8eab954f28daf52da"
+
+            val expected =
+                String(bytes, StandardCharsets.UTF_8)
+                    .lineSequence()
+                    .map { it.trim() }
+                    .filter { it.firstOrNull()?.isDigit() == true }
+                    .map { it.split(",") }
+                    .associate { columns ->
+                        (columns[0].toInt() to columns[1].toInt()) to columns[2].split(" ").map { it.toInt() }
+                    }
+            expected.size shouldBe 1248
+            val bundled = ContradictionMatrixSource.bundled()
+            bundled.populatedCellCount shouldBe 1248
+            for (improving in EngineeringParameter.entries) {
+                for (worsening in EngineeringParameter.entries) {
+                    if (improving == worsening) continue
+                    bundled.lookup(contradiction(improving, worsening)).map { it.id } shouldBe
+                        expected[improving.id to worsening.id].orEmpty()
+                }
+            }
+            expected.keys.none { it.first == it.second } shouldBe true
         }
 
         // ---- Happy path: fromFile -----------------------------------------------------------

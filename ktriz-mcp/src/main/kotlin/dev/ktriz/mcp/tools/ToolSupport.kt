@@ -1,14 +1,12 @@
 package dev.ktriz.mcp.tools
 
+import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.mcp.ToolInputException
 
-/** Well under 512 (a name/verb is never legitimately anywhere near that long); named separately
- *  from [dev.ktriz.mcp.MAX_STRING_FIELD_LENGTH] because a component name or verb has its own,
- *  tighter, natural upper bound. Shared across every tool in this package -- see this file's
- *  own KDoc-less rationale in the git history: `private` in Kotlin is file-local, not
- *  package-local, so a helper meant to be reused across `*Tool.kt` files has to live in a file
- *  of its own rather than being duplicated. */
-const val MAX_NAME_LENGTH = 200
+/** The core's [MAX_MODEL_TEXT_LENGTH] under this package's name; well under
+ *  [dev.ktriz.mcp.MAX_STRING_FIELD_LENGTH]. The tools check it themselves before building a model,
+ *  so that a caller gets a `malformed_input` naming the field. */
+const val MAX_NAME_LENGTH = MAX_MODEL_TEXT_LENGTH
 
 /** @throws ToolInputException if [value] exceeds [MAX_NAME_LENGTH]. */
 internal fun requireBoundedName(

@@ -65,6 +65,16 @@ silently falling back to the bundled classical matrix -- a silent fallback
 would mean an operator believes they are using their own matrix while
 actually getting classical results.
 
+`ktriz mcp` and `ktriz-mcp` load the matrix before serving: with a broken
+override they exit with code 1 and print the cause to stderr. A program that
+embeds `buildServer()` or `runStdioServer()` gets the failure on first use.
+
+The CSV has the columns `improving,worsening,principles,sources`. Ids consist
+of the ASCII digits only; a principle must not appear twice in a cell (`8` and
+`08` are the same). The header row is optional and only allowed as the first
+line that is neither blank nor a `#` comment. One leading byte-order mark is
+ignored.
+
 Not supported, on any layer: parsing a Matrix 2003/2010/2022 (48-parameter)
 file. `ContradictionMatrixData.parse`'s `1..39` range check is a structural
 guardrail (see kTRIZ-ADR-0003), not merely a default -- `EngineeringParameter`

@@ -1,9 +1,12 @@
 package dev.ktriz.tests
 
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.script.CapturedStdout
 import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.KtrizScriptOutcome
 import dev.ktriz.script.KtrizScriptOutcomeCodes
+import dev.ktriz.script.MAX_CAPTURED_STDOUT_BYTES
+import dev.ktriz.script.StdoutCapture
 import io.kotest.core.annotation.Isolate
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -267,5 +270,57 @@ class KtrizScriptHostTest :
             outcome.shouldBeInstanceOf<KtrizScriptOutcome.SourceRejected>()
             outcome.message shouldContain "does-not-exist.ktriz.kts"
             outcome.message.contains("..") shouldBe false
+        }
+
+        // ---- Throwables and the capture limit ---------------------------------------------
+
+        "Errors and hostile exceptions are RuntimeErrors and stdout is restored" {
+            val original = System.out
+            val cases =
+                mapOf(
+                    "fun f(n: Int): Int = f(n + 1) + 1\nf(0)" to "StackOverflowError",
+                    "throw OutOfMemoryError(\"x\")" to "OutOfMemoryError",
+                    "class Bad : RuntimeException() { override val message: String get() = TODO() }\nthrow Bad()" to
+                        "Bad",
+                    "throw java.util.concurrent.CancellationException(\"mine\")" to "CancellationException",
+                )
+            for ((source, expected) in cases) {
+                for (capture in listOf(true, false)) {
+                    val outcome = KtrizScriptHost.evalSource(source, captureStdout = capture)
+                    outcome.shouldBeInstanceOf<KtrizScriptOutcome.RuntimeError>()
+                    outcome.exceptionClass shouldContain expected
+                    System.out shouldBe original
+                }
+            }
+        }
+
+        "captured stdout is capped, marked and cut on a character boundary" {
+            // One ASCII byte shifts the two-byte characters so that the cap falls inside one.
+            val script = "print(\"a\"); val chunk = \"ä\".repeat(1024); repeat(4096) { print(chunk) }"
+            val outcome = KtrizScriptHost.evalSource(script, captureStdout = true)
+            outcome.shouldBeInstanceOf<KtrizScriptOutcome.Success>()
+            outcome.stdoutTruncated shouldBe true
+            val text = outcome.capturedStdout!!
+            text.contains('\uFFFD') shouldBe false
+            text.toByteArray(Charsets.UTF_8).size shouldBe MAX_CAPTURED_STDOUT_BYTES - 1
+        }
+
+        "output of exactly the capture limit is not marked, one byte more is" {
+            for (extra in listOf(0, 1)) {
+                val capture = StdoutCapture(maxBytes = 8)
+                capture.write("12345678".toByteArray(), 0, 8)
+                if (extra == 1) capture.write('9'.code)
+                capture.snapshot() shouldBe CapturedStdout("12345678", extra == 1)
+            }
+        }
+
+        "after the first dropped byte nothing more is appended, also across split characters" {
+            val capture = StdoutCapture(maxBytes = 4)
+            val euro = "€".toByteArray(Charsets.UTF_8)
+            capture.write("ab".toByteArray())
+            capture.write(euro, 0, 2)
+            capture.write(euro, 2, 1)
+            capture.write('c'.code)
+            capture.snapshot() shouldBe CapturedStdout("ab", true)
         }
     })
