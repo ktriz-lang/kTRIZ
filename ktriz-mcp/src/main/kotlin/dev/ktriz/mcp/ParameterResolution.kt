@@ -50,10 +50,7 @@ sealed interface ParameterResolution {
  * An unresolved name carries the [suggestParameters] candidates; a numeric id outside `1..39`
  * resolves to [ParameterResolution.Unknown] with an empty suggestion list.
  *
- * Not generalized over [dev.ktriz.core.InventivePrinciple] on purpose: nothing in this wave ever
- * takes a principle as *input* (only as output, from a matrix lookup), so there is nothing yet to
- * generalize against. Generalize this into a type-parameterized resolver only once a later wave
- * actually needs to resolve a principle from caller-supplied text.
+ * Inventive principles are resolved by [resolvePrinciple].
  */
 fun resolveParameter(
     field: String,
@@ -178,29 +175,32 @@ private val STOPWORDS =
     )
 
 // Only for suggestions: resolution itself stays exact, so "Lange" never resolves silently.
-private fun foldForSuggestion(key: String): String =
+internal fun foldForSuggestion(key: String): String =
     key
         .replace("ä", "ae")
         .replace("ö", "oe")
         .replace("ü", "ue")
         .replace("ß", "ss")
 
-private class SuggestionKey(
+internal class SuggestionKey(
     val whole: String,
 ) {
     val words: List<String> = whole.split('_')
 }
 
 private val SUGGESTION_KEYS: Map<EngineeringParameter, List<SuggestionKey>> by lazy {
-    EngineeringParameter.entries.associateWith { p ->
-        listOf(p.name, p.labelEn, p.labelDe).map { SuggestionKey(foldForSuggestion(normalizeParameterKey(it))) }
-    }
+    EngineeringParameter.entries.associateWith { suggestionKeys(it.name, it.labelEn, it.labelDe) }
 }
 
-private data class Candidate(
-    val parameter: EngineeringParameter,
+/** The comparison keys of one catalogue entry, built from its symbol and labels. */
+internal fun suggestionKeys(vararg names: String): List<SuggestionKey> =
+    names.map { SuggestionKey(foldForSuggestion(normalizeParameterKey(it))) }
+
+private data class Candidate<T>(
+    val entry: T,
     val rank: Int,
     val stopwordHits: Int,
+    val id: Int,
 )
 
 /**
@@ -213,7 +213,14 @@ private data class Candidate(
  * Returns an empty list for blank input, input longer than 64 characters (a DoS guard), input
  * without letters (ids, numbers) and input consisting of filler words only.
  */
-fun suggestParameters(input: String): List<EngineeringParameter> {
+fun suggestParameters(input: String): List<EngineeringParameter> = suggestByKeys(input, SUGGESTION_KEYS) { it.id }
+
+/** The ranking behind [suggestParameters], for any catalogue given as [catalogue] of keys. */
+internal fun <T> suggestByKeys(
+    input: String,
+    catalogue: Map<T, List<SuggestionKey>>,
+    idOf: (T) -> Int,
+): List<T> {
     if (input.length > MAX_SUGGESTION_INPUT_LENGTH) return emptyList()
     val query = foldForSuggestion(normalizeParameterKey(input))
     if (query.length > MAX_SUGGESTION_INPUT_LENGTH || query.none { it.isLetter() }) return emptyList()
@@ -223,28 +230,28 @@ fun suggestParameters(input: String): List<EngineeringParameter> {
     val stopwords = words.filter { it in STOPWORDS }
 
     val direct =
-        SUGGESTION_KEYS.mapNotNull { (parameter, keys) ->
+        catalogue.mapNotNull { (entry, keys) ->
             val whole = keys.any { distance(query, it.whole) <= maxEdits(query.length) }
             val wordMatches = keys.filter { key -> content.all { word -> matchesAnyWord(word, key) } }
             if (!whole && wordMatches.isEmpty()) return@mapNotNull null
             val hits = wordMatches.maxOfOrNull { key -> stopwords.count { it in key.words } } ?: 0
-            Candidate(parameter, if (whole) 1 else 2, hits)
+            Candidate(entry, if (whole) 1 else 2, hits, idOf(entry))
         }
     val candidates =
         direct.ifEmpty {
-            SUGGESTION_KEYS.mapNotNull { (parameter, keys) ->
+            catalogue.mapNotNull { (entry, keys) ->
                 val contained =
                     keys.any { it.whole.length >= MIN_PHRASE_KEY_LENGTH && "_${it.whole}_" in "_${query}_" }
-                if (contained) Candidate(parameter, 3, 0) else null
+                if (contained) Candidate(entry, 3, 0, idOf(entry)) else null
             }
         }
     return candidates
-        .sortedWith(compareBy<Candidate> { it.rank }.thenByDescending { it.stopwordHits }.thenBy { it.parameter.id })
+        .sortedWith(compareBy<Candidate<T>> { it.rank }.thenByDescending { it.stopwordHits }.thenBy { it.id })
         .take(MAX_SUGGESTIONS)
-        .map { it.parameter }
+        .map { it.entry }
 }
 
-private fun matchesAnyWord(
+internal fun matchesAnyWord(
     word: String,
     key: SuggestionKey,
 ): Boolean =
@@ -255,7 +262,7 @@ private fun matchesAnyWord(
             distance(word, keyWord) <= maxEdits(word.length)
     }
 
-private fun maxEdits(length: Int): Int =
+internal fun maxEdits(length: Int): Int =
     when {
         length < 4 -> 0
         length < 6 -> 1
@@ -264,7 +271,7 @@ private fun maxEdits(length: Int): Int =
     }
 
 // Damerau-Levenshtein in the "optimal string alignment" variant: swapping two neighbours costs 1.
-private fun distance(
+internal fun distance(
     a: String,
     b: String,
 ): Int {

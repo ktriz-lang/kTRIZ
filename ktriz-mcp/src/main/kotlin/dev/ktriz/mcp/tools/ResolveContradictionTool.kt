@@ -2,11 +2,13 @@ package dev.ktriz.mcp.tools
 
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.ContradictionMatrix
+import dev.ktriz.core.text
 import dev.ktriz.mcp.ParameterResolution
 import dev.ktriz.mcp.mcpToolCall
 import dev.ktriz.mcp.parameterResolutionErrors
 import dev.ktriz.mcp.resolveParameter
 import dev.ktriz.mcp.selfContradictionError
+import dev.ktriz.mcp.toDescribedJson
 import dev.ktriz.mcp.toJson
 import io.modelcontextprotocol.kotlin.sdk.server.Server
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
@@ -40,6 +42,7 @@ private val INPUT_SCHEMA =
             buildJsonObject {
                 put("improving", parameterPropertySchema())
                 put("worsening", parameterPropertySchema())
+                put("language", languagePropertySchema())
             },
         required = listOf("improving", "worsening"),
     )
@@ -47,6 +50,7 @@ private val INPUT_SCHEMA =
 /** Pure handler -- directly unit-testable, no server/transport involved. */
 fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
+        val language = parseLanguage(arguments)
         // Both fields are resolved before either error is reported (OF-5): a caller who gets
         // both wrong sees both problems in one round trip. See ParameterResolution and
         // McpToolError#parameterResolutionErrors for why.
@@ -91,13 +95,15 @@ fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
                     "result, not a failure."
             } else {
                 "Recommended principles, in TRIZ rank order: " +
-                    principles.joinToString(", ") { "#${it.id} ${it.name}" }
+                    principles.joinToString(", ") { "#${it.id} ${it.name}" } +
+                    principles.joinToString("") { "\n#${it.id} ${it.name}: ${it.text(language).summary}" }
             }
 
         CallToolResult(
             content = listOf(TextContent(text = text)),
             structuredContent =
                 buildJsonObject {
+                    put("language", language.code)
                     put("improving", improving.toJson())
                     put("worsening", worsening.toJson())
                     put("principleCount", principles.size)
@@ -106,7 +112,7 @@ fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
                         "principles",
                         buildJsonArray {
                             principles.forEachIndexed { index, principle ->
-                                add(principleWithRank(index + 1, principle.toJson()))
+                                add(principleWithRank(index + 1, principle.toDescribedJson(language, full = true)))
                             }
                         },
                     )
@@ -134,7 +140,9 @@ fun registerResolveContradictionTool(server: Server) {
         description =
             "Looks up the classical Altshuller 39x39 contradiction matrix: improving `improving` makes " +
                 "`worsening` worse -- returns the recommended inventive principles in TRIZ rank order, plus " +
-                "a ready-to-use `contradiction(improving = ..., worsening = ...)` Kotlin snippet. `improving` " +
+                "a ready-to-use `contradiction(improving = ..., worsening = ...)` Kotlin snippet. Each " +
+                "principle comes with what it means (`summary`, `actions`, `examples`), in English or, " +
+                "with `language: \"de\"`, in German. `improving` " +
                 "and `worsening` each accept an EngineeringParameter's exact Kotlin symbol, its English or " +
                 "German label, or its 1..39 id -- if unsure of the exact symbol, call " +
                 "list_engineering_parameters first rather than guessing. Direction matters: swapping " +

@@ -1,5 +1,8 @@
 package dev.ktriz.tests
 
+import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.TextLanguage
+import dev.ktriz.core.text
 import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.KtrizScriptOutcome
 import io.kotest.core.annotation.Isolate
@@ -109,6 +112,71 @@ class CliListResolveTest :
             result.exitCode shouldBe 1
             result.json().text("errorKind") shouldBe "self_contradiction"
             resolve("14", "14").err shouldContain "cannot contradict itself"
+        }
+
+        "principle explains one principle in English and German" {
+            val english = cli("principle", "28")
+            english.exitCode shouldBe 0
+            english.out shouldStartWith "#28  Mechanics substitution  (MECHANICS_SUBSTITUTION)"
+            english.out shouldContain "What to do:\n  - "
+            english.out shouldContain "Examples:\n  - "
+            val german = cli("principle", "Segmentierung", "--lang", "de").out
+            german shouldStartWith "#1  Segmentierung  (SEGMENTATION)"
+            german shouldContain "Vorgehen:"
+            german shouldContain "Beispiele:"
+        }
+
+        "principle as JSON carries the whole description" {
+            val document = cli("principle", "SEGMENTATION", "--lang", "de", "--output", "json").json()
+            document.text("status") shouldBe "success"
+            document.text("lang") shouldBe "de"
+            val principle = document["principle"]!!.jsonObject
+            listOf("id", "symbol", "labelEn", "labelDe", "summary").forEach { principle.text(it) }
+            principle.text("label") shouldBe "Segmentierung"
+            principle["actions"]!!.jsonArray.size shouldBe 3
+            principle["examples"]!!.jsonArray.size shouldBe 2
+        }
+
+        "an unknown principle is reported with suggestions and leaves stdout empty" {
+            val typo = cli("principle", "Segmentaton")
+            typo.exitCode shouldBe 1
+            typo.out shouldBe ""
+            typo.err shouldContain "unknown principle 'Segmentaton'"
+            typo.err shouldContain "Did you mean:"
+            typo.err shouldContain "SEGMENTATION (id 1, Segmentation / Segmentierung)"
+            typo.err shouldContain "ktriz list principles"
+            val range = cli("principle", "41")
+            range.out shouldBe ""
+            range.err shouldContain "id 41 is out of range; valid ids are 1..40"
+            val json = cli("principle", "x".repeat(600), "--output", "json")
+            json.exitCode shouldBe 1
+            json.json().text("errorKind") shouldBe "malformed_input"
+            cli("principle", "Segmentaton", "--output", "json").json().text("errorKind") shouldBe "unknown_principle"
+        }
+
+        "resolve shows the summary of each recommended principle in the chosen language" {
+            val summary = InventivePrinciple.MECHANICS_SUBSTITUTION.text(TextLanguage.DE).summary
+            resolve("1", "14", "--lang", "de").out shouldContain
+                "  #28  Ersetzen mechanischer Wirkprinzipien\n      $summary"
+            val principle =
+                resolve("1", "14", "--lang", "de", "--output", "json")
+                    .json()["principles"]!!
+                    .jsonArray
+                    .first()
+                    .jsonObject
+            principle.text("summary") shouldBe summary
+        }
+
+        "list principles keeps one line per entry and adds the summary to JSON" {
+            val lines = cli("list", "principles", "--lang", "de").out.trim().lines()
+            lines.size shouldBe 40
+            lines.first() shouldBe "1  SEGMENTATION  Segmentierung"
+            cli("list", "principles", "--lang", "de", "--output", "json")
+                .json()["items"]!!
+                .jsonArray
+                .first()
+                .jsonObject
+                .text("summary") shouldBe InventivePrinciple.SEGMENTATION.text(TextLanguage.DE).summary
         }
 
         "version prints the build version" {

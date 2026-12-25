@@ -2,6 +2,7 @@ package dev.ktriz.cli
 
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.text
 import dev.ktriz.evolution.EvolutionLaw
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.sufield.FieldType
@@ -28,12 +29,18 @@ private class Entry(
     fun label(lang: Lang): String = if (lang == Lang.DE) labelDe ?: labelEn else labelEn
 }
 
-private fun entries(kind: CatalogKind): List<Entry> =
+private fun entries(
+    kind: CatalogKind,
+    lang: Lang,
+): List<Entry> =
     when (kind) {
         CatalogKind.PARAMETERS ->
             EngineeringParameter.entries.map { Entry(it.id, null, it.name, it.labelEn, it.labelDe) }
         CatalogKind.PRINCIPLES ->
-            InventivePrinciple.entries.map { Entry(it.id, null, it.name, it.labelEn, it.labelDe) }
+            InventivePrinciple.entries.map {
+                val summary = it.text(lang.toTextLanguage()).summary
+                Entry(it.id, null, it.name, it.labelEn, it.labelDe, mapOf("summary" to JsonPrimitive(summary)))
+            }
         CatalogKind.FIELDS ->
             FieldType.entries.map {
                 Entry(
@@ -76,7 +83,7 @@ fun renderCatalogText(
     kind: CatalogKind,
     lang: Lang,
 ): String {
-    val all = entries(kind)
+    val all = entries(kind, lang)
     val lines = mutableListOf<String>()
     if (lang == Lang.DE && all.any { it.labelDe == null }) lines += NO_GERMAN_LABELS
     var currentClass: StandardSolutionClass? = null
@@ -105,7 +112,7 @@ fun catalogJson(
         put(
             "items",
             buildJsonArray {
-                entries(kind).forEach { entry ->
+                entries(kind, lang).forEach { entry ->
                     add(
                         buildJsonObject {
                             entry.id?.let { put("id", it) }

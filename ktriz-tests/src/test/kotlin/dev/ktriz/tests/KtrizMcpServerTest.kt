@@ -70,6 +70,20 @@ class KtrizMcpServerTest :
             }
         }
 
+        "the principle tools declare their optional arguments" {
+            val tools = connectedClient(buildServer()).listTools().tools.associateBy { it.name }
+            tools
+                .getValue("list_inventive_principles")
+                .inputSchema.properties!!
+                .keys shouldContainExactlyInAnyOrder
+                listOf("language", "detail", "principle")
+            tools
+                .getValue("resolve_contradiction")
+                .inputSchema.properties!!
+                .keys shouldContainExactlyInAnyOrder
+                listOf("improving", "worsening", "language")
+        }
+
         "serverInfo reports the project version, not a hardcoded literal" {
             val expected = System.getProperty("ktriz.expected.version")
             (expected.isNullOrBlank()) shouldBe false

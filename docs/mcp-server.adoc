@@ -83,11 +83,11 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | --
 
 | `list_inventive_principles`
-| Same shape, for all 40 inventive principles.
-| --
+| All 40 inventive principles: the same four fields plus a one-line `summary`. Optional `language` (`en`, default, or `de`), `detail` (`summary`, default, or `full` to add `actions` and `examples`) and `principle` (symbol, label or `1..40` id; returns only that entry, always in full).
+| `unknown_principle` (with suggestions), `malformed_input`.
 
 | `resolve_contradiction`
-| Looks up the classical matrix for `improving`/`worsening` (each accepts a symbol, an English/German label, or a `1..39` id) -- returns the recommended principles in rank order, plus a ready-to-use `contradiction(improving = ..., worsening = ...)` Kotlin snippet.
+| Looks up the classical matrix for `improving`/`worsening` (each accepts a symbol, an English/German label, or a `1..39` id) -- returns the recommended principles in rank order, each with `summary`, `actions` and `examples` (optional `language`, `en` or `de`), plus a ready-to-use `contradiction(improving = ..., worsening = ...)` Kotlin snippet.
 | `unknown_parameter` (with "did you mean" suggestions), `self_contradiction`, `malformed_input`.
 
 | `build_function_model`
@@ -162,8 +162,14 @@ returns (abbreviated), matching the link:../README.adoc#hello-world[Hello World]
 [source,json]
 ----
 {
+  "language": "en",
   "principles": [
-    {"rank": 1, "id": 28, "symbol": "MECHANICS_SUBSTITUTION"},
+    {
+      "rank": 1, "id": 28, "symbol": "MECHANICS_SUBSTITUTION",
+      "summary": "Replace mechanical action with sensory signals or with electric, magnetic and other fields.",
+      "actions": ["Replace a mechanical means with an optical, acoustic or olfactory one.", "..."],
+      "examples": ["A magnetic encoder reads the shaft angle without any sliding contact.", "..."]
+    },
     {"rank": 2, "id": 27, "symbol": "CHEAP_SHORT_LIVING_OBJECTS"},
     {"rank": 3, "id": 18, "symbol": "MECHANICAL_VIBRATION"},
     {"rank": 4, "id": 40, "symbol": "COMPOSITE_MATERIALS"}

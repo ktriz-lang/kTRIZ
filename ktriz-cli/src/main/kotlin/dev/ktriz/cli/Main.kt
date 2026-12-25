@@ -1,5 +1,6 @@
 package dev.ktriz.cli
 
+import dev.ktriz.core.TextLanguage
 import dev.ktriz.mcp.KTRIZ_MCP_VERSION
 import dev.ktriz.mcp.echoSafe
 import dev.ktriz.mcp.runMcpServerProcess
@@ -26,6 +27,9 @@ Usage:
   ktriz resolve --improving <parameter> --worsening <parameter> [--lang en|de] [--output json]
                                                  Look up the contradiction matrix; a parameter is
                                                  a symbol, id or English/German name
+  ktriz principle <principle> [--lang en|de] [--output json]
+                                                 Explain an inventive principle, given as
+                                                 symbol, id or English/German name
   ktriz mcp                                      Start the kTRIZ MCP server over stdio
   ktriz help                                     Show this message (also -h, --help)
   ktriz --version                                Show the version (also: ktriz version)
@@ -35,13 +39,19 @@ invoking user. There is no sandbox. Only run scripts you trust, the same way
 you would a build.gradle.kts.
 """
 
-/** Output language of `list` and `resolve`. */
+/** Output language of `list`, `resolve` and `principle`. */
 enum class Lang(
     val code: String,
 ) {
     EN("en"),
     DE("de"),
 }
+
+internal fun Lang.toTextLanguage(): TextLanguage =
+    when (this) {
+        Lang.EN -> TextLanguage.EN
+        Lang.DE -> TextLanguage.DE
+    }
 
 /** The catalogues `ktriz list` can show. */
 enum class CatalogKind(
@@ -76,6 +86,12 @@ sealed interface CliCommand {
         val jsonOutput: Boolean,
     ) : CliCommand
 
+    data class Principle(
+        val value: String,
+        val lang: Lang,
+        val jsonOutput: Boolean,
+    ) : CliCommand
+
     /** The requested help screen. */
     data class ShowUsage(
         val exitCode: Int,
@@ -95,7 +111,7 @@ private const val IMPROVING = "--improving"
 private const val WORSENING = "--worsening"
 
 private val HELP_FLAGS = setOf("-h", "--help")
-private val SUBCOMMANDS = setOf("mcp", "run", "list", "resolve", "help", "version", "--version")
+private val SUBCOMMANDS = setOf("mcp", "run", "list", "resolve", "principle", "help", "version", "--version")
 
 // Pure Array<String> -> CliCommand mapping, deliberately free of I/O and exitProcess side effects,
 // so it's directly testable from ktriz-tests without forking a subprocess.
@@ -112,6 +128,7 @@ fun resolveCommand(args: Array<String>): CliCommand {
         "run" -> resolveRunCommand(rest)
         "list" -> resolveListCommand(rest)
         "resolve" -> resolveResolveCommand(rest)
+        "principle" -> resolvePrincipleCommand(rest)
         else ->
             CliCommand.UsageError(
                 if (command.startsWith("-")) unknownOption(command) else "unknown command '${echoSafe(command)}'",
@@ -209,6 +226,16 @@ private fun resolveResolveCommand(rest: List<String>): CliCommand {
     return CliCommand.Resolve(improving, worsening, parsed.lang(), OUTPUT in parsed.options)
 }
 
+private fun resolvePrincipleCommand(rest: List<String>): CliCommand {
+    val parsed = parseArguments(rest, setOf(LANG, OUTPUT))
+    parsed.error?.let { return CliCommand.UsageError(it) }
+    val value =
+        parsed.positionals.firstOrNull()
+            ?: return CliCommand.UsageError("missing principle id or name")
+    parsed.positionals.getOrNull(1)?.let { return CliCommand.UsageError(unexpectedArgument(it)) }
+    return CliCommand.Principle(value, parsed.lang(), OUTPUT in parsed.options)
+}
+
 // JSON documents are written as UTF-8 bytes: println would use the locale's charset and could
 // turn umlauts into "?".
 internal fun encodeJson(document: JsonObject): ByteArray = (document.toString() + "\n").toByteArray(Charsets.UTF_8)
@@ -232,6 +259,7 @@ fun runCli(args: Array<String>): Int =
         is CliCommand.Run -> runScript(command)
         is CliCommand.ListCatalog -> runList(command)
         is CliCommand.Resolve -> runResolve(command)
+        is CliCommand.Principle -> runPrinciple(command)
         is CliCommand.ShowUsage -> {
             println(USAGE_TEXT)
             command.exitCode

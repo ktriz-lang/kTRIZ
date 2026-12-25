@@ -2,6 +2,8 @@ package dev.ktriz.tests
 
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.TextLanguage
+import dev.ktriz.core.text
 import dev.ktriz.function.Component
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.mcp.tools.MAX_NAME_LENGTH
@@ -23,6 +25,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
+import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -114,6 +117,74 @@ class KtrizMcpToolHandlersTest :
                 val symbol = obj["symbol"]!!.jsonPrimitive.content
                 symbol shouldBe InventivePrinciple.ofId(id).name
             }
+        }
+
+        "list_inventive_principles adds summaries and keeps the previous fields" {
+            val result = listInventivePrinciplesHandler(null)
+            val structured = result.structured()
+            structured["language"]!!.jsonPrimitive.content shouldBe "en"
+            val first = structured["principles"]!!.jsonArray.first().jsonObject
+            first.keys shouldContainExactly setOf("id", "symbol", "labelEn", "labelDe", "summary")
+            first["labelEn"]!!.jsonPrimitive.content shouldBe "Segmentation"
+            structured.toString().length shouldBeLessThan 16_000
+            val text = (result.content.single() as TextContent).text
+            text shouldContain "#1  SEGMENTATION — Segmentation / Segmentierung\n      "
+        }
+
+        "list_inventive_principles honours language, detail and principle" {
+            val german = listInventivePrinciplesHandler(args("language" to "de", "detail" to "full")).structured()
+            german["language"]!!.jsonPrimitive.content shouldBe "de"
+            german["principles"]!!.jsonArray.forAll {
+                it.jsonObject["actions"]!!.jsonArray.shouldNotBeEmpty()
+                it.jsonObject["examples"]!!.jsonArray.shouldNotBeEmpty()
+            }
+            for (value in listOf<Any>(28, "28", "MECHANICS_SUBSTITUTION", "Mechanics substitution")) {
+                val one = listInventivePrinciplesHandler(args("principle" to value)).structured()
+                one["count"]!!.jsonPrimitive.int shouldBe 1
+                val entry = one["principles"]!!.jsonArray.single().jsonObject
+                entry["id"]!!.jsonPrimitive.int shouldBe 28
+                entry["actions"]!!.jsonArray.shouldNotBeEmpty()
+            }
+        }
+
+        "list_inventive_principles rejects invalid values with a structured error" {
+            val unknown = listInventivePrinciplesHandler(args("principle" to "Segmentaton"))
+            unknown.isError shouldBe true
+            unknown.errorKind() shouldBe "unknown_principle"
+            unknown.structured()["suggestions"]!!.jsonArray.shouldNotBeEmpty()
+            val long = listInventivePrinciplesHandler(args("principle" to "x".repeat(400)))
+            long.structured()["value"]!!.jsonPrimitive.content shouldEndWith "..."
+            for (bad in listOf(
+                args("language" to "fr"),
+                args("language" to 1),
+                args("detail" to "all"),
+                args("principle" to true),
+                args("principle" to JsonArray(emptyList())),
+                args("principle" to " "),
+            )) {
+                listInventivePrinciplesHandler(bad).errorKind() shouldBe "malformed_input"
+            }
+            listInventivePrinciplesHandler(args("language" to null, "detail" to null)).isError.shouldBeNull()
+        }
+
+        "resolve_contradiction describes each principle in the chosen language" {
+            val result = resolveContradictionHandler(args("improving" to 1, "worsening" to 14, "language" to "de"))
+            val structured = result.structured()
+            structured["language"]!!.jsonPrimitive.content shouldBe "de"
+            val first = structured["principles"]!!.jsonArray.first().jsonObject
+            first["summary"]!!.jsonPrimitive.content shouldBe
+                InventivePrinciple.MECHANICS_SUBSTITUTION.text(TextLanguage.DE).summary
+            first["actions"]!!.jsonArray.shouldNotBeEmpty()
+            first["examples"]!!.jsonArray.shouldNotBeEmpty()
+            first["rank"]!!.jsonPrimitive.int shouldBe 1
+            structured.toString().length shouldBeLessThan 8_000
+            val lines = (result.content.single() as TextContent).text.lines()
+            lines.first() shouldContain "Recommended principles, in TRIZ rank order: #28 MECHANICS_SUBSTITUTION"
+            lines shouldHaveSize 5
+            resolveContradictionHandler(
+                args("improving" to 1, "worsening" to 14, "language" to "x"),
+            ).errorKind() shouldBe
+                "malformed_input"
         }
 
         // -- resolve_contradiction: happy path --------------------------------------------

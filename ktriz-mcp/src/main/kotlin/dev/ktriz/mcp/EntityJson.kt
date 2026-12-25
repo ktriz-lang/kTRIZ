@@ -2,12 +2,16 @@ package dev.ktriz.mcp
 
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.TextLanguage
+import dev.ktriz.core.text
 import dev.ktriz.evolution.EvolutionLaw
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -35,6 +39,26 @@ fun InventivePrinciple.toJson(): JsonObject =
         put("labelEn", labelEn)
         put("labelDe", labelDe)
     }
+
+/**
+ * [InventivePrinciple.toJson] plus `summary` in [language]; with [full], also `actions` and
+ * `examples`.
+ */
+fun InventivePrinciple.toDescribedJson(
+    language: TextLanguage,
+    full: Boolean,
+): JsonObject {
+    val description = text(language)
+    val base = toJson()
+    return buildJsonObject {
+        base.forEach { (key, value) -> put(key, value) }
+        put("summary", description.summary)
+        if (full) {
+            put("actions", buildJsonArray { description.actions.forEach { add(JsonPrimitive(it)) } })
+            put("examples", buildJsonArray { description.examples.forEach { add(JsonPrimitive(it)) } })
+        }
+    }
+}
 
 /** Same shape as [EngineeringParameter.toJson], plus `abbreviation`, for [FieldType]. */
 fun FieldType.toJson(): JsonObject =

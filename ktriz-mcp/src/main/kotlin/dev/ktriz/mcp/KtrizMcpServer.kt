@@ -1,6 +1,9 @@
 package dev.ktriz.mcp
 
 import dev.ktriz.core.ContradictionMatrix
+import dev.ktriz.core.InventivePrinciple
+import dev.ktriz.core.TextLanguage
+import dev.ktriz.core.text
 import dev.ktriz.mcp.tools.registerBuildFunctionModelTool
 import dev.ktriz.mcp.tools.registerBuildPhysicalContradictionTool
 import dev.ktriz.mcp.tools.registerBuildSuFieldTool
@@ -173,8 +176,8 @@ fun matrixLoadFailure(failure: Exception): String =
     "could not load the contradiction matrix: ${failure.message ?: failure::class.simpleName}"
 
 /**
- * The whole `ktriz-mcp` / `ktriz mcp` process: loads the matrix first, so that a broken
- * `ktriz.matrix.file` aborts the start with a message on stderr instead of failing on the first
+ * The whole `ktriz-mcp` / `ktriz mcp` process: loads the matrix and the principle descriptions
+ * first, so that a broken `ktriz.matrix.file` aborts the start with a message on stderr instead of failing on the first
  * tool call, then serves stdio until the session closes. Returns the process exit code.
  * [buildServer] and [runStdioServer] deliberately do not check, for embedded use.
  */
@@ -183,6 +186,12 @@ fun runMcpServerProcess(): Int {
         ContradictionMatrix.populatedCellCount
     } catch (e: Exception) {
         System.err.println("error: " + matrixLoadFailure(e))
+        return 1
+    }
+    try {
+        TextLanguage.entries.forEach { InventivePrinciple.SEGMENTATION.text(it) }
+    } catch (e: Exception) {
+        System.err.println("error: could not load the principle descriptions: ${e.message}")
         return 1
     }
     runBlocking { runStdioServer() }

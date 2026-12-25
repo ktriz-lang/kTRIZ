@@ -1,0 +1,292 @@
+# Original texts written for kTRIZ, Apache-2.0.
+[1] SEGMENTATION
+summary: Split the object into independent parts so that each one can be handled on its own.
+do: Divide the object into parts that work independently of each other.
+do: Build it so that it can be taken apart and put together again.
+do: Raise the degree of division, from a few large pieces to many small ones.
+example: A conveyor belt made of hinged links, so that a damaged link is replaced instead of the whole belt.
+example: A battery pack built from separate modules that can be swapped one at a time.
+
+[2] TAKING_OUT
+summary: Separate the disturbing part or property from the object, or extract only what is really needed.
+do: Remove the part or property that causes trouble and place it elsewhere.
+do: Alternatively, take out only the one part or property that is needed and leave the rest behind.
+example: The compressor of a split air conditioner stands outside, so its noise and heat stay out of the room.
+example: An optical fiber carries light to a narrow measuring point, while the hot light source stays far away.
+
+[3] LOCAL_QUALITY
+summary: Replace uniformity with local differences so that each part works under its own best conditions.
+do: Make the structure of the object or of its surroundings non-uniform instead of uniform.
+do: Give different parts of the object different functions.
+do: Put each part into the conditions that suit its task best.
+example: A gear with hardened tooth flanks and a tough core that absorbs shocks.
+example: A workshop bench with bright light and extraction only at the soldering position.
+
+[4] ASYMMETRY
+summary: Give up symmetry, or make an existing asymmetry stronger.
+do: Change a symmetrical shape into an asymmetrical one.
+do: If the object is already asymmetrical, increase the degree of asymmetry.
+example: A connector with one chamfered corner, so that it can only be plugged in the right way round.
+example: A mixing vessel with an off-center stirrer that breaks up the rotating vortex.
+
+[5] MERGING
+summary: Bring similar objects together in space, or run related operations at the same time.
+do: Combine identical or similar objects, or neighboring parts, into one unit.
+do: Couple operations in time so that they run together or in parallel.
+example: Several processor cores on one chip share memory and cooling.
+example: A machine tool drills a hole and measures it in the same clamping while the next blank is loaded.
+
+[6] UNIVERSALITY
+summary: Let one part perform several functions so that other parts become unnecessary.
+do: Make an object or part fulfill more than one function.
+do: Remove the parts whose functions are now covered.
+example: The structural battery housing of an electric car also stiffens the floor of the body.
+example: A hollow robot arm serves as the load-bearing structure and as the cable duct.
+
+[7] NESTED_DOLL
+summary: Place objects inside one another, or let one part pass through a cavity in another.
+do: Put one object inside another, and that one again inside a further one.
+do: Guide a part through a hollow space in another part.
+example: The sections of a telescopic crane boom slide into each other for road transport.
+example: A drive shaft runs through the hollow shaft of a second, independent drive.
+
+[8] ANTI_WEIGHT
+summary: Offset the weight of an object with a lifting object or with forces from the environment.
+do: Join the object to another one that provides lift and carries part of its weight.
+do: Let the object interact with its environment so that aerodynamic, hydrodynamic or buoyancy forces support it.
+example: A gas spring carries most of the weight of a heavy machine cover while it is being opened.
+example: Hydrofoils lift the hull of a fast boat out of the water as speed rises.
+
+[9] PRELIMINARY_ANTI_ACTION
+summary: Apply a counter-effect in advance to limit the harm that a later action would cause.
+do: If an action has harmful effects, act against them before it takes place.
+do: Pre-stress an object in the direction opposite to the load it will have to bear later.
+example: Tendons compress a concrete beam before use, so that bending loads first have to overcome this compression.
+example: A welder pre-bends a part against the expected distortion, so that it is straight after cooling.
+
+[10] PRELIMINARY_ACTION
+summary: Carry out the required change beforehand, or have objects ready where they will be needed.
+do: Perform the needed change of an object, fully or partly, before it is required.
+do: Arrange objects in advance so that they can act at once from the most convenient position.
+example: Solder paste is printed onto a circuit board before the components are placed.
+example: A tool magazine turns the next tool into the waiting position while the current one is still cutting.
+
+[11] BEFOREHAND_CUSHIONING
+summary: Prepare emergency measures in advance to make up for limited reliability.
+do: Provide in advance the means that take effect when the object fails or is overloaded.
+example: A rupture disc opens a defined relief path before a pressure vessel is overstressed.
+example: An uninterruptible power supply takes over while a server performs an orderly shutdown.
+
+[12] EQUIPOTENTIALITY
+summary: Arrange the work so that the object does not have to be raised or lowered in a potential field.
+do: Change the working conditions so that no change of position in a gravity or other potential field is needed.
+example: Stations of an assembly line share one transfer height, so parts are slid across instead of lifted.
+example: An inspection pit lets the mechanic reach the underside of a truck without raising the vehicle.
+
+[13] THE_OTHER_WAY_ROUND
+summary: Reverse the action: move what was fixed, fix what was moving, or turn the whole thing over.
+do: Apply the opposite of the usual action.
+do: Make the moving part or environment stationary and the stationary one move.
+do: Turn the object or the process upside down.
+example: In a wind tunnel the vehicle model stands still and the air moves past it.
+example: A casting is turned over for cleaning, so that loose sand falls out of the cavities by itself.
+
+[14] SPHEROIDALITY_CURVATURE
+summary: Use curves instead of straight lines and flat surfaces, and rotation instead of linear motion.
+do: Replace straight edges and flat surfaces with curved ones, and cubes with rounded bodies.
+do: Use rollers, balls or spirals.
+do: Change linear motion into rotation and make use of centrifugal force.
+example: An arched culvert carries the soil load mainly in compression.
+example: A cyclone separator spins the air so that dust is thrown to the wall and falls out.
+
+[15] DYNAMICS
+summary: Let the object or its settings adapt so that they are optimal in every operating phase.
+do: Design the object, the process or the environment to adjust itself for each phase of operation.
+do: Divide the object into parts that can move relative to each other.
+do: Make a rigid object movable or flexible.
+example: The pitch of wind turbine blades is changed to suit the current wind speed.
+example: A segmented, steerable endoscope follows the bends of a pipe during inspection.
+
+[16] PARTIAL_OR_EXCESSIVE_ACTIONS
+summary: If the exact amount is hard to achieve, apply slightly less or slightly more than that.
+do: Aim for a somewhat smaller effect than required and complete it afterwards.
+do: Or apply a surplus and remove the excess afterwards.
+example: A part is cast with a machining allowance and then milled to the exact size.
+example: A metering system fills quickly to just below the target weight and tops up in small doses.
+
+[17] ANOTHER_DIMENSION
+summary: Move into a further dimension, stack in layers, tilt the object or use its other side.
+do: Move from a line to a plane or from a plane to three-dimensional space.
+do: Arrange objects in several layers instead of one.
+do: Tilt the object or lay it on its side.
+do: Use the reverse side of a surface.
+example: A circuit board with several wiring layers routes crossing tracks without jumpers.
+example: A spiral ramp in a parking garage gains height on a small footprint.
+
+[18] MECHANICAL_VIBRATION
+summary: Set the object oscillating and choose the frequency to suit the task, up to ultrasound.
+do: Make the object vibrate.
+do: If it already vibrates, raise the frequency, up to the ultrasonic range.
+do: Use the resonance frequency.
+do: Use piezoelectric drives instead of mechanical ones, or combine ultrasound with an electromagnetic field.
+example: A vibrating feeder moves small screws along a track and sorts them by orientation.
+example: An ultrasonic bath removes dirt from fine channels that a brush cannot reach.
+
+[19] PERIODIC_ACTION
+summary: Replace a continuous action with a periodic or pulsed one and make use of the pauses.
+do: Act in pulses instead of continuously.
+do: If the action is already periodic, change its frequency or amplitude.
+do: Use the pauses between pulses for another action.
+example: Pulse width modulation controls the speed of a motor by switching its supply rapidly on and off.
+example: A pulsed laser removes material and lets the edge cool down between the pulses.
+
+[20] CONTINUITY_OF_USEFUL_ACTION
+summary: Keep the useful work going without interruption and remove idle runs.
+do: Let all parts of the object work continuously and at full load.
+do: Eliminate idle strokes, return runs and intermediate stops.
+example: A printer prints on both the forward and the return pass of its head.
+example: A continuous furnace moves parts through at a steady pace instead of heating and cooling in batches.
+
+[21] SKIPPING
+summary: Run through harmful or risky stages very quickly.
+do: Carry out a harmful or hazardous operation, or one stage of it, at very high speed.
+example: A controller accelerates a centrifuge swiftly through its critical speed so that resonance cannot build up.
+example: High-speed cutting removes the chip before much heat can flow into the workpiece.
+
+[22] BLESSING_IN_DISGUISE
+summary: Turn harm into benefit, cancel one harm with another, or push it until it no longer harms.
+do: Use harmful factors, especially effects of the environment, to achieve a useful result.
+do: Remove a harmful factor by combining it with another harmful one.
+do: Increase a harmful factor to such a degree that it ceases to be harmful.
+example: Waste heat from a data center warms the neighboring buildings.
+example: A firebreak burned in a controlled way takes the fuel away from an approaching wildfire.
+
+[23] FEEDBACK
+summary: Feed the result of an action back so that it can correct the action.
+do: Introduce feedback to improve a process or an action.
+do: If feedback already exists, change its strength, timing or the quantity it measures.
+example: An encoder reports the actual position of an axis, and the controller corrects the deviation.
+example: A dosing pump adjusts its stroke to the measured pH of the water.
+
+[24] INTERMEDIARY
+summary: Put a carrier or an intermediate step between two things, permanently or for a while.
+do: Use an intermediate carrier object or an intermediate process to transfer an action.
+do: Join the object for a time to another one that is easy to remove afterwards.
+example: A thermal interface paste bridges the gap between a processor and its heat sink.
+example: Soluble support material holds overhangs during 3D printing and is washed out later.
+
+[25] SELF_SERVICE
+summary: Let the object serve and maintain itself and put waste material and energy to use.
+do: Design the object so that it performs auxiliary and repair tasks itself.
+do: Use waste substances and waste energy of the system.
+example: A self-priming bearing draws lubricant from its own reservoir through the rotation of the shaft.
+example: The return flow of a hydraulic system drives a second consumer before it reaches the tank.
+
+[26] COPYING
+summary: Work with a cheap copy or an image instead of an expensive, fragile or inaccessible original.
+do: Use a simple, inexpensive copy instead of the original object.
+do: Replace the object with an optical image that can be scaled and evaluated.
+do: If visible images are not enough, use infrared or ultraviolet images.
+example: A crash is first computed on a digital model before a real prototype is destroyed.
+example: A thermal camera finds an overheating terminal without touching the live cabinet.
+
+[27] CHEAP_SHORT_LIVING_OBJECTS
+summary: Replace one expensive durable object with many cheap ones and accept a shorter life.
+do: Use several inexpensive objects instead of a costly one, giving up some qualities such as durability.
+example: A disposable protective film on a camera dome is replaced instead of polishing the dome.
+example: Indexable carbide inserts are turned or thrown away instead of regrinding a whole cutter.
+
+[28] MECHANICS_SUBSTITUTION
+summary: Replace mechanical action with sensory signals or with electric, magnetic and other fields.
+do: Replace a mechanical means with an optical, acoustic or olfactory one.
+do: Use electric, magnetic or electromagnetic fields to interact with the object.
+do: Change from static fields to moving ones, and from unstructured fields to structured ones.
+do: Combine fields with particles that respond to them, such as ferromagnetic ones.
+example: A magnetic encoder reads the shaft angle without any sliding contact.
+example: An odorant added to a gas makes a leak noticeable without any mechanical detector.
+
+[29] PNEUMATICS_AND_HYDRAULICS
+summary: Use gases or liquids in place of solid parts.
+do: Replace solid parts with inflatable, liquid-filled, air-cushioned or hydrostatic ones.
+example: An inflatable seal closes the gap of a clean-room door once the door is shut.
+example: A hydrostatic bearing floats a heavy rotary table on a film of pressurized oil.
+
+[30] FLEXIBLE_SHELLS_AND_THIN_FILMS
+summary: Use thin, flexible shells and films instead of solid bodies, also to shield the object.
+do: Replace massive structures with flexible shells and thin films.
+do: Separate the object from its environment with a flexible shell or a thin film.
+example: A membrane roof spans a large hall with very little material.
+example: A thin conformal coating protects a circuit board from moisture.
+
+[31] POROUS_MATERIALS
+summary: Make the object porous, add porous parts, or fill the pores with something useful.
+do: Make the object porous or add porous elements such as inserts or coatings.
+do: If it is already porous, fill the pores with a useful substance in advance.
+example: A sintered metal silencer releases compressed air slowly through many fine pores.
+example: A sintered bushing soaked in oil lubricates the shaft from its own pores.
+
+[32] COLOR_CHANGES
+summary: Change color or transparency, or add tracers, to make things visible or to control radiation.
+do: Change the color of the object or of its surroundings.
+do: Change the transparency of the object or of its surroundings.
+do: Add colored or luminescent substances to make something hard to see visible.
+example: A temperature-sensitive label changes color when a limit has been exceeded.
+example: A fluorescent additive in the coolant shows the location of a leak under ultraviolet light.
+
+[33] HOMOGENEITY
+summary: Make interacting objects from the same material, or from one with matching properties.
+do: Let objects that act on each other consist of the same material or of one with similar properties.
+example: A plastic pipe is joined by welding with a filler of the same polymer.
+example: Screws and housing made of the same alloy avoid stresses from unequal expansion.
+
+[34] DISCARDING_AND_RECOVERING
+summary: Let parts vanish or change once their job is done, and renew used-up parts during operation.
+do: Discard a part that has done its job, for example by dissolving or evaporating it, or modify it.
+do: Restore consumed parts directly while the system is running.
+example: A wax pattern is melted out of the mould after it has shaped the cavity.
+example: The wire electrode of a welding torch is fed continuously as its tip is consumed.
+
+[35] PARAMETER_CHANGES
+summary: Change the state of the object: phase, concentration, consistency, flexibility or temperature.
+do: Change the state of aggregation, for example from gas to liquid.
+do: Change the concentration or the consistency.
+do: Change the degree of flexibility.
+do: Change the temperature or the pressure.
+example: Natural gas is liquefied so that it takes up far less space during transport.
+example: An adhesive is applied as a thin liquid and cures into a solid joint.
+
+[36] PHASE_TRANSITIONS
+summary: Use the effects that occur while a substance changes its phase.
+do: Exploit what happens during the transition itself, such as a change of volume or latent heat.
+example: A heat pipe carries heat by evaporating a fluid at one end and condensing it at the other.
+example: A phase change material in an electronics enclosure absorbs a heat peak while it melts.
+
+[37] THERMAL_EXPANSION
+summary: Use the expansion and contraction of materials caused by temperature changes.
+do: Make use of a material expanding when heated or shrinking when cooled.
+do: Combine materials with different coefficients of thermal expansion.
+example: A hub is heated, pushed onto its shaft and grips it firmly after cooling.
+example: A bimetal strip bends with rising temperature and trips a switch.
+
+[38] STRONG_OXIDANTS
+summary: Intensify oxidation step by step, from enriched air to oxygen, ionized oxygen and ozone.
+do: Replace ordinary air with oxygen-enriched air.
+do: Replace enriched air with pure oxygen.
+do: Ionize the air or the oxygen.
+do: Use ozone.
+example: Oxygen is blown into a metal melt to burn off unwanted carbon faster.
+example: Ozone treats water and breaks down organic impurities.
+
+[39] INERT_ATMOSPHERE
+summary: Replace the normal environment with an inert one, add neutral substances or work in a vacuum.
+do: Replace the usual environment with an inert one.
+do: Add neutral parts or neutral additives to the object.
+do: Carry out the process in a vacuum.
+example: Argon shields the weld pool from the oxygen in the air.
+example: Vacuum drying removes water from sensitive parts at a low temperature.
+
+[40] COMPOSITE_MATERIALS
+summary: Replace a uniform material with a composite whose components complement each other.
+do: Change from a homogeneous material to a composite one.
+example: A drone arm made of carbon fiber reinforced plastic is stiff and light at the same time.
+example: A grinding wheel holds hard abrasive grains in a tougher binder.

@@ -4,6 +4,7 @@ import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.contradiction
 import dev.ktriz.core.resolve
+import dev.ktriz.core.text
 import dev.ktriz.mcp.ParameterResolution
 import dev.ktriz.mcp.echoSafe
 import dev.ktriz.mcp.matrixLoadFailure
@@ -121,7 +122,7 @@ fun runResolve(command: CliCommand.Resolve): Int {
         "contradiction(improving = EngineeringParameter.${improvingParameter.name}, " +
             "worsening = EngineeringParameter.${worseningParameter.name}).resolve()"
     if (command.jsonOutput) {
-        writeJson(successDocument(improvingParameter, worseningParameter, principles, kotlin))
+        writeJson(successDocument(improvingParameter, worseningParameter, principles, kotlin, command.lang))
     } else {
         println(successText(improvingParameter, worseningParameter, principles, kotlin, command.lang))
     }
@@ -133,6 +134,7 @@ private fun successDocument(
     worsening: EngineeringParameter,
     principles: List<InventivePrinciple>,
     kotlin: String,
+    lang: Lang,
 ): JsonObject =
     buildJsonObject {
         put("status", "success")
@@ -147,6 +149,7 @@ private fun successDocument(
                         buildJsonObject {
                             put("rank", index + 1)
                             principle.toJson().forEach { (key, value) -> put(key, value) }
+                            put("summary", principle.text(lang.toTextLanguage()).summary)
                         },
                     )
                 }
@@ -180,7 +183,10 @@ private fun successText(
             }
     } else {
         lines += if (german) "Empfohlene Prinzipien:" else "Recommended principles:"
-        principles.forEach { lines += "  #${it.id}  ${if (german) it.labelDe else it.labelEn}" }
+        principles.forEach {
+            lines += "  #${it.id}  ${if (german) it.labelDe else it.labelEn}"
+            lines += "      ${it.text(lang.toTextLanguage()).summary}"
+        }
     }
     lines += "Kotlin: $kotlin"
     return lines.joinToString("\n")

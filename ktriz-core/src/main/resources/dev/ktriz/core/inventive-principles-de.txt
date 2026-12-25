@@ -1,0 +1,292 @@
+# Original texts written for kTRIZ, Apache-2.0.
+[1] SEGMENTATION
+summary: Das Objekt in unabhängige Teile gliedern, die sich einzeln handhaben lassen.
+do: Das Objekt in Teile zerlegen, die unabhängig voneinander arbeiten.
+do: Es so aufbauen, dass es sich auseinandernehmen und wieder zusammensetzen lässt.
+do: Den Zerteilungsgrad erhöhen, von wenigen großen zu vielen kleinen Stücken.
+example: Ein Förderband aus gelenkig verbundenen Gliedern, bei dem nur das beschädigte Glied getauscht wird.
+example: Ein Akkupack aus getrennten Modulen, die sich einzeln wechseln lassen.
+
+[2] TAKING_OUT
+summary: Das störende Teil oder die störende Eigenschaft abtrennen oder nur das Nötige herausziehen.
+do: Das Teil oder die Eigenschaft, die Probleme macht, entfernen und an anderer Stelle unterbringen.
+do: Oder umgekehrt nur das eine benötigte Teil oder Merkmal herausziehen und den Rest zurücklassen.
+example: Der Verdichter eines Splitklimageräts steht draußen, sodass Lärm und Wärme nicht in den Raum gelangen.
+example: Eine Glasfaser führt Licht an eine enge Messstelle, während die heiße Lichtquelle weit entfernt bleibt.
+
+[3] LOCAL_QUALITY
+summary: Gleichförmigkeit durch örtliche Unterschiede ersetzen, damit jedes Teil optimal arbeitet.
+do: Den Aufbau des Objekts oder seiner Umgebung ungleichförmig statt gleichförmig gestalten.
+do: Verschiedenen Teilen des Objekts verschiedene Funktionen geben.
+do: Jedes Teil unter die Bedingungen bringen, die für seine Aufgabe am günstigsten sind.
+example: Ein Zahnrad mit gehärteten Zahnflanken und einem zähen Kern, der Stöße aufnimmt.
+example: Eine Werkbank, die nur am Lötplatz helles Licht und eine Absaugung hat.
+
+[4] ASYMMETRY
+summary: Die Symmetrie aufgeben oder eine vorhandene Asymmetrie verstärken.
+do: Eine symmetrische Form in eine asymmetrische überführen.
+do: Ist das Objekt bereits asymmetrisch, den Grad der Asymmetrie erhöhen.
+example: Ein Stecker mit einer abgeschrägten Ecke, der sich nur richtig herum einstecken lässt.
+example: Ein Mischbehälter mit außermittig sitzendem Rührer, der den mitlaufenden Wirbel aufbricht.
+
+[5] MERGING
+summary: Gleichartige Objekte räumlich vereinen oder zusammengehörige Vorgänge gleichzeitig ausführen.
+do: Gleiche oder ähnliche Objekte oder benachbarte Teile zu einer Einheit zusammenfassen.
+do: Vorgänge zeitlich so koppeln, dass sie gemeinsam oder parallel ablaufen.
+example: Mehrere Prozessorkerne auf einem Chip teilen sich Speicher und Kühlung.
+example: Eine Werkzeugmaschine bohrt und misst in einer Aufspannung, während das nächste Rohteil geladen wird.
+
+[6] UNIVERSALITY
+summary: Ein Teil mehrere Funktionen erfüllen lassen, sodass andere Teile entfallen.
+do: Ein Objekt oder Teil so auslegen, dass es mehr als eine Funktion übernimmt.
+do: Die Teile entfernen, deren Funktionen damit abgedeckt sind.
+example: Das tragende Batteriegehäuse eines Elektroautos versteift zugleich den Boden der Karosserie.
+example: Ein hohler Roboterarm dient als tragende Struktur und zugleich als Kabelkanal.
+
+[7] NESTED_DOLL
+summary: Objekte ineinander anordnen oder ein Teil durch den Hohlraum eines anderen führen.
+do: Ein Objekt in ein anderes setzen und dieses wiederum in ein weiteres.
+do: Ein Teil durch einen Hohlraum in einem anderen Teil führen.
+example: Die Schüsse eines Teleskopauslegers fahren für den Straßentransport ineinander ein.
+example: Eine Antriebswelle läuft durch die Hohlwelle eines zweiten, unabhängigen Antriebs.
+
+[8] ANTI_WEIGHT
+summary: Das Gewicht durch ein auftriebgebendes Objekt oder durch Kräfte der Umgebung ausgleichen.
+do: Das Objekt mit einem anderen verbinden, das Auftrieb liefert und einen Teil des Gewichts trägt.
+do: Das Objekt so mit der Umgebung wechselwirken lassen, dass aero- oder hydrodynamische Kräfte oder Auftrieb es stützen.
+example: Eine Gasfeder trägt beim Öffnen den größten Teil des Gewichts einer schweren Maschinenhaube.
+example: Tragflügel unter Wasser heben den Rumpf eines schnellen Boots mit wachsender Geschwindigkeit an.
+
+[9] PRELIMINARY_ANTI_ACTION
+summary: Vorab eine Gegenwirkung aufbringen, um den Schaden einer späteren Wirkung zu begrenzen.
+do: Hat ein Vorgang schädliche Folgen, diesen schon vor seinem Ablauf entgegenwirken.
+do: Das Objekt vorab entgegen der späteren Belastung vorspannen.
+example: Spannglieder drücken einen Betonträger vorab zusammen, sodass Biegelasten erst diesen Druck überwinden müssen.
+example: Ein Teil wird vor dem Schweißen gegen den erwarteten Verzug vorgebogen und ist nach dem Abkühlen gerade.
+
+[10] PRELIMINARY_ACTION
+summary: Die nötige Änderung vorab ausführen oder Objekte dort bereitlegen, wo sie gebraucht werden.
+do: Die erforderliche Änderung eines Objekts ganz oder teilweise vorab vornehmen.
+do: Objekte so vorpositionieren, dass sie ohne Zeitverlust von der günstigsten Stelle aus wirken können.
+example: Lotpaste wird auf die Leiterplatte gedruckt, bevor die Bauteile bestückt werden.
+example: Ein Werkzeugmagazin dreht das nächste Werkzeug in Wartestellung, während das aktuelle noch schneidet.
+
+[11] BEFOREHAND_CUSHIONING
+summary: Geringe Zuverlässigkeit durch vorab bereitgestellte Notfallmittel ausgleichen.
+do: Vorab Mittel vorsehen, die wirken, wenn das Objekt ausfällt oder überlastet wird.
+example: Eine Berstscheibe öffnet einen festgelegten Entlastungsweg, bevor ein Druckbehälter überbeansprucht wird.
+example: Eine unterbrechungsfreie Stromversorgung springt ein, während ein Server geordnet herunterfährt.
+
+[12] EQUIPOTENTIALITY
+summary: Die Arbeit so gestalten, dass das Objekt im Potentialfeld weder gehoben noch gesenkt wird.
+do: Die Arbeitsbedingungen so ändern, dass keine Lageänderung im Schwerefeld oder in einem anderen Potentialfeld nötig ist.
+example: Die Stationen einer Montagelinie haben eine gemeinsame Übergabehöhe, sodass Teile geschoben statt gehoben werden.
+example: Eine Montagegrube macht den Unterboden eines Lastwagens zugänglich, ohne das Fahrzeug anzuheben.
+
+[13] THE_OTHER_WAY_ROUND
+summary: Die Wirkung umkehren: Festes bewegen, Bewegtes festhalten oder das Ganze auf den Kopf stellen.
+do: Statt der üblichen Wirkung die entgegengesetzte anwenden.
+do: Das bewegliche Teil oder die bewegliche Umgebung festsetzen und das Feststehende bewegen.
+do: Das Objekt oder den Ablauf auf den Kopf stellen.
+example: Im Windkanal steht das Fahrzeugmodell still, und die Luft strömt an ihm vorbei.
+example: Ein Gussteil wird zum Reinigen umgedreht, sodass loser Sand von selbst aus den Hohlräumen fällt.
+
+[14] SPHEROIDALITY_CURVATURE
+summary: Krümmungen statt Geraden und ebener Flächen nutzen und Drehung statt geradliniger Bewegung.
+do: Gerade Kanten und ebene Flächen durch gekrümmte ersetzen, Quader durch gerundete Körper.
+do: Rollen, Kugeln oder Spiralen verwenden.
+do: Von geradliniger zu drehender Bewegung wechseln und die Fliehkraft nutzen.
+example: Ein gewölbter Durchlass trägt die Erdlast überwiegend auf Druck.
+example: Ein Zyklonabscheider versetzt die Luft in Drehung, sodass der Staub an die Wand geschleudert wird und ausfällt.
+
+[15] DYNAMICS
+summary: Das Objekt oder seine Einstellungen anpassbar machen, damit sie in jeder Betriebsphase passen.
+do: Objekt, Ablauf oder Umgebung so auslegen, dass sie sich jeder Betriebsphase optimal anpassen.
+do: Das Objekt in Teile gliedern, die sich gegeneinander bewegen können.
+do: Ein starres Objekt beweglich oder nachgiebig machen.
+example: Der Anstellwinkel der Rotorblätter einer Windkraftanlage wird der Windgeschwindigkeit angepasst.
+example: Ein gegliedertes, lenkbares Endoskop folgt bei der Inspektion den Biegungen eines Rohrs.
+
+[16] PARTIAL_OR_EXCESSIVE_ACTIONS
+summary: Ist das genaue Maß schwer zu treffen, etwas weniger oder etwas mehr als nötig bewirken.
+do: Zunächst eine etwas geringere Wirkung anstreben und sie danach ergänzen.
+do: Oder einen Überschuss aufbringen und das Zuviel anschließend entfernen.
+example: Ein Teil wird mit Bearbeitungszugabe gegossen und danach auf das genaue Maß gefräst.
+example: Eine Dosieranlage füllt rasch bis knapp unter das Sollgewicht und ergänzt den Rest in kleinen Gaben.
+
+[17] ANOTHER_DIMENSION
+summary: Eine weitere Dimension nutzen, in Lagen stapeln, das Objekt kippen oder die Rückseite verwenden.
+do: Von der Linie zur Fläche oder von der Fläche in den Raum übergehen.
+do: Objekte in mehreren Lagen statt in einer anordnen.
+do: Das Objekt kippen oder auf die Seite legen.
+do: Die Rückseite einer Fläche nutzen.
+example: Eine Leiterplatte mit mehreren Leitungslagen führt kreuzende Bahnen ohne Drahtbrücken.
+example: Eine gewendelte Rampe im Parkhaus gewinnt auf kleiner Grundfläche Höhe.
+
+[18] MECHANICAL_VIBRATION
+summary: Das Objekt in Schwingung versetzen und die Frequenz passend wählen, bis hin zum Ultraschall.
+do: Das Objekt vibrieren lassen.
+do: Schwingt es bereits, die Frequenz erhöhen, bis in den Ultraschallbereich.
+do: Die Resonanzfrequenz ausnutzen.
+do: Piezoelektrische statt mechanischer Erreger verwenden oder Ultraschall mit einem elektromagnetischen Feld verbinden.
+example: Ein Schwingförderer bewegt kleine Schrauben entlang einer Bahn und sortiert sie nach ihrer Lage.
+example: Ein Ultraschallbad löst Schmutz aus feinen Kanälen, die keine Bürste erreicht.
+
+[19] PERIODIC_ACTION
+summary: Eine stetige Wirkung durch eine periodische oder gepulste ersetzen und die Pausen nutzen.
+do: In Impulsen statt ununterbrochen wirken.
+do: Ist die Wirkung bereits periodisch, ihre Frequenz oder Amplitude ändern.
+do: Die Pausen zwischen den Impulsen für eine andere Wirkung nutzen.
+example: Die Pulsweitenmodulation stellt die Drehzahl eines Motors ein, indem sie die Versorgung rasch ein- und ausschaltet.
+example: Ein gepulster Laser trägt Material ab und lässt die Kante zwischen den Impulsen abkühlen.
+
+[20] CONTINUITY_OF_USEFUL_ACTION
+summary: Die nützliche Arbeit ohne Unterbrechung fortführen und Leerläufe beseitigen.
+do: Alle Teile des Objekts ununterbrochen und unter Volllast arbeiten lassen.
+do: Leerhübe, Rückläufe und Zwischenhalte beseitigen.
+example: Ein Drucker druckt mit seinem Druckkopf sowohl auf dem Hinweg als auch auf dem Rückweg.
+example: Ein Durchlaufofen führt die Teile gleichmäßig hindurch, statt sie chargenweise zu erwärmen und abzukühlen.
+
+[21] SKIPPING
+summary: Schädliche oder riskante Abschnitte sehr schnell durchlaufen.
+do: Einen schädlichen oder gefährlichen Vorgang oder einen Abschnitt davon mit sehr hoher Geschwindigkeit ausführen.
+example: Die Steuerung beschleunigt eine Zentrifuge zügig durch die kritische Drehzahl, bevor sich Resonanz aufschaukelt.
+example: Beim Hochgeschwindigkeitsfräsen ist der Span abgetrennt, bevor viel Wärme in das Werkstück fließen kann.
+
+[22] BLESSING_IN_DISGUISE
+summary: Schaden in Nutzen wandeln, durch anderen Schaden aufheben oder steigern, bis er nicht mehr schadet.
+do: Schädliche Faktoren, vor allem Einflüsse der Umgebung, für ein nützliches Ergebnis verwenden.
+do: Einen schädlichen Faktor beseitigen, indem man ihn mit einem anderen schädlichen verbindet.
+do: Einen schädlichen Faktor so weit steigern, dass er nicht mehr schadet.
+example: Die Abwärme eines Rechenzentrums beheizt die benachbarten Gebäude.
+example: Ein kontrolliert abgebrannter Schutzstreifen nimmt einem herannahenden Flächenbrand die Nahrung.
+
+[23] FEEDBACK
+summary: Das Ergebnis eines Vorgangs zurückführen, damit es den Vorgang korrigieren kann.
+do: Eine Rückführung einführen, um einen Ablauf oder eine Wirkung zu verbessern.
+do: Gibt es bereits eine Rückführung, ihre Stärke, ihren Zeitpunkt oder die gemessene Größe ändern.
+example: Ein Drehgeber meldet die Istposition einer Achse, und die Regelung korrigiert die Abweichung.
+example: Eine Dosierpumpe passt ihren Hub an den gemessenen pH-Wert des Wassers an.
+
+[24] INTERMEDIARY
+summary: Einen Träger oder Zwischenschritt zwischen zwei Dinge schalten, dauerhaft oder vorübergehend.
+do: Eine Wirkung über einen Zwischenträger oder einen Zwischenprozess übertragen.
+do: Das Objekt vorübergehend mit einem anderen verbinden, das sich danach leicht entfernen lässt.
+example: Eine Wärmeleitpaste überbrückt den Spalt zwischen Prozessor und Kühlkörper.
+example: Lösliches Stützmaterial hält beim 3D-Druck die Überhänge und wird später ausgewaschen.
+
+[25] SELF_SERVICE
+summary: Das Objekt sich selbst bedienen und warten lassen und Abfallstoffe und -energie nutzen.
+do: Das Objekt so gestalten, dass es Hilfs- und Instandsetzungsaufgaben selbst erledigt.
+do: Abfallstoffe und Abfallenergie des Systems verwerten.
+example: Ein selbstansaugendes Lager fördert durch die Drehung der Welle Schmierstoff aus seinem eigenen Vorrat.
+example: Der Rücklauf einer Hydraulikanlage treibt einen zweiten Verbraucher an, bevor er den Tank erreicht.
+
+[26] COPYING
+summary: Mit einer billigen Kopie oder einem Abbild statt mit dem teuren, empfindlichen Original arbeiten.
+do: Statt des Originals eine einfache, preiswerte Kopie verwenden.
+do: Das Objekt durch ein optisches Abbild ersetzen, das sich skalieren und auswerten lässt.
+do: Reichen sichtbare Bilder nicht aus, Infrarot- oder Ultraviolettbilder verwenden.
+example: Ein Aufprall wird zuerst an einem digitalen Modell berechnet, bevor ein echter Prototyp zerstört wird.
+example: Eine Wärmebildkamera findet eine überhitzte Klemme, ohne den Schaltschrank unter Spannung zu berühren.
+
+[27] CHEAP_SHORT_LIVING_OBJECTS
+summary: Ein teures, langlebiges Objekt durch viele billige ersetzen und eine kürzere Lebensdauer hinnehmen.
+do: Mehrere preiswerte Objekte statt eines teuren einsetzen und dabei Abstriche machen, etwa bei der Haltbarkeit.
+example: Eine Einwegschutzfolie auf einer Kamerakuppel wird getauscht, statt die Kuppel zu polieren.
+example: Wendeschneidplatten aus Hartmetall werden gewendet oder ersetzt, statt einen ganzen Fräser nachzuschleifen.
+
+[28] MECHANICS_SUBSTITUTION
+summary: Mechanische Wirkung durch Sinnesreize oder durch elektrische, magnetische und andere Felder ersetzen.
+do: Ein mechanisches Mittel durch ein optisches, akustisches oder geruchliches ersetzen.
+do: Elektrische, magnetische oder elektromagnetische Felder auf das Objekt wirken lassen.
+do: Von ruhenden zu bewegten Feldern und von unstrukturierten zu strukturierten Feldern übergehen.
+do: Felder mit Teilchen verbinden, die auf sie ansprechen, etwa ferromagnetischen.
+example: Ein magnetischer Drehgeber erfasst den Wellenwinkel ohne schleifenden Kontakt.
+example: Ein Geruchsstoff im Gas macht ein Leck wahrnehmbar, ganz ohne mechanischen Melder.
+
+[29] PNEUMATICS_AND_HYDRAULICS
+summary: Gase oder Flüssigkeiten an die Stelle fester Teile setzen.
+do: Feste Teile durch aufblasbare, flüssigkeitsgefüllte, luftgepolsterte oder hydrostatische ersetzen.
+example: Eine aufblasbare Dichtung schließt den Spalt einer Reinraumtür, sobald die Tür zu ist.
+example: Ein hydrostatisches Lager lässt einen schweren Rundtisch auf einem Film aus Drucköl schwimmen.
+
+[30] FLEXIBLE_SHELLS_AND_THIN_FILMS
+summary: Dünne, biegsame Hüllen und Folien statt massiver Körper einsetzen, auch zur Abschirmung.
+do: Massive Konstruktionen durch biegsame Hüllen und dünne Folien ersetzen.
+do: Das Objekt durch eine biegsame Hülle oder dünne Folie von seiner Umgebung trennen.
+example: Ein Membrandach überspannt eine große Halle mit sehr wenig Material.
+example: Eine dünne Schutzlackierung bewahrt eine Leiterplatte vor Feuchtigkeit.
+
+[31] POROUS_MATERIALS
+summary: Das Objekt porös machen, poröse Teile ergänzen oder die Poren mit Nützlichem füllen.
+do: Das Objekt porös ausführen oder poröse Elemente wie Einsätze oder Beschichtungen hinzufügen.
+do: Ist es bereits porös, die Poren vorab mit einem nützlichen Stoff füllen.
+example: Ein Schalldämpfer aus Sintermetall lässt Druckluft durch viele feine Poren langsam entweichen.
+example: Eine ölgetränkte Sinterbuchse schmiert die Welle aus ihren eigenen Poren.
+
+[32] COLOR_CHANGES
+summary: Farbe oder Transparenz ändern oder Zusätze beigeben, um sichtbar zu machen oder Strahlung zu lenken.
+do: Die Farbe des Objekts oder seiner Umgebung ändern.
+do: Die Lichtdurchlässigkeit des Objekts oder seiner Umgebung ändern.
+do: Farbige oder leuchtende Zusätze beimischen, um schwer Erkennbares sichtbar zu machen.
+example: Ein temperaturempfindliches Etikett wechselt die Farbe, wenn ein Grenzwert überschritten wurde.
+example: Ein fluoreszierender Zusatz im Kühlmittel zeigt unter UV-Licht, wo ein Leck sitzt.
+
+[33] HOMOGENEITY
+summary: Wechselwirkende Objekte aus gleichem Werkstoff oder einem mit passenden Eigenschaften fertigen.
+do: Objekte, die aufeinander wirken, aus demselben oder einem gleichartigen Werkstoff herstellen.
+example: Ein Kunststoffrohr wird mit einem Zusatzwerkstoff aus demselben Polymer verschweißt.
+example: Schrauben und Gehäuse aus derselben Legierung vermeiden Spannungen durch ungleiche Ausdehnung.
+
+[34] DISCARDING_AND_RECOVERING
+summary: Erledigte Teile verschwinden lassen oder verändern und Verbrauchtes im Betrieb erneuern.
+do: Ein Teil nach getaner Arbeit beseitigen, etwa durch Auflösen oder Verdampfen, oder es umwandeln.
+do: Verbrauchte Teile unmittelbar im laufenden Betrieb wiederherstellen.
+example: Ein Wachsmodell wird aus der Gießform ausgeschmolzen, nachdem es den Hohlraum geformt hat.
+example: Die Drahtelektrode eines Schweißbrenners wird laufend nachgeführt, während ihre Spitze abschmilzt.
+
+[35] PARAMETER_CHANGES
+summary: Den Zustand ändern: Aggregatzustand, Konzentration, Konsistenz, Flexibilität oder Temperatur.
+do: Den Aggregatzustand ändern, zum Beispiel von gasförmig zu flüssig.
+do: Die Konzentration oder die Konsistenz ändern.
+do: Den Grad der Flexibilität ändern.
+do: Die Temperatur oder den Druck ändern.
+example: Erdgas wird verflüssigt, damit es beim Transport weit weniger Raum einnimmt.
+example: Ein Klebstoff wird dünnflüssig aufgetragen und härtet zu einer festen Verbindung aus.
+
+[36] PHASE_TRANSITIONS
+summary: Die Effekte nutzen, die auftreten, während ein Stoff seine Phase wechselt.
+do: Ausnutzen, was beim Übergang selbst geschieht, etwa die Volumenänderung oder die latente Wärme.
+example: Ein Wärmerohr transportiert Wärme, indem eine Flüssigkeit an einem Ende verdampft und am anderen kondensiert.
+example: Ein Phasenwechselmaterial im Elektronikgehäuse nimmt beim Schmelzen eine Wärmespitze auf.
+
+[37] THERMAL_EXPANSION
+summary: Die durch Temperaturänderung bewirkte Ausdehnung und Schrumpfung von Werkstoffen nutzen.
+do: Nutzen, dass sich ein Werkstoff beim Erwärmen ausdehnt und beim Abkühlen zusammenzieht.
+do: Werkstoffe mit unterschiedlichen Wärmeausdehnungskoeffizienten kombinieren.
+example: Eine Nabe wird erwärmt, auf die Welle geschoben und sitzt nach dem Abkühlen fest.
+example: Ein Bimetallstreifen biegt sich bei steigender Temperatur und löst einen Schalter aus.
+
+[38] STRONG_OXIDANTS
+summary: Die Oxidation stufenweise verstärken: angereicherte Luft, Sauerstoff, ionisierter Sauerstoff, Ozon.
+do: Normale Luft durch mit Sauerstoff angereicherte Luft ersetzen.
+do: Angereicherte Luft durch reinen Sauerstoff ersetzen.
+do: Die Luft oder den Sauerstoff ionisieren.
+do: Ozon einsetzen.
+example: In eine Metallschmelze wird Sauerstoff eingeblasen, um unerwünschten Kohlenstoff rascher zu verbrennen.
+example: Ozon behandelt Wasser und baut organische Verunreinigungen ab.
+
+[39] INERT_ATMOSPHERE
+summary: Die normale Umgebung durch eine inerte ersetzen, Neutrales zusetzen oder im Vakuum arbeiten.
+do: Die übliche Umgebung durch eine inerte ersetzen.
+do: Dem Objekt neutrale Teile oder neutrale Zusatzstoffe beigeben.
+do: Den Vorgang im Vakuum durchführen.
+example: Argon schirmt das Schweißbad vom Luftsauerstoff ab.
+example: Die Vakuumtrocknung entzieht empfindlichen Teilen bei niedriger Temperatur das Wasser.
+
+[40] COMPOSITE_MATERIALS
+summary: Einen einheitlichen Werkstoff durch einen Verbund ersetzen, dessen Bestandteile sich ergänzen.
+do: Von einem homogenen zu einem zusammengesetzten Werkstoff übergehen.
+example: Ein Drohnenausleger aus kohlenstofffaserverstärktem Kunststoff ist zugleich steif und leicht.
+example: Eine Schleifscheibe hält harte Schleifkörner in einem zäheren Bindemittel.

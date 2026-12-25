@@ -282,9 +282,13 @@ Improving: #1  WEIGHT_OF_MOVING_OBJECT  Weight of moving object
 Worsening: #14  STRENGTH  Strength
 Recommended principles:
   #28  Mechanics substitution
+      Replace mechanical action with sensory signals or with electric, magnetic and other fields.
   #27  Cheap short-living objects
+      Replace one expensive durable object with many cheap ones and accept a shorter life.
   #18  Mechanical vibration
+      Set the object oscillating and choose the frequency to suit the task, up to ultrasound.
   #40  Composite materials
+      Replace a uniform material with a composite whose components complement each other.
 Kotlin: contradiction(improving = EngineeringParameter.WEIGHT_OF_MOVING_OBJECT, worsening = EngineeringParameter.STRENGTH).resolve()
 
 $ ktriz resolve --improving Gewicht --worsening Festigkeit
@@ -294,3 +298,40 @@ Did you mean:
   WEIGHT_OF_STATIONARY_OBJECT (id 2, Weight of stationary object / Gewicht eines unbeweglichen Objekts)
 Run 'ktriz list parameters' to see all parameters.
 ----
+
+`ktriz principle <principle>` explains one inventive principle, given as
+symbol, id `1..40` or English or German name. `resolve` prints the one-line
+summary under each recommended principle, and the JSON output of `resolve` and
+`list principles` carries it as `summary`, in the `--lang` language. With
+`--output json`, `principle` returns `id`, `symbol`, `labelEn`, `labelDe`,
+`label`, `summary`, `actions` and `examples`; an unknown value is reported with
+`errorKind` `unknown_principle` (with suggestions) or `malformed_input`.
+
+[source,shell]
+----
+$ ktriz principle 28
+#28  Mechanics substitution  (MECHANICS_SUBSTITUTION)
+Replace mechanical action with sensory signals or with electric, magnetic and other fields.
+What to do:
+  - Replace a mechanical means with an optical, acoustic or olfactory one.
+  - Use electric, magnetic or electromagnetic fields to interact with the object.
+  - Change from static fields to moving ones, and from unstructured fields to structured ones.
+  - Combine fields with particles that respond to them, such as ferromagnetic ones.
+Examples:
+  - A magnetic encoder reads the shaft angle without any sliding contact.
+  - An odorant added to a gas makes a leak noticeable without any mechanical detector.
+
+$ ktriz principle Segmentierung --lang de
+#1  Segmentierung  (SEGMENTATION)
+Das Objekt in unabhängige Teile gliedern, die sich einzeln handhaben lassen.
+Vorgehen:
+  - Das Objekt in Teile zerlegen, die unabhängig voneinander arbeiten.
+  - Es so aufbauen, dass es sich auseinandernehmen und wieder zusammensetzen lässt.
+  - Den Zerteilungsgrad erhöhen, von wenigen großen zu vielen kleinen Stücken.
+Beispiele:
+  - Ein Förderband aus gelenkig verbundenen Gliedern, bei dem nur das beschädigte Glied getauscht wird.
+  - Ein Akkupack aus getrennten Modulen, die sich einzeln wechseln lassen.
+----
+
+In a script, `InventivePrinciple.SEGMENTATION.text(TextLanguage.DE)` returns the
+same description.

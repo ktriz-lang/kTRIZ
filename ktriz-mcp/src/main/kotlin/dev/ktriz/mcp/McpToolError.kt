@@ -1,6 +1,7 @@
 package dev.ktriz.mcp
 
 import dev.ktriz.core.EngineeringParameter
+import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.sufield.StandardSolution
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
@@ -266,6 +267,35 @@ fun renderOutputTooLargeError(
         kind = "render_output_too_large",
         message = "Tool '$toolName' produced an SVG larger than $limit characters; try a smaller model.",
     )
+
+fun unknownPrincipleError(
+    rawValue: String,
+    suggestions: List<InventivePrinciple>,
+): CallToolResult {
+    val shown = echoSafe(rawValue)
+    return CallToolResult(
+        content =
+            listOf(
+                TextContent(
+                    text =
+                        "Unknown inventive principle '$shown'. Call list_inventive_principles for all " +
+                            "${InventivePrinciple.entries.size}.",
+                ),
+            ),
+        isError = true,
+        structuredContent =
+            buildJsonObject {
+                put("errorKind", "unknown_principle")
+                put("value", shown)
+                put("suggestions", buildJsonArray { suggestions.forEach { add(it.toJson()) } })
+                put(
+                    "hint",
+                    "Call list_inventive_principles for the full catalogue " +
+                        "(valid ids: 1..${InventivePrinciple.entries.size}).",
+                )
+            },
+    )
+}
 
 fun unknownStandardSolutionError(rawCode: String): CallToolResult =
     CallToolResult(

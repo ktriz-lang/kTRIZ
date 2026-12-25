@@ -161,6 +161,16 @@ class CliMainTest :
             USAGE_TEXT shouldContain "ktriz --version"
         }
 
+        "principle parses the value, language and output format" {
+            resolveCommand(arrayOf("principle", "28")) shouldBe CliCommand.Principle("28", Lang.EN, false)
+            resolveCommand(arrayOf("principle", "--lang", "de", "Kopieren", "--output", "json")) shouldBe
+                CliCommand.Principle("Kopieren", Lang.DE, true)
+            resolveCommand(arrayOf("principle", "--help")) shouldBe CliCommand.ShowUsage(0)
+            usageError("principle") shouldContain "missing principle id or name"
+            usageError("principle", "nested", "doll") shouldContain "unexpected argument 'doll'"
+            USAGE_TEXT shouldContain "ktriz principle"
+        }
+
         "USAGE_TEXT documents the absence of a sandbox" {
             USAGE_TEXT shouldContain "no sandbox"
         }

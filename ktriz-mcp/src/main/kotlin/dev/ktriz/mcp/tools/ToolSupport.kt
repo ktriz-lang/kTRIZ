@@ -1,7 +1,16 @@
 package dev.ktriz.mcp.tools
 
+import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.mcp.ToolInputException
+import dev.ktriz.mcp.echoSafe
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 /** The core's [MAX_MODEL_TEXT_LENGTH] under this package's name; well under
  *  [dev.ktriz.mcp.MAX_STRING_FIELD_LENGTH]. The tools check it themselves before building a model,
@@ -30,6 +39,39 @@ internal fun requireNonBlank(
     if (value.isBlank()) {
         throw ToolInputException("field '$field' must not be blank")
     }
+}
+
+/** Schema of an optional string argument with a fixed set of values. */
+internal fun enumPropertySchema(
+    description: String,
+    values: List<String>,
+): JsonObject =
+    buildJsonObject {
+        put("type", "string")
+        put("description", description)
+        putJsonArray("enum") { values.forEach { add(it) } }
+    }
+
+/** Schema of the argument [parseLanguage] reads. */
+internal fun languagePropertySchema(): JsonObject =
+    enumPropertySchema(
+        "Language of the principle texts; default \"en\".",
+        TextLanguage.entries.map { it.code },
+    )
+
+/**
+ * The optional `language` argument: `"en"` (also when missing or null) or `"de"`.
+ *
+ * @throws ToolInputException for every other value.
+ */
+internal fun parseLanguage(arguments: JsonObject?): TextLanguage {
+    val value = arguments?.get("language")
+    if (value == null || value is JsonNull) return TextLanguage.EN
+    val content = (value as? JsonPrimitive)?.takeIf { it.isString }?.content
+    return TextLanguage.entries.firstOrNull { it.code == content }
+        ?: throw ToolInputException(
+            "field 'language' must be \"en\" or \"de\", got '${echoSafe(content ?: value.toString())}'",
+        )
 }
 
 /** Escapes [this] into a Kotlin string-template literal: backslash and quote first (so later

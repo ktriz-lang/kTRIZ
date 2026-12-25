@@ -6,6 +6,13 @@ without a deprecation period.
 
 == Unreleased
 
+=== Inventive principles
+
+* Every one of the 40 principles now has a summary, actions and examples in English and German. All texts are original wording written for kTRIZ.
+* API: `TextLanguage`, `PrincipleText`, `InventivePrincipleTexts`, `InventivePrinciple.text(language)` and `InventivePrinciple.label(language)`; in `ktriz-mcp` `resolvePrinciple`, `suggestPrinciples` and `toDescribedJson`.
+* CLI: new `ktriz principle <id|symbol|name> [--lang en|de] [--output json]`. `ktriz resolve` prints the summary under each principle; the JSON of `resolve` and `list principles` gains `summary`.
+* MCP: `list_inventive_principles` returns summaries and accepts `language`, `detail` and `principle`; `resolve_contradiction` accepts `language` and returns `summary`, `actions` and `examples` per principle. Existing fields are unchanged.
+
 === Diagrams
 
 * Changed output of both SVG renderers: the canvas is sized from what is drawn with a 16 px margin, so width, height and offsets differ; a white paper rectangle is painted behind the diagram.
