@@ -140,10 +140,14 @@ class KtrizMcpCheckScriptTest :
             permitsAreFree()
             val holders =
                 List(MAX_CONCURRENT_CHECKS) {
-                    thread { guardedCheck("", command = FakeCheckWorker.command("sleep", "15000")) }
+                    thread {
+                        // The probe below may take a permit first: a rejected holder tries again.
+                        val command = FakeCheckWorker.command("sleep", "15000")
+                        while (guardedCheck("", command = command) == CheckWorkerOutcome.Busy) Thread.sleep(20)
+                    }
                 }
             try {
-                eventually(10.seconds) {
+                eventually(30.seconds) {
                     guardedCheck("", command = FakeCheckWorker.command("exit", "0")) shouldBe CheckWorkerOutcome.Busy
                 }
                 check("val x = 1").kind() shouldBe "check_busy"
