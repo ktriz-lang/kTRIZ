@@ -23,11 +23,11 @@ import kotlinx.serialization.json.put
 private const val TOOL_NAME = "render_function_model_svg"
 
 /** Tighter than [MAX_COMPONENTS]: a render runs an ELK layout, not just validation. */
-const val MAX_RENDER_COMPONENTS = 60
-const val MAX_RENDER_EDGES = 150
+internal const val MAX_RENDER_COMPONENTS = 60
+internal const val MAX_RENDER_EDGES = 150
 
 /** Cap on the summed length of all component names and edge verbs (layout/label cost). */
-const val MAX_RENDER_TOTAL_NAME_CHARS = 20_000
+internal const val MAX_RENDER_TOTAL_NAME_CHARS = 20_000
 
 private fun FunctionModel.totalNameChars(): Int = components.sumOf { it.name.length } + edges.sumOf { it.verb.length }
 
@@ -36,7 +36,7 @@ private fun FunctionModel.totalNameChars(): Int = components.sumOf { it.name.len
  *
  * Escaping is entirely the renderer's job; this layer deliberately never pre-escapes.
  */
-fun renderFunctionModelSvgHandler(
+internal fun renderFunctionModelSvgHandler(
     arguments: JsonObject?,
     maxSvgChars: Int = MAX_SVG_OUTPUT_CHARS,
     timeoutMs: Long = RENDER_TIMEOUT_MS,
@@ -80,7 +80,7 @@ fun renderFunctionModelSvgHandler(
         )
     }
 
-fun registerRenderFunctionModelSvgTool(server: Server) {
+internal fun registerRenderFunctionModelSvgTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

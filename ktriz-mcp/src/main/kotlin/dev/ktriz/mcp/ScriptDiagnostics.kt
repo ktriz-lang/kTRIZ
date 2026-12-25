@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.script.ScriptDiagnosticView
 import kotlinx.serialization.json.JsonArray
@@ -23,7 +24,8 @@ private const val QUALIFIER_WINDOW = 200
  * engineering parameter: either written after `EngineeringParameter.`, or an unqualified
  * UPPER_CASE name.
  */
-fun suggestionsFor(
+@KtrizInternalApi
+public fun suggestionsFor(
     diagnostics: List<ScriptDiagnosticView>,
     source: String,
 ): Map<Int, List<EngineeringParameter>> {
@@ -48,7 +50,8 @@ fun suggestionsFor(
 }
 
 /** True if [diagnosticsJson] with the same limits leaves something out. */
-fun diagnosticsTruncated(
+@KtrizInternalApi
+public fun diagnosticsTruncated(
     diagnostics: List<ScriptDiagnosticView>,
     maxDiagnostics: Int,
     maxMessageChars: Int,
@@ -69,7 +72,8 @@ private fun cut(
  * [diagnostics]. Beyond [maxDiagnostics], errors are kept before warnings; the kept ones stay in
  * their original order.
  */
-fun diagnosticsJson(
+@KtrizInternalApi
+public fun diagnosticsJson(
     diagnostics: List<ScriptDiagnosticView>,
     suggestions: Map<Int, List<EngineeringParameter>>,
     maxDiagnostics: Int = Int.MAX_VALUE,
@@ -103,7 +107,8 @@ fun diagnosticsJson(
 }
 
 /** The human-readable list of compile diagnostics, including the "Did you mean" lines. */
-fun compilationErrorText(
+@KtrizInternalApi
+public fun compilationErrorText(
     diagnostics: List<ScriptDiagnosticView>,
     suggestions: Map<Int, List<EngineeringParameter>>,
 ): String =

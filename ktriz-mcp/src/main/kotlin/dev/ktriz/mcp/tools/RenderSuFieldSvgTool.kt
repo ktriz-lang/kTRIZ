@@ -28,7 +28,7 @@ private const val TOOL_NAME = "render_su_field_svg"
  * Escaping is entirely the renderer's job (`xmlEscapeText`/`xmlEscapeAttr` in ktriz-render-kuml);
  * this layer deliberately never pre-escapes, which would double-escape.
  */
-fun renderSuFieldSvgHandler(
+internal fun renderSuFieldSvgHandler(
     arguments: JsonObject?,
     maxSvgChars: Int = MAX_SVG_OUTPUT_CHARS,
     timeoutMs: Long = RENDER_TIMEOUT_MS,
@@ -64,7 +64,7 @@ fun renderSuFieldSvgHandler(
         )
     }
 
-fun registerRenderSuFieldSvgTool(server: Server) {
+internal fun registerRenderSuFieldSvgTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

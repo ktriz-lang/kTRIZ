@@ -1,8 +1,5 @@
 package dev.ktriz.tests
 
-import dev.ktriz.mcp.tools.buildPhysicalContradictionHandler
-import dev.ktriz.mcp.tools.buildSuFieldHandler
-import dev.ktriz.mcp.tools.resolveContradictionHandler
 import dev.ktriz.physical.physicalContradiction
 import dev.ktriz.script.KtrizCheckOutcome
 import dev.ktriz.script.KtrizScriptHost
@@ -40,19 +37,27 @@ class GeneratedSnippetCompileTest :
             val snippets = mutableListOf<String>()
             ActionQuality.entries.forEach { action ->
                 snippets +=
-                    buildSuFieldHandler(
-                        arguments("s1" to "a", "s2" to "b", "fieldType" to "THERMAL", "quality" to action.name),
+                    callTool(
+                        "build_su_field",
+                        arguments(
+                            "s1" to "a",
+                            "s2" to "b",
+                            "fieldType" to "THERMAL",
+                            "quality" to action.name,
+                        ),
                     ).snippet()
             }
-            snippets += buildSuFieldHandler(arguments("s1" to "a", "quality" to "INCOMPLETE")).snippet()
-            snippets += buildSuFieldHandler(arguments("s1" to "a", "s2" to "b", "quality" to "INCOMPLETE")).snippet()
+            snippets += callTool("build_su_field", arguments("s1" to "a", "quality" to "INCOMPLETE")).snippet()
             snippets +=
-                buildSuFieldHandler(arguments("s1" to "a", "fieldType" to "CHEMICAL", "quality" to "INCOMPLETE"))
+                callTool("build_su_field", arguments("s1" to "a", "s2" to "b", "quality" to "INCOMPLETE")).snippet()
+            snippets +=
+                callTool("build_su_field", arguments("s1" to "a", "fieldType" to "CHEMICAL", "quality" to "INCOMPLETE"))
                     .snippet()
             val required = arrayOf("element" to "e", "property" to "p", "state" to "x", "oppositeState" to "y")
-            snippets += buildPhysicalContradictionHandler(arguments(*required)).snippet()
+            snippets += callTool("build_physical_contradiction", arguments(*required)).snippet()
             snippets +=
-                buildPhysicalContradictionHandler(
+                callTool(
+                    "build_physical_contradiction",
                     arguments(
                         *required,
                         "stateBecause" to "r",
@@ -61,7 +66,10 @@ class GeneratedSnippetCompileTest :
                     ),
                 ).snippet()
             snippets +=
-                resolveContradictionHandler(arguments("improving" to "SPEED", "worsening" to "STRENGTH")).snippet()
+                callTool(
+                    "resolve_contradiction",
+                    arguments("improving" to "SPEED", "worsening" to "STRENGTH"),
+                ).snippet()
 
             val result = cli("resolve", "--improving", "SPEED", "--worsening", "STRENGTH")
             result.exitCode shouldBe 0
@@ -80,13 +88,20 @@ class GeneratedSnippetCompileTest :
             HOSTILE.forEach { name ->
                 val cases =
                     listOf(
-                        buildSuFieldHandler(
-                            arguments("s1" to name, "s2" to name, "fieldType" to "THERMAL", "quality" to "HARMFUL"),
+                        callTool(
+                            "build_su_field",
+                            arguments(
+                                "s1" to name,
+                                "s2" to name,
+                                "fieldType" to "THERMAL",
+                                "quality" to "HARMFUL",
+                            ),
                         ) to
                             suField(s1 = name, s2 = name, field = FieldType.THERMAL, quality = ActionQuality.HARMFUL),
-                        buildSuFieldHandler(arguments("s1" to name, "quality" to "INCOMPLETE")) to
+                        callTool("build_su_field", arguments("s1" to name, "quality" to "INCOMPLETE")) to
                             incompleteSuField(s1 = name),
-                        buildPhysicalContradictionHandler(
+                        callTool(
+                            "build_physical_contradiction",
                             arguments(
                                 "element" to name,
                                 "property" to name,

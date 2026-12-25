@@ -45,7 +45,7 @@ import kotlin.script.experimental.jvm.jvm
     fileExtension = "ktriz.kts",
     compilationConfiguration = KtrizScriptCompilationConfiguration::class,
 )
-abstract class KtrizScript
+public abstract class KtrizScript
 
 /**
  * Compilation configuration for `*.ktriz.kts` scripts.
@@ -61,7 +61,7 @@ abstract class KtrizScript
  * -- also ride along on `wholeClasspath`, so `FunctionModel.renderSvg()` is callable from a
  * script the same way `EngineeringParameter`/`functionModel { }` already were.
  */
-object KtrizScriptCompilationConfiguration : ScriptCompilationConfiguration({
+public object KtrizScriptCompilationConfiguration : ScriptCompilationConfiguration({
     jvm {
         dependenciesFromCurrentContext(wholeClasspath = true)
     }

@@ -1,4 +1,4 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
 import dev.ktriz.mcp.tools.buildPhysicalContradictionHandler
 import dev.ktriz.mcp.tools.listSeparationPrinciplesHandler

@@ -17,7 +17,7 @@ private const val TOOL_NAME = "list_standard_solution_classes"
 private val INPUT_SCHEMA = ToolSchema(required = emptyList())
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listStandardSolutionClassesHandler(
+internal fun listStandardSolutionClassesHandler(
     @Suppress("UNUSED_PARAMETER") arguments: JsonObject?,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
@@ -36,7 +36,7 @@ fun listStandardSolutionClassesHandler(
         )
     }
 
-fun registerListStandardSolutionClassesTool(server: Server) {
+internal fun registerListStandardSolutionClassesTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

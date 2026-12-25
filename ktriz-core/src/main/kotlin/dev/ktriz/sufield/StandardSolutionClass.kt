@@ -43,12 +43,12 @@ package dev.ktriz.sufield
  * exists to prevent. A caller who wants to reason about this relationship does so explicitly,
  * in their own code, aware that it is a heuristic, not a rule.
  */
-enum class StandardSolutionClass(
-    val id: Int,
-    val labelEn: String,
-    val labelDe: String,
-    val description: String,
-    val solutionCount: Int,
+public enum class StandardSolutionClass(
+    public val id: Int,
+    public val labelEn: String,
+    public val labelDe: String,
+    public val description: String,
+    public val solutionCount: Int,
 ) {
     SYNTHESIS_AND_DESTRUCTION(
         id = 1,
@@ -99,11 +99,11 @@ enum class StandardSolutionClass(
     ),
     ;
 
-    companion object {
+    public companion object {
         private val byId = entries.associateBy(StandardSolutionClass::id)
 
         /** @throws IllegalStateException if [id] is outside 1..5. */
-        fun ofId(id: Int): StandardSolutionClass =
+        public fun ofId(id: Int): StandardSolutionClass =
             byId[id] ?: error("No standard solution class with id=$id (valid: 1..5)")
     }
 }

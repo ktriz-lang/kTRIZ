@@ -18,7 +18,7 @@ package dev.ktriz.function
  * @throws IllegalArgumentException if [name] is blank or longer than [MAX_MODEL_TEXT_LENGTH]
  * characters.
  */
-data class Component(
+public data class Component(
     val name: String,
 ) {
     init {

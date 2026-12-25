@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.TextLanguage
@@ -23,7 +24,8 @@ import kotlinx.serialization.json.put
  * vault note "kTRIZ - DSL-Surface (Hello World)", section 5: `list_engineering_parameters`
  * exposes it so a caller never has to guess a symbol from its own knowledge of TRIZ literature.
  */
-fun EngineeringParameter.toJson(): JsonObject =
+@KtrizInternalApi
+public fun EngineeringParameter.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)
@@ -32,7 +34,8 @@ fun EngineeringParameter.toJson(): JsonObject =
     }
 
 /** Same shape as [EngineeringParameter.toJson], for [InventivePrinciple]. */
-fun InventivePrinciple.toJson(): JsonObject =
+@KtrizInternalApi
+public fun InventivePrinciple.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)
@@ -44,7 +47,8 @@ fun InventivePrinciple.toJson(): JsonObject =
  * [InventivePrinciple.toJson] plus `summary` in [language]; with [full], also `actions` and
  * `examples`.
  */
-fun InventivePrinciple.toDescribedJson(
+@KtrizInternalApi
+public fun InventivePrinciple.toDescribedJson(
     language: TextLanguage,
     full: Boolean,
 ): JsonObject {
@@ -61,7 +65,8 @@ fun InventivePrinciple.toDescribedJson(
 }
 
 /** Same shape as [EngineeringParameter.toJson], plus `abbreviation`, for [FieldType]. */
-fun FieldType.toJson(): JsonObject =
+@KtrizInternalApi
+public fun FieldType.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)
@@ -72,7 +77,8 @@ fun FieldType.toJson(): JsonObject =
 
 /** Same shape as [EngineeringParameter.toJson], plus `description` and `solutionCount`, for
  *  [StandardSolutionClass]. */
-fun StandardSolutionClass.toJson(): JsonObject =
+@KtrizInternalApi
+public fun StandardSolutionClass.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)
@@ -83,7 +89,8 @@ fun StandardSolutionClass.toJson(): JsonObject =
     }
 
 /** `{code, symbol, standardClass:{...}, labelEn}` for one of the 76 [StandardSolution]s. */
-fun StandardSolution.toJson(): JsonObject =
+@KtrizInternalApi
+public fun StandardSolution.toJson(): JsonObject =
     buildJsonObject {
         put("code", code)
         put("symbol", name)
@@ -92,7 +99,8 @@ fun StandardSolution.toJson(): JsonObject =
     }
 
 /** Same shape as [EngineeringParameter.toJson], for [SeparationPrinciple]. */
-fun SeparationPrinciple.toJson(): JsonObject =
+@KtrizInternalApi
+public fun SeparationPrinciple.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)
@@ -101,7 +109,8 @@ fun SeparationPrinciple.toJson(): JsonObject =
     }
 
 /** `{id, symbol, labelEn, group, description}` for one of the eight classical [EvolutionLaw]s. */
-fun EvolutionLaw.toJson(): JsonObject =
+@KtrizInternalApi
+public fun EvolutionLaw.toJson(): JsonObject =
     buildJsonObject {
         put("id", id)
         put("symbol", name)

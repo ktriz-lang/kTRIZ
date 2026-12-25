@@ -59,7 +59,7 @@ private val INPUT_SCHEMA =
     )
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listInventivePrinciplesHandler(arguments: JsonObject?): CallToolResult =
+internal fun listInventivePrinciplesHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val language = parseLanguage(arguments)
         var full = parseFullDetail(arguments)
@@ -111,7 +111,7 @@ private fun parseFullDetail(arguments: JsonObject?): Boolean {
     }
 }
 
-fun registerListInventivePrinciplesTool(server: Server) {
+internal fun registerListInventivePrinciplesTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

@@ -1,4 +1,4 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple

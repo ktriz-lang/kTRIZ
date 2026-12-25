@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.EngineeringParameter
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -17,21 +18,22 @@ import java.text.Normalizer
  * not a real parameter" (unknown, which alone carries "did you mean" suggestions) get different
  * response shapes.
  */
-sealed interface ParameterResolution {
-    data class Resolved(
+@KtrizInternalApi
+public sealed interface ParameterResolution {
+    public data class Resolved(
         val parameter: EngineeringParameter,
     ) : ParameterResolution
 
-    data class Missing(
+    public data class Missing(
         val field: String,
     ) : ParameterResolution
 
-    data class Malformed(
+    public data class Malformed(
         val field: String,
         val reason: String,
     ) : ParameterResolution
 
-    data class Unknown(
+    public data class Unknown(
         val field: String,
         val rawValue: String,
         val suggestions: List<EngineeringParameter>,
@@ -52,7 +54,8 @@ sealed interface ParameterResolution {
  *
  * Inventive principles are resolved by [resolvePrinciple].
  */
-fun resolveParameter(
+@KtrizInternalApi
+public fun resolveParameter(
     field: String,
     value: JsonElement?,
 ): ParameterResolution {
@@ -213,7 +216,8 @@ private data class Candidate<T>(
  * Returns an empty list for blank input, input longer than 64 characters (a DoS guard), input
  * without letters (ids, numbers) and input consisting of filler words only.
  */
-fun suggestParameters(input: String): List<EngineeringParameter> = suggestByKeys(input, SUGGESTION_KEYS) { it.id }
+internal fun suggestParameters(input: String): List<EngineeringParameter> =
+    suggestByKeys(input, SUGGESTION_KEYS) { it.id }
 
 /** The ranking behind [suggestParameters], for any catalogue given as [catalogue] of keys. */
 internal fun <T> suggestByKeys(

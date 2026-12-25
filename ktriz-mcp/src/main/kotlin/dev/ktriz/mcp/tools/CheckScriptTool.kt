@@ -86,7 +86,7 @@ private fun summary(document: JsonObject): String {
  * (`valid: false`); `isError` is reserved for bad input, timeout, busy and compiler failure.
  * Blocks while the compiler process runs.
  */
-fun checkScriptHandler(
+internal fun checkScriptHandler(
     arguments: JsonObject?,
     timeoutMs: Long = CHECK_TIMEOUT_MS,
 ): CallToolResult =
@@ -103,7 +103,7 @@ fun checkScriptHandler(
         }
     }
 
-fun registerCheckScriptTool(server: Server) {
+internal fun registerCheckScriptTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

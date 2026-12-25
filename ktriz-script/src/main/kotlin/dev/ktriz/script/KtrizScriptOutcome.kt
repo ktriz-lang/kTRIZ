@@ -5,28 +5,28 @@ package dev.ktriz.script
  * stack trace to a [KtrizScriptHost] caller -- always one of [KtrizScriptOutcome]'s structured
  * cases.
  */
-object KtrizScriptOutcomeCodes {
-    const val COMPILATION_ERROR = "KTRIZ-S-001"
-    const val RUNTIME_ERROR = "KTRIZ-S-002"
-    const val NOT_EVALUATED = "KTRIZ-S-003"
+public object KtrizScriptOutcomeCodes {
+    public const val COMPILATION_ERROR: String = "KTRIZ-S-001"
+    public const val RUNTIME_ERROR: String = "KTRIZ-S-002"
+    public const val NOT_EVALUATED: String = "KTRIZ-S-003"
 
     /** The compiler itself failed during a check, see [KtrizCheckOutcome.CompilerFailure]. */
-    const val COMPILER_FAILURE = "KTRIZ-S-004"
+    public const val COMPILER_FAILURE: String = "KTRIZ-S-004"
 
     // SourceRejected sub-family -- KtrizScriptHost.eval(path)'s security gate.
-    const val SOURCE_BLANK_PATH = "KTRIZ-S-010"
-    const val SOURCE_REMOTE_URI = "KTRIZ-S-011"
-    const val SOURCE_NOT_FOUND = "KTRIZ-S-012"
-    const val SOURCE_NOT_A_FILE = "KTRIZ-S-013"
-    const val SOURCE_NOT_READABLE = "KTRIZ-S-014"
-    const val SOURCE_TOO_LARGE = "KTRIZ-S-015"
+    public const val SOURCE_BLANK_PATH: String = "KTRIZ-S-010"
+    public const val SOURCE_REMOTE_URI: String = "KTRIZ-S-011"
+    public const val SOURCE_NOT_FOUND: String = "KTRIZ-S-012"
+    public const val SOURCE_NOT_A_FILE: String = "KTRIZ-S-013"
+    public const val SOURCE_NOT_READABLE: String = "KTRIZ-S-014"
+    public const val SOURCE_TOO_LARGE: String = "KTRIZ-S-015"
 }
 
 /**
  * One compiler diagnostic, reduced to what a CLI/JSON consumer needs. No internal
  * `kotlin.script.experimental.api.ScriptDiagnostic` ever leaves [KtrizScriptHost].
  */
-data class ScriptDiagnosticView(
+public data class ScriptDiagnosticView(
     val severity: String,
     val message: String,
     val line: Int?,
@@ -37,7 +37,7 @@ data class ScriptDiagnosticView(
  * The outcome of [KtrizScriptHost.eval]/[KtrizScriptHost.evalSource] -- never a thrown
  * exception or a raw stack trace, always one of these structured cases.
  */
-sealed interface KtrizScriptOutcome {
+public sealed interface KtrizScriptOutcome {
     /**
      * The script compiled and ran to completion without throwing. [returnValue] is `null` when
      * the script's last expression was `Unit` -- the normal case for a `println`-based script
@@ -45,7 +45,7 @@ sealed interface KtrizScriptOutcome {
      * an error: unlike kSTEP's `*.kstep.kts` scripts, a `.ktriz.kts` script has no required
      * return type -- "success" here means "compiled and ran without throwing".
      */
-    data class Success(
+    public data class Success(
         val returnValue: Any?,
         val returnTypeName: String?,
         /** Only non-null when the caller opted into `captureStdout = true`. */
@@ -59,7 +59,7 @@ sealed interface KtrizScriptOutcome {
      * error. Holds at least one entry of severity `"ERROR"`. This is the
      * generate-compile-repair signal.
      */
-    data class CompilationError(
+    public data class CompilationError(
         val diagnostics: List<ScriptDiagnosticView>,
     ) : KtrizScriptOutcome
 
@@ -69,7 +69,7 @@ sealed interface KtrizScriptOutcome {
      * [dev.ktriz.core.Contradiction]'s `init` block lands here; its message is itself written
      * to double as a repair signal.
      */
-    data class RuntimeError(
+    public data class RuntimeError(
         val message: String,
         val exceptionClass: String,
         val capturedStdout: String?,
@@ -80,7 +80,7 @@ sealed interface KtrizScriptOutcome {
     /** [KtrizScriptOutcomeCodes.NOT_EVALUATED] -- the scripting host returned
      * `ResultValue.NotEvaluated`.
      */
-    data class NotEvaluated(
+    public data class NotEvaluated(
         val message: String,
     ) : KtrizScriptOutcome
 
@@ -89,7 +89,7 @@ sealed interface KtrizScriptOutcome {
      * etc. -- the source file was rejected *before* anything was compiled or run. See
      * [KtrizScriptHost]'s security gate.
      */
-    data class SourceRejected(
+    public data class SourceRejected(
         val code: String,
         val message: String,
     ) : KtrizScriptOutcome

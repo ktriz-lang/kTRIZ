@@ -16,19 +16,19 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
 /** Max. length (characters) of a script the check_script tool accepts. */
-const val MAX_CHECK_SOURCE_CHARS = 100_000
+internal const val MAX_CHECK_SOURCE_CHARS = 100_000
 
 /** Hard deadline for one check, process start included. */
-const val CHECK_TIMEOUT_MS = 30_000L
+internal const val CHECK_TIMEOUT_MS = 30_000L
 
 /** Max. number of compiler processes that may exist at the same time. */
-const val MAX_CONCURRENT_CHECKS = 2
+internal const val MAX_CONCURRENT_CHECKS = 2
 
 /** Max. number of diagnostics returned by check_script. */
-const val MAX_CHECK_DIAGNOSTICS = 50
+internal const val MAX_CHECK_DIAGNOSTICS = 50
 
 /** Max. length of one diagnostic message returned by check_script. */
-const val MAX_CHECK_MESSAGE_CHARS = 1_000
+internal const val MAX_CHECK_MESSAGE_CHARS = 1_000
 
 private const val MAX_WORKER_OUTPUT_BYTES = 1024 * 1024
 private const val WORKER_HEAP = "-Xmx512m"
@@ -46,7 +46,7 @@ internal object CheckWorkerExit {
 }
 
 /** Result of [guardedCheck]. */
-sealed interface CheckWorkerOutcome {
+internal sealed interface CheckWorkerOutcome {
     data class Done(
         val document: JsonObject,
     ) : CheckWorkerOutcome
@@ -69,7 +69,7 @@ private val checkPermits = Semaphore(MAX_CONCURRENT_CHECKS)
  * its own class loader has no usable `java.class.path`; a check then ends as
  * [CheckWorkerOutcome.Failed].
  */
-fun checkWorkerCommand(): List<String> {
+internal fun checkWorkerCommand(): List<String> {
     val executable = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
     return listOf(
         File(File(System.getProperty("java.home"), "bin"), executable).path,
@@ -101,7 +101,7 @@ private fun <T> daemon(
  * ended ([Process.onExit]), not when the caller returns. [source] is passed on stdin only. The
  * child is killed on timeout, on interrupt and when it writes too much.
  */
-fun guardedCheck(
+internal fun guardedCheck(
     source: String,
     timeoutMs: Long = CHECK_TIMEOUT_MS,
     command: List<String> = checkWorkerCommand(),

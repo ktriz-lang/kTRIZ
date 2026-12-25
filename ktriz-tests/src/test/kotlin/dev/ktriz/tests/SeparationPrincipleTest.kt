@@ -1,14 +1,10 @@
 package dev.ktriz.tests
 
-import dev.ktriz.mcp.tools.listSeparationPrinciplesHandler
 import dev.ktriz.physical.SeparationPrinciple
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 
 class SeparationPrincipleTest :
     StringSpec({
@@ -32,13 +28,5 @@ class SeparationPrincipleTest :
             SeparationPrinciple.entries.forEach { SeparationPrinciple.ofId(it.id) shouldBe it }
             shouldThrow<IllegalStateException> { SeparationPrinciple.ofId(0) }
             shouldThrow<IllegalStateException> { SeparationPrinciple.ofId(5) }
-        }
-
-        "list_separation_principles reports that no inventive-principle mapping is bundled" {
-            val structured = listSeparationPrinciplesHandler(null).structuredContent!!
-            structured["inventivePrincipleMapping"]!!.jsonPrimitive.content shouldBe "none"
-            structured["separationPrinciples"]!!.jsonArray.forEach {
-                it.jsonObject.containsKey("inventivePrinciples") shouldBe false
-            }
         }
     })

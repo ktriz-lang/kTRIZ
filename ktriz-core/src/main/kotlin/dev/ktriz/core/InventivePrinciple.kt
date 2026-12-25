@@ -9,10 +9,10 @@ package dev.ktriz.core
  *
  * Public domain, see kTRIZ-ADR-0003.
  */
-enum class InventivePrinciple(
-    val id: Int,
-    val labelEn: String,
-    val labelDe: String,
+public enum class InventivePrinciple(
+    public val id: Int,
+    public val labelEn: String,
+    public val labelDe: String,
 ) {
     SEGMENTATION(
         id = 1,
@@ -216,10 +216,11 @@ enum class InventivePrinciple(
     ),
     ;
 
-    companion object {
+    public companion object {
         private val byId = entries.associateBy(InventivePrinciple::id)
 
         /** @throws IllegalStateException if [id] is outside 1..40. */
-        fun ofId(id: Int): InventivePrinciple = byId[id] ?: error("No inventive principle with id=$id (valid: 1..40)")
+        public fun ofId(id: Int): InventivePrinciple =
+            byId[id] ?: error("No inventive principle with id=$id (valid: 1..40)")
     }
 }

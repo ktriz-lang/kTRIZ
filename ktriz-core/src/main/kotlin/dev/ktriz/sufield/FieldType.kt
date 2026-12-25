@@ -30,11 +30,11 @@ package dev.ktriz.sufield
  * A later extension is left open; none is promised. It would have to take exhaustive `when`
  * blocks over `FieldType.entries` into account.
  */
-enum class FieldType(
-    val id: Int,
-    val labelEn: String,
-    val labelDe: String,
-    val abbreviation: String,
+public enum class FieldType(
+    public val id: Int,
+    public val labelEn: String,
+    public val labelDe: String,
+    public val abbreviation: String,
 ) {
     MECHANICAL(
         id = 1,
@@ -74,7 +74,7 @@ enum class FieldType(
     ),
     ;
 
-    companion object {
+    public companion object {
         private val byId = entries.associateBy(FieldType::id)
 
         /**
@@ -83,6 +83,6 @@ enum class FieldType(
          *
          * @throws IllegalStateException if [id] is outside 1..6.
          */
-        fun ofId(id: Int): FieldType = byId[id] ?: error("No field type with id=$id (valid: 1..6)")
+        public fun ofId(id: Int): FieldType = byId[id] ?: error("No field type with id=$id (valid: 1..6)")
     }
 }

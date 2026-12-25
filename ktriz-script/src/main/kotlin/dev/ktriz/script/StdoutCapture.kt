@@ -1,13 +1,16 @@
 package dev.ktriz.script
 
+import dev.ktriz.KtrizInternalApi
 import java.io.ByteArrayOutputStream
 import java.io.OutputStream
 
 /** Default cap on the captured stdout of a script (bytes). */
-const val MAX_CAPTURED_STDOUT_BYTES: Int = 6 * 1024 * 1024
+@KtrizInternalApi
+public const val MAX_CAPTURED_STDOUT_BYTES: Int = 6 * 1024 * 1024
 
 /** What a [StdoutCapture] holds: [text], and whether output had to be dropped. */
-data class CapturedStdout(
+@KtrizInternalApi
+public data class CapturedStdout(
     val text: String,
     val truncated: Boolean,
 )
@@ -20,8 +23,9 @@ data class CapturedStdout(
  * [snapshot] may be called at any time from any thread. It takes only this object's own short lock,
  * never anything a running script holds while it blocks.
  */
-class StdoutCapture(
-    val maxBytes: Int = MAX_CAPTURED_STDOUT_BYTES,
+@KtrizInternalApi
+public class StdoutCapture(
+    public val maxBytes: Int = MAX_CAPTURED_STDOUT_BYTES,
 ) : OutputStream() {
     private class Buffer : ByteArrayOutputStream() {
         fun byteAt(index: Int): Int = buf[index].toInt() and 0xFF
@@ -35,7 +39,7 @@ class StdoutCapture(
     private val buffer = Buffer()
     private var truncated = false
 
-    override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+    override fun write(b: Int): Unit = write(byteArrayOf(b.toByte()), 0, 1)
 
     override fun write(
         b: ByteArray,
@@ -56,7 +60,7 @@ class StdoutCapture(
     }
 
     /** The output captured so far. */
-    fun snapshot(): CapturedStdout {
+    public fun snapshot(): CapturedStdout {
         val (bytes, cut) = synchronized(lock) { buffer.toByteArray() to truncated }
         return CapturedStdout(String(bytes, Charsets.UTF_8), cut)
     }

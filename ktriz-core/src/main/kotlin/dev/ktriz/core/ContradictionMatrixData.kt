@@ -17,22 +17,22 @@ import java.io.Reader
  * for the sourcing, reconciliation method, and known anomalies of the bundled classical
  * matrix.
  */
-class ContradictionMatrixData private constructor(
+public class ContradictionMatrixData private constructor(
     private val cells: Map<Pair<Int, Int>, List<InventivePrinciple>>,
     /** Human-readable origin of this data, surfaced for attribution/audit. */
-    val provenance: String,
+    public val provenance: String,
 ) {
     /**
      * Deterministic, pure lookup. An empty list means "this matrix holds no cell for this
      * pair" -- a legitimate result, never an error.
      */
-    fun lookup(contradiction: Contradiction): List<InventivePrinciple> =
+    public fun lookup(contradiction: Contradiction): List<InventivePrinciple> =
         cells[contradiction.improving.id to contradiction.worsening.id].orEmpty()
 
     /** Number of populated cells. */
-    val populatedCellCount: Int get() = cells.size
+    public val populatedCellCount: Int get() = cells.size
 
-    companion object {
+    public companion object {
         private const val MIN_PARAMETER_ID = 1
         private const val MAX_PARAMETER_ID = 39
         private const val MIN_PRINCIPLE_ID = 1
@@ -73,7 +73,7 @@ class ContradictionMatrixData private constructor(
          *  one cell's principle list, or a duplicate `(improving, worsening)` key across the
          *  whole file.
          */
-        fun parse(
+        public fun parse(
             source: Reader,
             provenance: String,
         ): ContradictionMatrixData {

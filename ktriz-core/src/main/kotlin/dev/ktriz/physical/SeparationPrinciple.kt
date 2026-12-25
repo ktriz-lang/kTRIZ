@@ -20,10 +20,10 @@ package dev.ktriz.physical
  * source gave per-separation principle lists, so the two-independent-sources rule could not be
  * met; see the provenance document. Bundling none is deliberate, not an omission.
  */
-enum class SeparationPrinciple(
-    val id: Int,
-    val labelEn: String,
-    val labelDe: String,
+public enum class SeparationPrinciple(
+    public val id: Int,
+    public val labelEn: String,
+    public val labelDe: String,
 ) {
     IN_SPACE(1, "Separation in space", "Trennung im Raum"),
     IN_TIME(2, "Separation in time", "Trennung in der Zeit"),
@@ -39,9 +39,9 @@ enum class SeparationPrinciple(
     ),
     ;
 
-    companion object {
+    public companion object {
         /** @throws IllegalStateException if [id] is outside 1..4. */
-        fun ofId(id: Int): SeparationPrinciple =
+        public fun ofId(id: Int): SeparationPrinciple =
             entries.firstOrNull { it.id == id }
                 ?: error("No SeparationPrinciple with id $id; valid ids are 1..${entries.size}.")
     }

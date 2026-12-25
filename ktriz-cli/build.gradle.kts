@@ -6,6 +6,7 @@ plugins {
 
 kotlin {
     jvmToolchain(21)
+    compilerOptions { optIn.add("dev.ktriz.KtrizInternalApi") }
 }
 
 application {

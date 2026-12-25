@@ -7,10 +7,10 @@ import dev.ktriz.function.requireModelText
 
 /** Maximum length of [PhysicalContradiction.property], [PhysicalContradiction.state] and
  *  [PhysicalContradiction.oppositeState]; the same limit as [MAX_MODEL_TEXT_LENGTH]. */
-const val MAX_PHYSICAL_TEXT_LENGTH = MAX_MODEL_TEXT_LENGTH
+public const val MAX_PHYSICAL_TEXT_LENGTH: Int = MAX_MODEL_TEXT_LENGTH
 
 /** Maximum length of the optional because-texts (below the MCP module's 512 string cap). */
-const val MAX_PHYSICAL_REASON_LENGTH = 500
+public const val MAX_PHYSICAL_REASON_LENGTH: Int = 500
 
 private const val ECHO_LIMIT = 64
 
@@ -40,7 +40,7 @@ private fun String.echo(): String = if (length <= ECHO_LIMIT) this else take(ECH
  * @throws IllegalArgumentException if a text is blank or too long, or if [state] and
  * [oppositeState] are the same.
  */
-data class PhysicalContradiction(
+public data class PhysicalContradiction(
     val element: Component,
     val property: String,
     val state: String,
@@ -87,7 +87,7 @@ data class PhysicalContradiction(
  * @throws IllegalArgumentException see [PhysicalContradiction].
  */
 @Suppress("UNUSED_PARAMETER")
-fun physicalContradiction(
+public fun physicalContradiction(
     vararg useNamedArguments: NamedArgumentsOnly,
     element: String,
     property: String,

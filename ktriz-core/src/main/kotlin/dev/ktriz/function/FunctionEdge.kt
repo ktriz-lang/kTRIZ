@@ -11,7 +11,7 @@ package dev.ktriz.function
  * @throws IllegalArgumentException if [verb] is blank or longer than [MAX_MODEL_TEXT_LENGTH]
  * characters.
  */
-data class FunctionEdge(
+public data class FunctionEdge(
     val from: Component,
     val to: Component,
     val quality: FunctionQuality,

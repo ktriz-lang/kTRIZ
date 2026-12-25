@@ -29,8 +29,8 @@ private const val TOOL_NAME = "build_function_model"
 // MAX_NAME_LENGTH, requireBoundedName, requireNonBlank, and String.kotlinStringLiteral() live in
 // ToolSupport.kt -- shared across every tool in this package, not duplicated per file.
 
-const val MAX_COMPONENTS = 200
-const val MAX_EDGES = 500
+internal const val MAX_COMPONENTS = 200
+internal const val MAX_EDGES = 500
 
 private val VALID_QUALITIES = FunctionQuality.entries.joinToString(", ") { it.name }
 
@@ -259,7 +259,7 @@ internal fun parseFunctionModelArguments(
 }
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun buildFunctionModelHandler(arguments: JsonObject?): CallToolResult =
+internal fun buildFunctionModelHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val model = parseFunctionModelArguments(arguments)
 
@@ -291,7 +291,7 @@ fun buildFunctionModelHandler(arguments: JsonObject?): CallToolResult =
         )
     }
 
-fun registerBuildFunctionModelTool(server: Server) {
+internal fun registerBuildFunctionModelTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

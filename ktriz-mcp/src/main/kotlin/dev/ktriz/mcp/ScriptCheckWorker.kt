@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.script.KtrizCheckOutcome
 import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.ScriptDiagnosticView
@@ -20,7 +21,8 @@ private const val MAX_INPUT_BYTES = MAX_CHECK_SOURCE_CHARS * 3
  * Child process of `check_script` (see [guardedCheck]): reads one script from stdin, compiles it
  * **without running it** and writes one JSON document to stdout.
  */
-fun main() {
+@KtrizInternalApi
+public fun main() {
     // First: stdout carries the result only.
     val out: PrintStream = System.out
     System.setOut(System.err)

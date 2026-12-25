@@ -43,7 +43,7 @@ package dev.ktriz.core
  * starts the JVM; it is never derived from network input, a config file parsed from
  * untrusted data, or any per-request value.
  */
-object ContradictionMatrix {
+public object ContradictionMatrix {
     private val resolved: ContradictionMatrixSource.Resolved by lazy { ContradictionMatrixSource.resolve() }
 
     /**
@@ -52,32 +52,27 @@ object ContradictionMatrix {
      * recommendation" result, never an error. Contrast with an invented parameter, which
      * does not compile in the first place.
      */
-    fun lookup(contradiction: Contradiction): List<InventivePrinciple> = resolved.data.lookup(contradiction)
+    public fun lookup(contradiction: Contradiction): List<InventivePrinciple> = resolved.data.lookup(contradiction)
 
     /**
      * Number of populated cells (1248 in the bundled classical matrix; a different count if
-     * `ktriz.matrix.file` is set). Exposed so tests can pin the data boundary.
-     *
-     * Deliberately `public`, not `internal`: `ktriz-tests` is a separate Gradle module/Kotlin
-     * compilation unit from `ktriz-core` (a project dependency does not grant `internal`
-     * visibility across module boundaries), so an `internal` declaration here would make the
-     * boundary test in `ktriz-tests` fail to compile rather than fail to pass.
+     * `ktriz.matrix.file` is set). Also read by the MCP server at start-up, to load the matrix early.
      */
-    val populatedCellCount: Int get() = resolved.data.populatedCellCount
+    public val populatedCellCount: Int get() = resolved.data.populatedCellCount
 
     /** Origin of the loaded data, for attribution/audit. See `docs/matrix-provenance.adoc`. */
-    val provenance: String get() = resolved.data.provenance
+    public val provenance: String get() = resolved.data.provenance
 
     /**
      * Whether [lookup]/[populatedCellCount]/[provenance] currently serve the bundled
      * classical matrix or an operator-supplied external file. See
      * [ContradictionMatrixSource.Origin].
      */
-    val origin: ContradictionMatrixSource.Origin get() = resolved.origin
+    public val origin: ContradictionMatrixSource.Origin get() = resolved.origin
 }
 
 /** Ergonomic extension so call sites read fluently: `problem.resolve()`. */
-fun Contradiction.resolve(): List<InventivePrinciple> = ContradictionMatrix.lookup(this)
+public fun Contradiction.resolve(): List<InventivePrinciple> = ContradictionMatrix.lookup(this)
 
 /**
  * Resolves against an explicitly held [matrix] instead of [ContradictionMatrix]'s
@@ -86,4 +81,4 @@ fun Contradiction.resolve(): List<InventivePrinciple> = ContradictionMatrix.look
  * no-argument [resolve]. No overload ambiguity with the no-argument variant: the parameter
  * is mandatory here.
  */
-fun Contradiction.resolve(matrix: ContradictionMatrixData): List<InventivePrinciple> = matrix.lookup(this)
+public fun Contradiction.resolve(matrix: ContradictionMatrixData): List<InventivePrinciple> = matrix.lookup(this)

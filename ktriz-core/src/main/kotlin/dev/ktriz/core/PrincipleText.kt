@@ -3,8 +3,8 @@ package dev.ktriz.core
 import java.nio.charset.StandardCharsets
 
 /** Languages the principle descriptions exist in. */
-enum class TextLanguage(
-    val code: String,
+public enum class TextLanguage(
+    public val code: String,
 ) {
     EN("en"),
     DE("de"),
@@ -14,7 +14,7 @@ enum class TextLanguage(
  * What an [InventivePrinciple] means: a one-line [summary], the [actions] (sub-principles) and
  * technical [examples]. All texts are original wording written for kTRIZ.
  */
-data class PrincipleText(
+public data class PrincipleText(
     val summary: String,
     val actions: List<String>,
     val examples: List<String>,
@@ -27,7 +27,7 @@ data class PrincipleText(
  * field (`summary` exactly once, `do` 1 to 5 times, `example` 1 to 2 times). Lines starting with
  * `#` and blank lines are ignored.
  */
-object InventivePrincipleTexts {
+internal object InventivePrincipleTexts {
     const val MAX_SUMMARY_LENGTH: Int = 120
     const val MAX_LINE_LENGTH: Int = 220
 
@@ -54,8 +54,7 @@ object InventivePrincipleTexts {
     }
 
     /**
-     * Parses a description source; [origin] names it in error messages. Public because
-     * `ktriz-tests` is a separate module.
+     * Parses a description source; [origin] names it in error messages.
      *
      * @throws IllegalStateException if the source breaks the format or does not describe each of
      *   the 40 principles exactly once; the message names [origin] and the line.
@@ -163,11 +162,11 @@ object InventivePrincipleTexts {
 }
 
 /** The description of this principle; English unless [language] says otherwise. */
-fun InventivePrinciple.text(language: TextLanguage = TextLanguage.EN): PrincipleText =
+public fun InventivePrinciple.text(language: TextLanguage = TextLanguage.EN): PrincipleText =
     InventivePrincipleTexts.of(this, language)
 
 /** [InventivePrinciple.labelEn] or [InventivePrinciple.labelDe]. */
-fun InventivePrinciple.label(language: TextLanguage): String =
+public fun InventivePrinciple.label(language: TextLanguage): String =
     when (language) {
         TextLanguage.EN -> labelEn
         TextLanguage.DE -> labelDe

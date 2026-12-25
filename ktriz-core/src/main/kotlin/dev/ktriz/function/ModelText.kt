@@ -1,7 +1,7 @@
 package dev.ktriz.function
 
 /** Maximum length of a component name, an edge verb and the other short texts of a model. */
-const val MAX_MODEL_TEXT_LENGTH: Int = 200
+public const val MAX_MODEL_TEXT_LENGTH: Int = 200
 
 private const val ECHO_LIMIT = 64
 

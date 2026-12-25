@@ -9,6 +9,7 @@ plugins {
 // toolchain, no per-module JDK fragmentation.
 kotlin {
     jvmToolchain(21)
+    compilerOptions { optIn.add("dev.ktriz.KtrizInternalApi") }
 }
 
 application {
@@ -83,4 +84,19 @@ dependencies {
     // SLF4J backend only for the standalone application distribution (see launcherLogging above),
     // never in the published POM: a library must not force a backend on its consumers.
     launcherLogging(libs.slf4j.simple)
+
+    testImplementation(libs.kotest.runner.junit5)
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.mcp.kotlin.sdk.client)
+    testImplementation(libs.mcp.kotlin.sdk.testing) // ChannelTransport
+    testRuntimeOnly(libs.slf4j.simple) // for the logging test
+}
+
+// Configuration-cache safe: a plain string, no Project capture inside the task configuration.
+val expectedVersion = project.version.toString()
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    systemProperty("java.awt.headless", "true")
+    systemProperty("ktriz.expected.version", expectedVersion)
 }

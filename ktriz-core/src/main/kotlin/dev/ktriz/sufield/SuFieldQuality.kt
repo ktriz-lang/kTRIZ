@@ -14,7 +14,7 @@ package dev.ktriz.sufield
  * [FieldType] -- there is no external matrix or lookup table indexed by these values (yet),
  * so no id/label carrying is needed for V1.
  */
-enum class SuFieldQuality {
+public enum class SuFieldQuality {
     /**
      * A complete S1-S2-Field triangle exists and the effect S2 (tool) has on S1 (object)
      * through the field is right-sized.

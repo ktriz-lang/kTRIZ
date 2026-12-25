@@ -21,7 +21,7 @@ private const val MAPPING_NOTE =
         "available source gave such lists, so the two-independent-sources rule was not met."
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listSeparationPrinciplesHandler(
+internal fun listSeparationPrinciplesHandler(
     @Suppress("UNUSED_PARAMETER") arguments: JsonObject?,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
@@ -40,7 +40,7 @@ fun listSeparationPrinciplesHandler(
         )
     }
 
-fun registerListSeparationPrinciplesTool(server: Server) {
+internal fun registerListSeparationPrinciplesTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

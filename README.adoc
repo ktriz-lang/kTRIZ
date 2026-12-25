@@ -222,7 +222,7 @@ loop actually consumes, not just the raw compiler text.
 | MCP server exposing the DSL to LLM agents as tools over stdio. Depends on `ktriz-core`, `ktriz-script` (brings the Kotlin compiler, for `check_script`), `ktriz-json` and `ktriz-render-kuml` (pulls ELK/EMF/Guava transitively; runs headless); also reachable via `ktriz mcp` in `ktriz-cli` (see link:docs/mcp-server.adoc#mcp[MCP server]).
 
 | `ktriz-tests`
-| Kotest test suite for `ktriz-core`, `ktriz-json`, `ktriz-script`, `ktriz-render-kuml`, `ktriz-mcp`, and `ktriz-cli`.
+| Cross-module Kotest tests (CLI, scripting, documentation examples, JSON, rendering). Unit tests of `ktriz-core`, `ktriz-mcp` and `ktriz-render-kuml` live in those modules.
 |===
 
 [#building]

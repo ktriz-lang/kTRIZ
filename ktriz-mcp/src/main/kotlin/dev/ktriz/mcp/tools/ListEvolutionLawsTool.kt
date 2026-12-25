@@ -21,7 +21,7 @@ private const val SCOPE_NOTE =
         "or TESE trends are modelled. Labels are English only."
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listEvolutionLawsHandler(
+internal fun listEvolutionLawsHandler(
     @Suppress("UNUSED_PARAMETER") arguments: JsonObject?,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
@@ -41,7 +41,7 @@ fun listEvolutionLawsHandler(
         )
     }
 
-fun registerListEvolutionLawsTool(server: Server) {
+internal fun registerListEvolutionLawsTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

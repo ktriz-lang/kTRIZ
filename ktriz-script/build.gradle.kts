@@ -6,6 +6,7 @@ plugins {
 // JDK 21, nicht 25: kTRIZ wird als Endnutzer-CLI verteilt (CLAUDE.md, JDK-Versions-Policy).
 kotlin {
     jvmToolchain(21)
+    compilerOptions { optIn.add("dev.ktriz.KtrizInternalApi") }
 }
 
 dependencies {

@@ -1,12 +1,5 @@
-package dev.ktriz.tests
+package dev.ktriz.core
 
-import dev.ktriz.core.InventivePrinciple
-import dev.ktriz.core.InventivePrincipleTexts
-import dev.ktriz.core.TextLanguage
-import dev.ktriz.core.label
-import dev.ktriz.core.text
-import dev.ktriz.script.KtrizScriptHost
-import dev.ktriz.script.KtrizScriptOutcome
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeUnique
@@ -75,12 +68,6 @@ class InventivePrincipleTextTest :
             val german = bundledSource(TextLanguage.DE)
             listOf("ä", "ö", "ü", "ß").forEach { german shouldContain it }
             GENDER_FORMS.containsMatchIn(german) shouldBe false
-        }
-
-        "a script can read a description" {
-            val outcome = KtrizScriptHost.evalSource("InventivePrinciple.SEGMENTATION.text(TextLanguage.DE).summary")
-            (outcome as KtrizScriptOutcome.Success).returnValue shouldBe
-                InventivePrinciple.SEGMENTATION.text(TextLanguage.DE).summary
         }
 
         "a well-formed source parses, also with CRLF line ends and a byte order mark" {

@@ -6,26 +6,26 @@ import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.sufield.SuField
 
 /** One of the four kTRIZ models the `ktriz-model` JSON format can carry. */
-sealed interface ModelDocument {
-    data class OfContradiction(
+public sealed interface ModelDocument {
+    public data class OfContradiction(
         val value: Contradiction,
     ) : ModelDocument
 
-    data class OfPhysicalContradiction(
+    public data class OfPhysicalContradiction(
         val value: PhysicalContradiction,
     ) : ModelDocument
 
-    data class OfFunctionModel(
+    public data class OfFunctionModel(
         val value: FunctionModel,
     ) : ModelDocument
 
-    data class OfSuField(
+    public data class OfSuField(
         val value: SuField,
     ) : ModelDocument
 
-    companion object {
+    public companion object {
         /** The document of [value], or `null` if it is none of the four kinds. */
-        fun of(value: Any?): ModelDocument? =
+        public fun of(value: Any?): ModelDocument? =
             when (value) {
                 is Contradiction -> OfContradiction(value)
                 is PhysicalContradiction -> OfPhysicalContradiction(value)
@@ -40,8 +40,8 @@ sealed interface ModelDocument {
  * A model document that cannot be read or written. [path] names the place, e.g. `edges[3].verb`
  * (`$` for the document as a whole). The message echoes at most 64 characters of a value.
  */
-class ModelFormatException(
-    val path: String,
+public class ModelFormatException internal constructor(
+    public val path: String,
     message: String,
 ) : IllegalArgumentException(message)
 

@@ -1,13 +1,7 @@
-package dev.ktriz.tests
+package dev.ktriz.core
 
-import dev.ktriz.core.ContradictionMatrix
-import dev.ktriz.core.ContradictionMatrixSource
-import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.EngineeringParameter.STRENGTH
 import dev.ktriz.core.EngineeringParameter.WEIGHT_OF_MOVING_OBJECT
-import dev.ktriz.core.InventivePrinciple
-import dev.ktriz.core.contradiction
-import dev.ktriz.core.resolve
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe

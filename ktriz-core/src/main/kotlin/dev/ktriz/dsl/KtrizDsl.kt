@@ -12,4 +12,4 @@ package dev.ktriz.dsl
  * candidate), it belongs here too rather than minting a competing `@DslMarker`.
  */
 @DslMarker
-annotation class KtrizDsl
+public annotation class KtrizDsl

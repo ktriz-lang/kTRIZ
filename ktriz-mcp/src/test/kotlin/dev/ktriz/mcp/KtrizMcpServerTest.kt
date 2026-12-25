@@ -1,8 +1,5 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
-import dev.ktriz.mcp.KTRIZ_MCP_VERSION
-import dev.ktriz.mcp.buildServer
-import dev.ktriz.mcp.runSession
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe

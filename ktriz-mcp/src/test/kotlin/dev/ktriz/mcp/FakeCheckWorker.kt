@@ -1,4 +1,4 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
 import java.io.File
 import kotlin.system.exitProcess

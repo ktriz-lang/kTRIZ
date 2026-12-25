@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.sufield.StandardSolution
@@ -16,13 +17,13 @@ import kotlinx.serialization.json.put
  * Max. length of a single string argument. 512, not kSTEP's 4096: the longest legitimate input
  * in this module is a parameter/component/verb name (well under 60 characters in practice).
  */
-const val MAX_STRING_FIELD_LENGTH = 512
+internal const val MAX_STRING_FIELD_LENGTH = 512
 
 /** Max. characters of a caller-supplied value ever echoed back into a response or a log line. */
-const val MAX_ECHOED_VALUE_LENGTH = 64
+internal const val MAX_ECHOED_VALUE_LENGTH = 64
 
 /** Max. number of "did you mean" suggestions returned in an `unknown_parameter` error. */
-const val MAX_SUGGESTIONS = 5
+internal const val MAX_SUGGESTIONS = 5
 
 private val logger = ktrizMcpLogger {}
 
@@ -32,7 +33,7 @@ private val logger = ktrizMcpLogger {}
  * the one place this module hand-writes a caller-facing message instead of forwarding a raw
  * exception message.
  */
-class ToolInputException(
+internal class ToolInputException(
     message: String,
 ) : RuntimeException(message)
 
@@ -41,13 +42,14 @@ class ToolInputException(
  * Every value this module echoes back into a response or a log line goes through this first --
  * without it, an attacker-controlled oversized string would be amplified back out verbatim.
  */
-fun echoSafe(value: String): String {
+@KtrizInternalApi
+public fun echoSafe(value: String): String {
     if (value.length <= MAX_ECHOED_VALUE_LENGTH) return value
     return value.take(MAX_ECHOED_VALUE_LENGTH) + "..."
 }
 
 /** @throws ToolInputException if [value] exceeds [MAX_STRING_FIELD_LENGTH]. */
-fun requireBoundedString(
+internal fun requireBoundedString(
     field: String,
     value: String,
 ) {
@@ -71,7 +73,7 @@ fun requireBoundedString(
  * (which *is* `suspend`, per the SDK's `Server.addTool` signature) simply calls into a handler
  * built on top of this function.
  */
-fun mcpToolCall(
+internal fun mcpToolCall(
     toolName: String,
     block: () -> CallToolResult,
 ): CallToolResult {
@@ -120,7 +122,7 @@ private fun logToolOutcome(
     }
 }
 
-fun malformedInputError(
+internal fun malformedInputError(
     toolName: String,
     message: String,
 ): CallToolResult =
@@ -142,7 +144,7 @@ fun malformedInputError(
  * exception message in this module): it is authored in `ktriz-core`, not derived from a stack
  * trace, and does not embed caller input beyond the model's own public labels.
  */
-fun selfContradictionError(message: String?): CallToolResult =
+internal fun selfContradictionError(message: String?): CallToolResult =
     CallToolResult(
         content = listOf(TextContent(text = message ?: "A parameter cannot contradict itself.")),
         isError = true,
@@ -153,7 +155,7 @@ fun selfContradictionError(message: String?): CallToolResult =
             },
     )
 
-fun internalError(exceptionClassName: String?): CallToolResult =
+internal fun internalError(exceptionClassName: String?): CallToolResult =
     CallToolResult(
         content =
             listOf(
@@ -177,7 +179,7 @@ fun internalError(exceptionClassName: String?): CallToolResult =
  * top-level `errorKind` is the first problem's kind, for callers that only branch on that field;
  * the full detail lives in the `errors` array.
  */
-fun parameterResolutionErrors(
+internal fun parameterResolutionErrors(
     toolName: String,
     problems: List<ParameterResolution>,
 ): CallToolResult {
@@ -244,7 +246,7 @@ private fun ParameterResolution.toErrorJson() =
         is ParameterResolution.Resolved -> error("Resolved is not a problem")
     }
 
-fun renderTimeoutError(
+internal fun renderTimeoutError(
     toolName: String,
     timeoutMs: Long,
 ): CallToolResult =
@@ -253,13 +255,13 @@ fun renderTimeoutError(
         message = "Tool '$toolName' did not finish rendering within ${timeoutMs}ms; try a smaller model.",
     )
 
-fun renderBusyError(toolName: String): CallToolResult =
+internal fun renderBusyError(toolName: String): CallToolResult =
     structuredError(
         kind = "render_busy",
         message = "Tool '$toolName' is busy: the maximum number of concurrent renders is in use; retry shortly.",
     )
 
-fun renderOutputTooLargeError(
+internal fun renderOutputTooLargeError(
     toolName: String,
     limit: Int,
 ): CallToolResult =
@@ -268,7 +270,7 @@ fun renderOutputTooLargeError(
         message = "Tool '$toolName' produced an SVG larger than $limit characters; try a smaller model.",
     )
 
-fun checkTimeoutError(
+internal fun checkTimeoutError(
     toolName: String,
     timeoutMs: Long,
 ): CallToolResult =
@@ -277,14 +279,14 @@ fun checkTimeoutError(
         message = "Tool '$toolName' did not finish compiling within ${timeoutMs}ms; try a smaller script.",
     )
 
-fun checkBusyError(toolName: String): CallToolResult =
+internal fun checkBusyError(toolName: String): CallToolResult =
     structuredError(
         kind = "check_busy",
         message = "Tool '$toolName' is busy: the maximum number of concurrent checks is in use; retry shortly.",
     )
 
 /** [reason] must be a fixed text of kTRIZ, never a raw compiler or process message. */
-fun checkFailedError(
+internal fun checkFailedError(
     toolName: String,
     reason: String,
 ): CallToolResult =
@@ -293,7 +295,7 @@ fun checkFailedError(
         message = "Tool '$toolName' could not check the script: $reason.",
     )
 
-fun unknownPrincipleError(
+internal fun unknownPrincipleError(
     rawValue: String,
     suggestions: List<InventivePrinciple>,
 ): CallToolResult {
@@ -322,7 +324,7 @@ fun unknownPrincipleError(
     )
 }
 
-fun unknownStandardSolutionError(rawCode: String): CallToolResult =
+internal fun unknownStandardSolutionError(rawCode: String): CallToolResult =
     CallToolResult(
         content =
             listOf(

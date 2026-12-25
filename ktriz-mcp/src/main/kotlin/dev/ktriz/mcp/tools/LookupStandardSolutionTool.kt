@@ -74,7 +74,7 @@ private fun resolveClass(element: JsonElement): StandardSolutionClass {
  * embed the raw caller value. Lookup is `entries.firstOrNull`, and unknown values are reported
  * through [echoSafe].
  */
-fun lookupStandardSolutionHandler(arguments: JsonObject?): CallToolResult =
+internal fun lookupStandardSolutionHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val codeElement = arguments?.get("code")?.takeUnless { it is JsonNull }
         val classElement = arguments?.get("standardClass")?.takeUnless { it is JsonNull }
@@ -116,7 +116,7 @@ fun lookupStandardSolutionHandler(arguments: JsonObject?): CallToolResult =
         )
     }
 
-fun registerLookupStandardSolutionTool(server: Server) {
+internal fun registerLookupStandardSolutionTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

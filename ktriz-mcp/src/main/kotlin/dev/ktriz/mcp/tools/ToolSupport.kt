@@ -19,7 +19,7 @@ import kotlinx.serialization.json.putJsonArray
 /** The core's [MAX_MODEL_TEXT_LENGTH] under this package's name; well under
  *  [dev.ktriz.mcp.MAX_STRING_FIELD_LENGTH]. The tools check it themselves before building a model,
  *  so that a caller gets a `malformed_input` naming the field. */
-const val MAX_NAME_LENGTH = MAX_MODEL_TEXT_LENGTH
+internal const val MAX_NAME_LENGTH = MAX_MODEL_TEXT_LENGTH
 
 /** @throws ToolInputException if [value] exceeds [MAX_NAME_LENGTH]. */
 internal fun requireBoundedName(

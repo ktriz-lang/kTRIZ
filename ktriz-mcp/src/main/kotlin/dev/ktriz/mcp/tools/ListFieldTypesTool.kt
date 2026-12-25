@@ -17,7 +17,7 @@ private const val TOOL_NAME = "list_field_types"
 private val INPUT_SCHEMA = ToolSchema(required = emptyList())
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listFieldTypesHandler(
+internal fun listFieldTypesHandler(
     @Suppress("UNUSED_PARAMETER") arguments: JsonObject?,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
@@ -36,7 +36,7 @@ fun listFieldTypesHandler(
         )
     }
 
-fun registerListFieldTypesTool(server: Server) {
+internal fun registerListFieldTypesTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

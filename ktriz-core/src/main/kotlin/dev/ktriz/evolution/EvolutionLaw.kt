@@ -22,11 +22,11 @@ import dev.ktriz.evolution.EvolutionLawGroup.STATICS
  *
  * The enum symbols appear in MCP results and are therefore API.
  */
-enum class EvolutionLaw(
-    val id: Int,
-    val labelEn: String,
-    val group: EvolutionLawGroup,
-    val description: String,
+public enum class EvolutionLaw(
+    public val id: Int,
+    public val labelEn: String,
+    public val group: EvolutionLawGroup,
+    public val description: String,
 ) {
     COMPLETENESS_OF_PARTS(
         1,
@@ -86,9 +86,9 @@ enum class EvolutionLaw(
     ),
     ;
 
-    companion object {
+    public companion object {
         /** @throws IllegalStateException if [id] is outside 1..8. */
-        fun ofId(id: Int): EvolutionLaw =
+        public fun ofId(id: Int): EvolutionLaw =
             entries.firstOrNull { it.id == id }
                 ?: error("No EvolutionLaw with id $id; valid ids are 1..${entries.size}.")
     }

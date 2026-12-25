@@ -67,9 +67,9 @@ private val logger = KotlinLogging.logger {}
  * from network input, a config file parsed from untrusted data, or any per-request value --
  * the same threat model kSTEP's `OcctNativeLibrary` documents for its own override property.
  */
-object ContradictionMatrixSource {
+public object ContradictionMatrixSource {
     /** Where the currently loaded [ContradictionMatrixData] came from. */
-    enum class Origin {
+    public enum class Origin {
         /** The classical matrix bundled with kTRIZ (`BUNDLED_RESOURCE_NAME`). */
         BUNDLED_CLASSICAL,
 
@@ -78,7 +78,7 @@ object ContradictionMatrixSource {
     }
 
     /** The outcome of [resolve]: the parsed data, plus which [Origin] it came from. */
-    data class Resolved(
+    internal data class Resolved(
         val data: ContradictionMatrixData,
         val origin: Origin,
     )
@@ -88,7 +88,7 @@ object ContradictionMatrixSource {
      * [ContradictionMatrix]'s data source process-wide. See the class KDoc for the full
      * mechanism and its deliberate limits.
      */
-    const val OVERRIDE_PROPERTY: String = "ktriz.matrix.file"
+    public const val OVERRIDE_PROPERTY: String = "ktriz.matrix.file"
 
     /**
      * Maximum size of a matrix file [fromFile] will read, in bytes. The bundled classical
@@ -97,13 +97,13 @@ object ContradictionMatrixSource {
      * against a misconfigured or hostile override path (a DoS concern, not a trust boundary --
      * see [fromFile]'s gate step 6).
      */
-    const val MAX_MATRIX_BYTES: Long = 4L * 1024 * 1024
+    public const val MAX_MATRIX_BYTES: Long = 4L * 1024 * 1024
 
     /** Classpath resource name of the bundled classical matrix, next to [ContradictionMatrix]. */
-    const val BUNDLED_RESOURCE_NAME: String = "contradiction-matrix-1971.csv"
+    internal const val BUNDLED_RESOURCE_NAME: String = "contradiction-matrix-1971.csv"
 
     /** Provenance note attached to the bundled classical matrix. */
-    const val BUNDLED_PROVENANCE: String =
+    internal const val BUNDLED_PROVENANCE: String =
         "Classical Altshuller 39x39 matrix, kTRIZ in-house reconciliation of four transcriptions " +
             "(at most three independent), 2026-09-02; see docs/matrix-provenance.adoc"
 
@@ -128,14 +128,11 @@ object ContradictionMatrixSource {
      * any number of times from any number of tests without affecting
      * [ContradictionMatrix]'s own lazily-cached singleton, which calls this exactly once.
      *
-     * Deliberately `public`, not `internal`: `ktriz-tests` is a separate Gradle
-     * module/Kotlin compilation unit from `ktriz-core` (a project dependency does not grant
-     * `internal` visibility across module boundaries, mirroring [ContradictionMatrix]'s own
-     * `populatedCellCount` visibility note), and every property-override test must call this
-     * function directly rather than touching [ContradictionMatrix]'s `by lazy` singleton --
-     * which, once initialised anywhere in the same JVM, is frozen for the rest of the process.
+     * Its tests live in this module and call it directly rather than touching
+     * [ContradictionMatrix]'s `by lazy` singleton, which, once initialised anywhere in the same
+     * JVM, is frozen for the rest of the process.
      */
-    fun resolve(): Resolved {
+    internal fun resolve(): Resolved {
         val overridePath = System.getProperty(OVERRIDE_PROPERTY)
         if (overridePath.isNullOrBlank()) {
             return Resolved(data = bundled(), origin = Origin.BUNDLED_CLASSICAL)
@@ -163,7 +160,7 @@ object ContradictionMatrixSource {
     }
 
     /** Always the bundled classical matrix, regardless of [OVERRIDE_PROPERTY]. */
-    fun bundled(): ContradictionMatrixData {
+    public fun bundled(): ContradictionMatrixData {
         val stream =
             ContradictionMatrixSource::class.java.getResourceAsStream(BUNDLED_RESOURCE_NAME)
                 ?: error(
@@ -223,7 +220,7 @@ object ContradictionMatrixSource {
      * @throws IllegalStateException if any gate step fails, or if [ContradictionMatrixData.parse]
      *   rejects the file's content.
      */
-    fun fromFile(
+    public fun fromFile(
         path: Path,
         provenance: String? = null,
     ): ContradictionMatrixData {

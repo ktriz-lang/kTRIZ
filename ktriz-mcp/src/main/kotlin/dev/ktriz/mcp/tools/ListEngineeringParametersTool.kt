@@ -17,7 +17,7 @@ private const val TOOL_NAME = "list_engineering_parameters"
 private val INPUT_SCHEMA = ToolSchema(required = emptyList())
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun listEngineeringParametersHandler(
+internal fun listEngineeringParametersHandler(
     @Suppress("UNUSED_PARAMETER") arguments: JsonObject?,
 ): CallToolResult =
     mcpToolCall(TOOL_NAME) {
@@ -36,7 +36,7 @@ fun listEngineeringParametersHandler(
         )
     }
 
-fun registerListEngineeringParametersTool(server: Server) {
+internal fun registerListEngineeringParametersTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

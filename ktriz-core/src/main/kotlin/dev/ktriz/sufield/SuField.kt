@@ -4,8 +4,8 @@ import dev.ktriz.dsl.NamedArgumentsOnly
 import dev.ktriz.function.Component
 
 /** The judgement of a complete triangle. */
-enum class ActionQuality(
-    val quality: SuFieldQuality,
+public enum class ActionQuality(
+    public val quality: SuFieldQuality,
 ) {
     COMPLETE(SuFieldQuality.COMPLETE),
     INSUFFICIENT(SuFieldQuality.INSUFFICIENT),
@@ -35,14 +35,14 @@ enum class ActionQuality(
  * Kotlin code uses the DSL functions [suField] and [incompleteSuField]; untyped input (JSON,
  * MCP) goes through [SuField.of].
  */
-sealed class SuField {
-    abstract val s1: Component
-    abstract val s2: Component?
-    abstract val field: FieldType?
-    abstract val quality: SuFieldQuality
+public sealed class SuField {
+    public abstract val s1: Component
+    public abstract val s2: Component?
+    public abstract val field: FieldType?
+    public abstract val quality: SuFieldQuality
 
     /** A complete S1-S2-Field triangle with a judged action. */
-    data class Complete(
+    public data class Complete(
         override val s1: Component,
         override val s2: Component,
         override val field: FieldType,
@@ -52,12 +52,12 @@ sealed class SuField {
     }
 
     /** A structurally incomplete triangle: S2 or the field (or both) is missing. */
-    sealed class Incomplete : SuField() {
+    public sealed class Incomplete : SuField() {
         override val quality: SuFieldQuality get() = SuFieldQuality.INCOMPLETE
     }
 
     /** Only the object substance S1 is known. */
-    data class ObjectOnly(
+    public data class ObjectOnly(
         override val s1: Component,
     ) : Incomplete() {
         override val s2: Component? get() = null
@@ -65,7 +65,7 @@ sealed class SuField {
     }
 
     /** Both substances are known, the field is not. */
-    data class WithoutField(
+    public data class WithoutField(
         override val s1: Component,
         override val s2: Component,
     ) : Incomplete() {
@@ -73,20 +73,20 @@ sealed class SuField {
     }
 
     /** The object substance and the field are known, the second substance is not. */
-    data class WithoutSecondSubstance(
+    public data class WithoutSecondSubstance(
         override val s1: Component,
         override val field: FieldType,
     ) : Incomplete() {
         override val s2: Component? get() = null
     }
 
-    companion object {
+    public companion object {
         /**
          * For untyped input (JSON, MCP).
          *
          * @throws IllegalArgumentException on a quality/s2/field mismatch.
          */
-        fun of(
+        public fun of(
             s1: Component,
             s2: Component?,
             field: FieldType?,
@@ -134,7 +134,7 @@ sealed class SuField {
  * @throws IllegalArgumentException if a substance name breaks the model text rule.
  */
 @Suppress("UNUSED_PARAMETER")
-fun suField(
+public fun suField(
     vararg useNamedArguments: NamedArgumentsOnly,
     s1: String,
     s2: String,
@@ -144,14 +144,14 @@ fun suField(
 
 /** An incomplete triangle of which only S1 is known. */
 @Suppress("UNUSED_PARAMETER")
-fun incompleteSuField(
+public fun incompleteSuField(
     vararg useNamedArguments: NamedArgumentsOnly,
     s1: String,
 ): SuField = SuField.ObjectOnly(Component(s1))
 
 /** An incomplete triangle without a field. */
 @Suppress("UNUSED_PARAMETER")
-fun incompleteSuField(
+public fun incompleteSuField(
     vararg useNamedArguments: NamedArgumentsOnly,
     s1: String,
     s2: String,
@@ -159,7 +159,7 @@ fun incompleteSuField(
 
 /** An incomplete triangle without a second substance. */
 @Suppress("UNUSED_PARAMETER")
-fun incompleteSuField(
+public fun incompleteSuField(
     vararg useNamedArguments: NamedArgumentsOnly,
     s1: String,
     field: FieldType,

@@ -48,7 +48,7 @@ private val INPUT_SCHEMA =
     )
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
+internal fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val language = parseLanguage(arguments)
         // Both fields are resolved before either error is reported (OF-5): a caller who gets
@@ -134,7 +134,7 @@ private fun principleWithRank(
         }
     }
 
-fun registerResolveContradictionTool(server: Server) {
+internal fun registerResolveContradictionTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

@@ -1,18 +1,20 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.InventivePrinciple
 
 /** The outcome of resolving free text against [InventivePrinciple]; shared by the CLI and MCP. */
-sealed interface PrincipleResolution {
-    data class Resolved(
+@KtrizInternalApi
+public sealed interface PrincipleResolution {
+    public data class Resolved(
         val principle: InventivePrinciple,
     ) : PrincipleResolution
 
-    data class Malformed(
+    public data class Malformed(
         val reason: String,
     ) : PrincipleResolution
 
-    data class Unknown(
+    public data class Unknown(
         val rawValue: String,
         val suggestions: List<InventivePrinciple>,
     ) : PrincipleResolution
@@ -42,7 +44,8 @@ private val PRINCIPLE_SUGGESTION_KEYS: Map<InventivePrinciple, List<SuggestionKe
  * Resolves [raw] as an id (`1..40`), the Kotlin symbol, or the English or German label
  * (case-insensitive, normalized like parameter names).
  */
-fun resolvePrinciple(raw: String): PrincipleResolution {
+@KtrizInternalApi
+public fun resolvePrinciple(raw: String): PrincipleResolution {
     if (raw.length > MAX_STRING_FIELD_LENGTH) {
         return PrincipleResolution.Malformed(
             "value exceeds the maximum allowed length of $MAX_STRING_FIELD_LENGTH characters",
@@ -61,5 +64,5 @@ fun resolvePrinciple(raw: String): PrincipleResolution {
 }
 
 /** "Did you mean" candidates, ranked like [suggestParameters]. */
-fun suggestPrinciples(input: String): List<InventivePrinciple> =
+internal fun suggestPrinciples(input: String): List<InventivePrinciple> =
     suggestByKeys(separated(input), PRINCIPLE_SUGGESTION_KEYS) { it.id }

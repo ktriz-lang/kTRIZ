@@ -58,10 +58,10 @@ package dev.ktriz.sufield
  * prevent. A caller who wants to reason about which solution applies does so explicitly, in
  * their own code, aware that it is a heuristic, not a rule.
  */
-enum class StandardSolution(
-    val code: String,
-    val standardClass: StandardSolutionClass,
-    val labelEn: String,
+public enum class StandardSolution(
+    public val code: String,
+    public val standardClass: StandardSolutionClass,
+    public val labelEn: String,
 ) {
     COMPLETE_INCOMPLETE_MODEL(
         code = "1.1.1",
@@ -589,10 +589,11 @@ enum class StandardSolution(
     ),
     ;
 
-    companion object {
+    public companion object {
         private val byCode = entries.associateBy(StandardSolution::code)
 
         /** @throws IllegalStateException if [code] is not one of the 76 classical codes. */
-        fun ofCode(code: String): StandardSolution = byCode[code] ?: error("No standard solution with code=$code")
+        public fun ofCode(code: String): StandardSolution =
+            byCode[code] ?: error("No standard solution with code=$code")
     }
 }

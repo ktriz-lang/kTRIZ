@@ -150,7 +150,7 @@ internal fun parseSuFieldArguments(arguments: JsonObject?): SuFieldParse {
 }
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun buildSuFieldHandler(arguments: JsonObject?): CallToolResult =
+internal fun buildSuFieldHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val model =
             when (val parsed = parseSuFieldArguments(arguments)) {
@@ -180,7 +180,7 @@ fun buildSuFieldHandler(arguments: JsonObject?): CallToolResult =
         )
     }
 
-fun registerBuildSuFieldTool(server: Server) {
+internal fun registerBuildSuFieldTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

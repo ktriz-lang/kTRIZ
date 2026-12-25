@@ -39,19 +39,19 @@ private val EDGE_FIELDS = setOf("from", "to", "quality", "verb")
  * strict: unknown fields, duplicate keys, `null` and mistyped values are errors. Whatever [encode]
  * writes, [decode] reads back.
  */
-object KtrizModelJson {
-    const val FORMAT = "ktriz-model"
-    const val VERSION = 1
-    const val MAX_DOCUMENT_BYTES = 4 * 1024 * 1024
-    const val MAX_COMPONENTS = 1_200
-    const val MAX_EDGES = 500
+public object KtrizModelJson {
+    public const val FORMAT: String = "ktriz-model"
+    public const val VERSION: Int = 1
+    public const val MAX_DOCUMENT_BYTES: Int = 4 * 1024 * 1024
+    public const val MAX_COMPONENTS: Int = 1_200
+    public const val MAX_EDGES: Int = 500
 
     /**
      * @throws ModelFormatException if the model cannot be written in this format: too many
      * components or edges, duplicate component names, an edge endpoint that is not a declared
      * component, or an unpaired surrogate.
      */
-    fun encode(document: ModelDocument): JsonObject =
+    public fun encode(document: ModelDocument): JsonObject =
         when (document) {
             is ModelDocument.OfContradiction -> encodeContradiction(document.value)
             is ModelDocument.OfPhysicalContradiction -> encodePhysical(document.value)
@@ -60,7 +60,7 @@ object KtrizModelJson {
         }
 
     /** @throws ModelFormatException for anything that is not a valid version 1 document. */
-    fun decode(bytes: ByteArray): ModelDocument {
+    public fun decode(bytes: ByteArray): ModelDocument {
         requireSize(bytes.size)
         val text =
             try {
@@ -77,7 +77,7 @@ object KtrizModelJson {
     }
 
     /** @throws ModelFormatException for anything that is not a valid version 1 document. */
-    fun decode(text: String): ModelDocument {
+    public fun decode(text: String): ModelDocument {
         // The length bound first: it keeps the byte count itself cheap.
         requireSize(text.length)
         requireSize(text.toByteArray(Charsets.UTF_8).size)

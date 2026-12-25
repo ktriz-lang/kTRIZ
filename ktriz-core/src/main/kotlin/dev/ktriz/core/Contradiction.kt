@@ -20,7 +20,7 @@ import dev.ktriz.dsl.NamedArgumentsOnly
  * classes sit side by side without renaming this one.
  */
 @ConsistentCopyVisibility
-data class Contradiction internal constructor(
+public data class Contradiction internal constructor(
     val improving: EngineeringParameter,
     val worsening: EngineeringParameter,
 ) {
@@ -41,7 +41,7 @@ data class Contradiction internal constructor(
  * @throws IllegalArgumentException if [improving] and [worsening] are the same parameter.
  */
 @Suppress("UNUSED_PARAMETER")
-fun contradiction(
+public fun contradiction(
     vararg useNamedArguments: NamedArgumentsOnly,
     improving: EngineeringParameter,
     worsening: EngineeringParameter,

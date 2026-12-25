@@ -9,7 +9,7 @@ package dev.ktriz.function
  * and [dev.ktriz.core.InventivePrinciple]: existence is a type-system guarantee, not a
  * runtime check.
  */
-enum class FunctionQuality {
+public enum class FunctionQuality {
     /** The effect does what it is meant to do, at the right strength. */
     USEFUL,
 

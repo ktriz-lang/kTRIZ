@@ -1,8 +1,5 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
-import dev.ktriz.mcp.buildServer
-import dev.ktriz.mcp.mcpToolCall
-import dev.ktriz.mcp.renderTimeoutError
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe

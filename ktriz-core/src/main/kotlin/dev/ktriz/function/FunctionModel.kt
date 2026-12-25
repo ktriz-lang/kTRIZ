@@ -39,15 +39,15 @@ import dev.ktriz.dsl.KtrizDsl
  * class. Revisit only if it causes real confusion in practice.
  */
 @KtrizDsl
-class FunctionModelBuilder {
+public class FunctionModelBuilder internal constructor() {
     private val components = LinkedHashMap<String, Component>()
     private val edges = mutableListOf<FunctionEdge>()
 
     /** Declares (or re-references) a component by [name]. Idempotent -- see this class's KDoc. */
-    fun component(name: String): Component = components.getOrPut(name) { Component(name) }
+    public fun component(name: String): Component = components.getOrPut(name) { Component(name) }
 
     /** Records a [FunctionQuality.USEFUL] edge: [from] performs [verb] on [to] as intended. */
-    fun useful(
+    public fun useful(
         from: Component,
         to: Component,
         verb: String,
@@ -56,7 +56,7 @@ class FunctionModelBuilder {
     }
 
     /** Records a [FunctionQuality.HARMFUL] edge: [from] performs [verb] on [to], working against the system's purpose. */
-    fun harmful(
+    public fun harmful(
         from: Component,
         to: Component,
         verb: String,
@@ -65,7 +65,7 @@ class FunctionModelBuilder {
     }
 
     /** Records a [FunctionQuality.INSUFFICIENT] edge: [from] performs [verb] on [to], but too weakly to do its job. */
-    fun insufficient(
+    public fun insufficient(
         from: Component,
         to: Component,
         verb: String,
@@ -74,7 +74,7 @@ class FunctionModelBuilder {
     }
 
     /** Records a [FunctionQuality.EXCESSIVE] edge: [from] performs [verb] on [to], but more strongly than needed. */
-    fun excessive(
+    public fun excessive(
         from: Component,
         to: Component,
         verb: String,
@@ -83,13 +83,8 @@ class FunctionModelBuilder {
     }
 
     /**
-     * Deliberately `public`, not `internal`: [ContradictionMatrix.populatedCellCount][dev.ktriz.core.ContradictionMatrix]
-     * already documents why an `internal` member here would be invisible from `ktriz-tests`
-     * (separate Gradle module, `project()` dependency does not grant cross-module `internal`
-     * visibility). Unlike that case, nothing in `ktriz-tests` actually needs to call [build]
-     * directly -- it only ever goes through [functionModel] -- so `internal` is safe *here*.
-     * Kept `internal` (not `private`) only so a future in-module caller (e.g. a scripting
-     * host reusing this builder) is not forced back through the single-lambda entry point.
+     * Callers outside this module go through [functionModel]. `internal` (not `private`) so that a
+     * future in-module caller is not forced back through the single-lambda entry point.
      */
     internal fun build(): FunctionModel = FunctionModel(components.values.toList(), edges.toList())
 }
@@ -102,7 +97,7 @@ class FunctionModelBuilder {
  * [Component] and [FunctionEdge], so every combination of existing components and edges is a
  * valid [FunctionModel].
  */
-data class FunctionModel(
+public data class FunctionModel(
     val components: List<Component>,
     val edges: List<FunctionEdge>,
 )
@@ -122,4 +117,5 @@ data class FunctionModel(
  * }
  * ```
  */
-fun functionModel(block: FunctionModelBuilder.() -> Unit): FunctionModel = FunctionModelBuilder().apply(block).build()
+public fun functionModel(block: FunctionModelBuilder.() -> Unit): FunctionModel =
+    FunctionModelBuilder().apply(block).build()

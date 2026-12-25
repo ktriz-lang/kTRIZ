@@ -16,10 +16,10 @@ package dev.ktriz.core
  * The parameter list itself is public domain (Altshuller's classical 39, released by the
  * author's goodwill) -- see kTRIZ-ADR-0003.
  */
-enum class EngineeringParameter(
-    val id: Int,
-    val labelEn: String,
-    val labelDe: String,
+public enum class EngineeringParameter(
+    public val id: Int,
+    public val labelEn: String,
+    public val labelDe: String,
 ) {
     WEIGHT_OF_MOVING_OBJECT(
         id = 1,
@@ -218,7 +218,7 @@ enum class EngineeringParameter(
     ),
     ;
 
-    companion object {
+    public companion object {
         private val byId = entries.associateBy(EngineeringParameter::id)
 
         /**
@@ -227,7 +227,7 @@ enum class EngineeringParameter(
          *
          * @throws IllegalStateException if [id] is outside 1..39.
          */
-        fun ofId(id: Int): EngineeringParameter =
+        public fun ofId(id: Int): EngineeringParameter =
             byId[id] ?: error("No engineering parameter with id=$id (valid: 1..39)")
     }
 }

@@ -1,7 +1,6 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
 import dev.ktriz.core.EngineeringParameter
-import dev.ktriz.mcp.suggestParameters
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldNotContain

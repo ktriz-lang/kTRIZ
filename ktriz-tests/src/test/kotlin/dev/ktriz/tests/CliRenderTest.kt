@@ -9,9 +9,6 @@ import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.json.KtrizModelJson
 import dev.ktriz.json.ModelDocument
-import dev.ktriz.mcp.tools.buildFunctionModelHandler
-import dev.ktriz.mcp.tools.buildPhysicalContradictionHandler
-import dev.ktriz.mcp.tools.buildSuFieldHandler
 import dev.ktriz.render.kuml.renderSvg
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.SuField
@@ -128,7 +125,8 @@ class CliRenderTest :
 
         "the build tools return a decodable model" {
             val function =
-                buildFunctionModelHandler(
+                callTool(
+                    "build_function_model",
                     buildJsonObject {
                         putJsonArray("edges") {
                             addJsonObject {
@@ -147,7 +145,8 @@ class CliRenderTest :
                 .value.components.size shouldBe 2
 
             val su =
-                buildSuFieldHandler(
+                callTool(
+                    "build_su_field",
                     buildJsonObject {
                         put("s1", "A")
                         put("quality", "incomplete")
@@ -157,7 +156,8 @@ class CliRenderTest :
             su.model().shouldBeInstanceOf<ModelDocument.OfSuField>()
 
             val physical =
-                buildPhysicalContradictionHandler(
+                callTool(
+                    "build_physical_contradiction",
                     buildJsonObject {
                         put("element", "e")
                         put("property", "p")
@@ -170,7 +170,8 @@ class CliRenderTest :
 
         "build_function_model exports its largest result, 1200 components" {
             val result =
-                buildFunctionModelHandler(
+                callTool(
+                    "build_function_model",
                     buildJsonObject {
                         putJsonArray("components") { repeat(200) { add("c$it") } }
                         putJsonArray("edges") {
@@ -194,7 +195,8 @@ class CliRenderTest :
 
         "a text the format cannot carry omits the model but keeps the result" {
             val result =
-                buildSuFieldHandler(
+                callTool(
+                    "build_su_field",
                     buildJsonObject {
                         put("s1", "\uD800")
                         put("quality", "incomplete")

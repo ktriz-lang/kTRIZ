@@ -1,9 +1,5 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
-import dev.ktriz.mcp.RenderFailedException
-import dev.ktriz.mcp.RenderOutcome
-import dev.ktriz.mcp.guardedRender
-import dev.ktriz.mcp.mcpToolCall
 import dev.ktriz.mcp.tools.MAX_NAME_LENGTH
 import dev.ktriz.mcp.tools.MAX_RENDER_COMPONENTS
 import dev.ktriz.mcp.tools.MAX_RENDER_EDGES

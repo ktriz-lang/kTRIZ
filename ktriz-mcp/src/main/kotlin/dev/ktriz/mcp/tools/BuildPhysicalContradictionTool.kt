@@ -110,7 +110,7 @@ private fun physicalContradictionKotlinSnippet(model: PhysicalContradiction): St
 }
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
-fun buildPhysicalContradictionHandler(arguments: JsonObject?): CallToolResult =
+internal fun buildPhysicalContradictionHandler(arguments: JsonObject?): CallToolResult =
     mcpToolCall(TOOL_NAME) {
         val elementName = asRequiredString(arguments?.get("element"), "element", MAX_PHYSICAL_TEXT_LENGTH)
         val property = asRequiredString(arguments?.get("property"), "property", MAX_PHYSICAL_TEXT_LENGTH)
@@ -162,7 +162,7 @@ fun buildPhysicalContradictionHandler(arguments: JsonObject?): CallToolResult =
         )
     }
 
-fun registerBuildPhysicalContradictionTool(server: Server) {
+internal fun registerBuildPhysicalContradictionTool(server: Server) {
     server.addTool(
         name = TOOL_NAME,
         description =

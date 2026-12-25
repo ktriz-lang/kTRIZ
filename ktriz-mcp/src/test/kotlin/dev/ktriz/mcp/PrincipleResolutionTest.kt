@@ -1,9 +1,6 @@
-package dev.ktriz.tests
+package dev.ktriz.mcp
 
 import dev.ktriz.core.InventivePrinciple
-import dev.ktriz.mcp.PrincipleResolution
-import dev.ktriz.mcp.resolvePrinciple
-import dev.ktriz.mcp.suggestPrinciples
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain

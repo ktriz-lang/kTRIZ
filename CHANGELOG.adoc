@@ -6,6 +6,27 @@ without a deprecation period.
 
 == Unreleased
 
+=== Narrower public API (breaking)
+
+The five published libraries are now built in Kotlin explicit API mode, and declarations that were public only because another kTRIZ module needed them are no longer part of the API. Scripts (`*.ktriz.kts`), the `ktriz-model` format, the MCP tools and the CLI behave as before.
+
+Removed from the public API (now `internal`):
+
+* `ktriz-core`: `InventivePrincipleTexts`; `ContradictionMatrixSource.resolve`, `ContradictionMatrixSource.Resolved`, `BUNDLED_RESOURCE_NAME` and `BUNDLED_PROVENANCE`; the constructor of `FunctionModelBuilder`.
+* `ktriz-json`: the constructor of `ModelFormatException`.
+* `ktriz-mcp`:
+** session: `runSession`.
+** tool handlers: `buildFunctionModelHandler`, `buildPhysicalContradictionHandler`, `buildSuFieldHandler`, `checkScriptHandler`, `listEngineeringParametersHandler`, `listEvolutionLawsHandler`, `listFieldTypesHandler`, `listInventivePrinciplesHandler`, `listSeparationPrinciplesHandler`, `listStandardSolutionClassesHandler`, `lookupStandardSolutionHandler`, `renderFunctionModelSvgHandler`, `renderSuFieldSvgHandler`, `resolveContradictionHandler`, and the matching `register...Tool` functions.
+** limits: `MAX_STRING_FIELD_LENGTH`, `MAX_ECHOED_VALUE_LENGTH`, `MAX_SUGGESTIONS`, `MAX_NAME_LENGTH`, `MAX_COMPONENTS`, `MAX_EDGES`, `MAX_RENDER_COMPONENTS`, `MAX_RENDER_EDGES`, `MAX_RENDER_TOTAL_NAME_CHARS`, `MAX_SVG_OUTPUT_CHARS`, `MAX_CONCURRENT_RENDERS`, `RENDER_TIMEOUT_MS`, `MAX_CHECK_SOURCE_CHARS`, `MAX_CHECK_DIAGNOSTICS`, `MAX_CHECK_MESSAGE_CHARS`, `MAX_CONCURRENT_CHECKS`, `CHECK_TIMEOUT_MS`.
+** guards and errors: `guardedCheck`, `CheckWorkerOutcome`, `checkWorkerCommand`, `guardedRender`, `RenderOutcome`, `RenderFailedException`, `ToolInputException`, `requireBoundedString`, `mcpToolCall`, the `...Error` result factories (`malformedInputError`, `selfContradictionError`, `internalError`, `parameterResolutionErrors`, `renderTimeoutError`, `renderBusyError`, `renderOutputTooLargeError`, `checkTimeoutError`, `checkBusyError`, `checkFailedError`, `unknownPrincipleError`, `unknownStandardSolutionError`), `suggestParameters`, `suggestPrinciples`.
+
+Public only with `@OptIn(KtrizInternalApi::class)`. These are shared between kTRIZ modules and may change or vanish in any release:
+
+* `ktriz-script`: `StdoutCapture`, `CapturedStdout`, `MAX_CAPTURED_STDOUT_BYTES` and `KtrizScriptHost.eval(path, capture)`.
+* `ktriz-mcp`: `KTRIZ_MCP_VERSION`, `matrixLoadFailure`, `runMcpServerProcess`, `echoSafe`, `ParameterResolution`, `resolveParameter`, `PrincipleResolution`, `resolvePrinciple`, `suggestionsFor`, `diagnosticsTruncated`, `diagnosticsJson`, `compilationErrorText`, the `toJson()` and `toDescribedJson` extensions, and the `main` function of the script-check worker.
+
+Replacements: use `buildServer()` and call the MCP tools instead of the handlers; use `ContradictionMatrix` (or `ContradictionMatrixSource.bundled()` / `fromFile()`) instead of `resolve()`; use `InventivePrinciple.text()` instead of `InventivePrincipleTexts`.
+
 === Invalid models no longer compile (breaking)
 
 * `suField` takes named arguments, all four required; incomplete triangles use `incompleteSuField`. `SuField` is a sealed class; `SuFieldBuilder` is gone. New `ActionQuality`, `SuField.of`.

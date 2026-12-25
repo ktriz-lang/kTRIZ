@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.core.ContradictionMatrix
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.TextLanguage
@@ -38,7 +39,8 @@ private val logger = ktrizMcpLogger {}
  * `ktriz-mcp-version.properties` resource so it always matches the project version. Falls back to
  * `"unknown"` (never a stale literal) if the resource is missing or unfiltered.
  */
-val KTRIZ_MCP_VERSION: String by lazy {
+@KtrizInternalApi
+public val KTRIZ_MCP_VERSION: String by lazy {
     val stream = KtrizMcpServerResources::class.java.getResourceAsStream("/ktriz-mcp-version.properties")
     val raw =
         stream?.use {
@@ -69,7 +71,7 @@ private object KtrizMcpServerResources
  * and the compiler-process permits of [guardedCheck] (at most 2 concurrent checks, 30 s deadline);
  * neither holds model state between calls.
  */
-fun buildServer(): Server {
+public fun buildServer(): Server {
     val server =
         Server(
             serverInfo = Implementation(name = "ktriz-mcp", version = KTRIZ_MCP_VERSION),
@@ -136,10 +138,9 @@ fun buildServer(): Server {
  *
  * Exposed as a `Transport`-parameterized function (rather than folded directly into
  * [runStdioServer]) so tests can drive this exact session-lifecycle logic via an in-memory
- * `ChannelTransport` instead of real stdin/stdout. Public (not `internal`) because `ktriz-tests`
- * is a separate Gradle module, where `internal` would not be visible.
+ * `ChannelTransport` instead of real stdin/stdout.
  */
-suspend fun runSession(
+internal suspend fun runSession(
     server: Server,
     transport: Transport,
 ) {
@@ -161,7 +162,7 @@ suspend fun runSession(
  * them would look like a resource-leak fix but would actually kill the server's only transport
  * mid-session. The session's lifecycle is already handled correctly via `onClose`/`Job.complete()`.
  */
-suspend fun runStdioServer(server: Server = buildServer()) {
+public suspend fun runStdioServer(server: Server = buildServer()) {
     val transport =
         StdioServerTransport(
             input = System.`in`.asSource().buffered(),
@@ -176,7 +177,8 @@ suspend fun runStdioServer(server: Server = buildServer()) {
  * other throwables in this module, the message of [failure] is read: it is kTRIZ's own text about
  * that file.
  */
-fun matrixLoadFailure(failure: Exception): String =
+@KtrizInternalApi
+public fun matrixLoadFailure(failure: Exception): String =
     "could not load the contradiction matrix: ${failure.message ?: failure::class.simpleName}"
 
 /**
@@ -185,7 +187,8 @@ fun matrixLoadFailure(failure: Exception): String =
  * tool call, then serves stdio until the session closes. Returns the process exit code.
  * [buildServer] and [runStdioServer] deliberately do not check, for embedded use.
  */
-fun runMcpServerProcess(): Int {
+@KtrizInternalApi
+public fun runMcpServerProcess(): Int {
     try {
         ContradictionMatrix.populatedCellCount
     } catch (e: Exception) {
@@ -206,7 +209,7 @@ fun runMcpServerProcess(): Int {
 // `./gradlew :ktriz-mcp:installDist`) -- see README, "MCP server", for why real MCP clients must
 // use that startup path rather than `./gradlew :ktriz-mcp:run` (Gradle's own console output
 // shares stdout with the JSON-RPC stream this process speaks).
-fun main() {
+public fun main() {
     // Must be the first statement: AWT font metrics are used by the render tools, and the property
     // has no effect once AWT is initialised. The start script also passes it as a JVM argument.
     System.setProperty("java.awt.headless", "true")

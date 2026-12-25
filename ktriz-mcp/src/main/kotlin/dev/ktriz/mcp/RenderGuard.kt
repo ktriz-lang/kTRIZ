@@ -12,16 +12,16 @@ import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Hard deadline for one render call. */
-const val RENDER_TIMEOUT_MS = 10_000L
+internal const val RENDER_TIMEOUT_MS = 10_000L
 
 /** Max. number of render workers that may exist at the same time (running or hung). */
-const val MAX_CONCURRENT_RENDERS = 2
+internal const val MAX_CONCURRENT_RENDERS = 2
 
 /** Max. length of a produced SVG document (characters) that is returned to the caller. */
-const val MAX_SVG_OUTPUT_CHARS = 2_000_000
+internal const val MAX_SVG_OUTPUT_CHARS = 2_000_000
 
 /** Result of [guardedRender]. */
-sealed interface RenderOutcome {
+internal sealed interface RenderOutcome {
     data class Ok(
         val svg: String,
     ) : RenderOutcome
@@ -36,7 +36,7 @@ sealed interface RenderOutcome {
  * `CancellationException` of its own. Wrapped so that it is neither mistaken for a cancelled tool
  * call nor passed on as a fatal error; [cause] carries the original throwable.
  */
-class RenderFailedException(
+internal class RenderFailedException(
     override val cause: Throwable,
 ) : RuntimeException("render failed", cause)
 
@@ -73,7 +73,7 @@ private val renderExecutor: ExecutorService by lazy {
  * only. An [Error] or a `CancellationException` from the renderer arrives as
  * [RenderFailedException].
  */
-fun guardedRender(
+internal fun guardedRender(
     timeoutMs: Long = RENDER_TIMEOUT_MS,
     render: () -> String,
 ): RenderOutcome {

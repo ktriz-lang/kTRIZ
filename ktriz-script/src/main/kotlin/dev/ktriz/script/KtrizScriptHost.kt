@@ -1,5 +1,6 @@
 package dev.ktriz.script
 
+import dev.ktriz.KtrizInternalApi
 import io.github.oshai.kotlinlogging.KotlinLogging
 import java.io.File
 import java.io.PrintStream
@@ -69,7 +70,7 @@ private fun hasRejectedUriScheme(path: String): Boolean {
  * *within* those limits may still do anything a trusted local process can do -- that is the
  * whole point of "no sandbox" above, not a gap in this gate.
  */
-object KtrizScriptHost {
+public object KtrizScriptHost {
     private val host = BasicJvmScriptingHost()
     private val compilationConfig = createJvmCompilationConfigurationFromTemplate<KtrizScript>()
 
@@ -77,7 +78,7 @@ object KtrizScriptHost {
      * Maximum size of a `.ktriz.kts` file (1 MiB). A DoS leitplanke, not a security boundary
      * -- a script *within* this limit may still do anything (see the class KDoc above).
      */
-    const val MAX_SCRIPT_BYTES: Long = 1L * 1024 * 1024
+    public const val MAX_SCRIPT_BYTES: Long = 1L * 1024 * 1024
 
     /**
      * Evaluates the `.ktriz.kts` file at [path]. Always runs the security gate
@@ -92,7 +93,7 @@ object KtrizScriptHost {
      *   [MAX_CAPTURED_STDOUT_BYTES] are kept (`stdoutTruncated` marks a cut). See the "stdout
      *   capture" section below.
      */
-    fun eval(
+    public fun eval(
         path: String,
         captureStdout: Boolean = false,
     ): KtrizScriptOutcome = evalFile(path, if (captureStdout) StdoutCapture() else null)
@@ -101,7 +102,8 @@ object KtrizScriptHost {
      * Like [eval], but captures stdout into the caller's [capture], which can be read while the
      * script is still running (for instance when the script ends the process itself).
      */
-    fun eval(
+    @KtrizInternalApi
+    public fun eval(
         path: String,
         capture: StdoutCapture,
     ): KtrizScriptOutcome = evalFile(path, capture)
@@ -125,7 +127,7 @@ object KtrizScriptHost {
      * that already hold the script text. Bypasses the file-based security gate in [eval]
      * because there is no file: the caller already holds the source.
      */
-    fun evalSource(
+    public fun evalSource(
         code: String,
         fileName: String = "inline.ktriz.kts",
         captureStdout: Boolean = false,
@@ -138,7 +140,7 @@ object KtrizScriptHost {
      * Compiles the `.ktriz.kts` file at [path] **without running it**. Same security gate
      * ([resolveSource]) as [eval].
      */
-    fun check(path: String): KtrizCheckOutcome {
+    public fun check(path: String): KtrizCheckOutcome {
         val file =
             resolveSource(path).getOrElse { rejection ->
                 val rejected = (rejection as RejectedSourceException).outcome
@@ -148,7 +150,7 @@ object KtrizScriptHost {
     }
 
     /** Compiles inline `.ktriz.kts` source without running it; see [evalSource] on the file gate. */
-    fun checkSource(
+    public fun checkSource(
         code: String,
         fileName: String = "inline.ktriz.kts",
     ): KtrizCheckOutcome = compileOnly(code.toScriptSource(fileName))
