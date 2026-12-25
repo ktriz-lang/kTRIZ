@@ -5,14 +5,16 @@
 == A whole analysis
 
 `trizAnalysis { }` collects the results of one TRIZ session: the problem, optionally a function
-model and a cause chain, the technical and physical contradictions, the Su-Field models and the
+model and a cause chain, the technical and physical contradictions, the Su-Field models (single,
+chain and double) and the
 solution ideas. It is
 on `master` and not part of `v0.4.0`.
 
 * `title` and `description` are required, `functionModel` and `causeChain` are optional. All four
   are named arguments, so there is one of each.
 * `causeChain` takes a link:cause-chains.adoc#cause-chains[cause-effect chain].
-* Inside the block, `add(...)` takes a finished contradiction, physical contradiction or Su-Field.
+* Inside the block, `add(...)` takes a finished contradiction, physical contradiction, Su-Field or
+  link:substance-field-models.adoc#extended-su-field[chain or double Su-Field model].
 * `idea(...)` records a solution idea with a `title`, an optional `note` and at most one origin:
   `principle`, `separation` or `standardSolution`. Two origins do not compile. An idea is not
   linked to a particular contradiction.
@@ -87,6 +89,8 @@ This script prints, so `ktriz run` shows what it prints and not the value of the
   is still turned into a link by GitHub Flavored Markdown.
 * The text report keeps your texts as they are, including control characters. Scripts run without
   a sandbox anyway.
+* Chain and double models have their own section after the Su-Field models, numbered on their own,
+  with one line per action.
 * The 76 standard solutions exist in English only, also in the German report.
 * A function model is listed up to 1,000 components and 1,000 functions.
 
@@ -100,7 +104,7 @@ This script prints, so `ktriz run` shows what it prints and not the value of the
 | `title` of the analysis and of an idea | 200 characters
 | `description` | 2,000 characters
 | `note` of an idea | 1,000 characters
-| Contradictions, physical contradictions, Su-Field models, ideas | 100 each
+| Contradictions, physical contradictions, Su-Field models, chain and double models, ideas | 100 each
 |===
 
 A blank or too long text and a 101st entry throw an `IllegalArgumentException`.

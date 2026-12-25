@@ -1,6 +1,9 @@
 package dev.ktriz.render.kuml
 
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.sufield.ChainSuField
+import dev.ktriz.sufield.DoubleSuField
+import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
 import dev.kuml.layout.Point
@@ -53,6 +56,31 @@ internal fun suFieldDesc(sf: SuField): String {
             "S2 acts on S1: ${sf.quality.name.lowercase()}."
         }
     return "S1: ${titleTextFor(sf.s1.name)}. S2: $s2. Field: $field. $action"
+}
+
+internal fun extendedSuFieldTitle(m: ExtendedSuField): String {
+    val kind =
+        when (m) {
+            is ChainSuField -> "Chain"
+            is DoubleSuField -> "Double"
+        }
+    val judged = m.actions.joinToString(", ") { "F${it.index} ${it.action.name.lowercase()}" }
+    return "$kind Su-Field model: $judged"
+}
+
+internal fun extendedSuFieldDesc(m: ExtendedSuField): String {
+    val substances =
+        buildList {
+            add("S1: ${titleTextFor(m.s1.name)}.")
+            add("S2: ${titleTextFor(m.s2.name)}.")
+            if (m is ChainSuField) add("S3: ${titleTextFor(m.s3.name)}.")
+        }
+    val fields = m.actions.map { "F${it.index}: ${it.field.labelEn}." }
+    val actions =
+        m.actions.map {
+            "${it.sourceSymbol} acts on ${it.targetSymbol} through F${it.index}: ${it.action.name.lowercase()}."
+        }
+    return (substances + fields + actions).joinToString(" ")
 }
 
 /** One legend line: a sample drawn in [style] followed by [label]. */

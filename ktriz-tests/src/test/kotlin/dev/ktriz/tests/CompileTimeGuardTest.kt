@@ -24,6 +24,63 @@ private const val FIELD = "field = FieldType.MECHANICAL"
 private const val QUALITY = "quality = ActionQuality.COMPLETE"
 private const val GOOD_SU_FIELD = "suField($S1, $S2, $FIELD, $QUALITY)"
 
+private const val TWO_FIELDS =
+    "field1 = FieldType.MECHANICAL, quality1 = ActionQuality.COMPLETE, " +
+        "field2 = FieldType.THERMAL, quality2 = ActionQuality.HARMFUL"
+private const val GOOD_CHAIN_SU_FIELD = "chainSuField($S1, $S2, s3 = \"c\", $TWO_FIELDS)"
+private const val GOOD_DOUBLE_SU_FIELD = "doubleSuField($S1, $S2, $TWO_FIELDS)"
+
+private val extendedSuFieldGuards: List<Guard> =
+    listOf(
+        Guard(
+            "chainSuField without s3",
+            "chainSuField($S1, $S2, $TWO_FIELDS)",
+            GOOD_CHAIN_SU_FIELD,
+            "'s3'",
+        ),
+        Guard(
+            "chainSuField without field2",
+            "chainSuField($S1, $S2, s3 = \"c\", field1 = FieldType.MECHANICAL, " +
+                "quality1 = ActionQuality.COMPLETE, quality2 = ActionQuality.HARMFUL)",
+            GOOD_CHAIN_SU_FIELD,
+            "'field2'",
+        ),
+        Guard(
+            "chainSuField without quality2",
+            "chainSuField($S1, $S2, s3 = \"c\", field1 = FieldType.MECHANICAL, " +
+                "quality1 = ActionQuality.COMPLETE, field2 = FieldType.THERMAL)",
+            GOOD_CHAIN_SU_FIELD,
+            "'quality2'",
+        ),
+        Guard(
+            "positional chainSuField",
+            "chainSuField(\"a\", \"b\", \"c\", FieldType.MECHANICAL, ActionQuality.COMPLETE, " +
+                "FieldType.THERMAL, ActionQuality.HARMFUL)",
+            GOOD_CHAIN_SU_FIELD,
+            "NamedArgumentsOnly",
+        ),
+        Guard(
+            "positional doubleSuField",
+            "doubleSuField(\"a\", \"b\", FieldType.MECHANICAL, ActionQuality.COMPLETE, " +
+                "FieldType.THERMAL, ActionQuality.HARMFUL)",
+            GOOD_DOUBLE_SU_FIELD,
+            "NamedArgumentsOnly",
+        ),
+        Guard(
+            "doubleSuField with s3",
+            "doubleSuField($S1, $S2, s3 = \"c\", $TWO_FIELDS)",
+            GOOD_DOUBLE_SU_FIELD,
+            "s3",
+        ),
+        Guard(
+            "the SuFieldAction constructor",
+            "SuFieldAction(1, \"S2\", Component(\"b\"), \"S1\", Component(\"a\"), " +
+                "FieldType.MECHANICAL, ActionQuality.COMPLETE)",
+            GOOD_CHAIN_SU_FIELD,
+            "SuFieldAction",
+        ),
+    )
+
 private val physicalArguments =
     mapOf(
         "element" to "element = \"e\"",
@@ -54,7 +111,8 @@ private val analysisGuards: List<Guard> =
         ),
         Guard(
             "the TrizAnalysis constructor",
-            "TrizAnalysis(ProblemStatement(\"t\", \"d\"), null, null, listOf(), listOf(), listOf(), listOf())",
+            "TrizAnalysis(ProblemStatement(\"t\", \"d\"), null, null, " +
+                "listOf(), listOf(), listOf(), listOf(), listOf())",
             GOOD_ANALYSIS,
             "TrizAnalysis",
         ),
@@ -134,6 +192,7 @@ private val guards: List<Guard> =
     ) +
         analysisGuards +
         causeChainGuards +
+        extendedSuFieldGuards +
         physicalArguments.keys.map { missing ->
             Guard(
                 "physicalContradiction without $missing",

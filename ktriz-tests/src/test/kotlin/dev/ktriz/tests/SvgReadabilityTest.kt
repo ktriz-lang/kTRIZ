@@ -5,9 +5,12 @@ import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.functionModel
 import dev.ktriz.render.kuml.SvgRenderOptions
 import dev.ktriz.render.kuml.renderSvg
+import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
+import dev.ktriz.sufield.chainSuField
+import dev.ktriz.sufield.doubleSuField
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
@@ -148,6 +151,27 @@ private val bundle =
 private fun suField(quality: SuFieldQuality) =
     SuField.of(s1 = Component("Workpiece"), s2 = Component("Wheel"), field = FieldType.MECHANICAL, quality = quality)
 
+private fun chain(quality: ActionQuality) =
+    chainSuField(
+        s1 = "Workpiece",
+        s2 = "Wheel",
+        s3 = "Spindle",
+        field1 = FieldType.MECHANICAL,
+        quality1 = quality,
+        field2 = FieldType.ELECTRIC,
+        quality2 = quality,
+    )
+
+private fun double(quality: ActionQuality) =
+    doubleSuField(
+        s1 = "Workpiece",
+        s2 = "Wheel",
+        field1 = FieldType.MECHANICAL,
+        quality1 = quality,
+        field2 = FieldType.ELECTRIC,
+        quality2 = quality,
+    )
+
 private val s1Only = SuField.of(s1 = Component("W"), s2 = null, field = null, quality = SuFieldQuality.INCOMPLETE)
 
 private fun legendLabels(svg: String): List<String> =
@@ -185,6 +209,10 @@ class SvgReadabilityTest :
                 checkMargins(suField(it).renderSvg())
             }
             checkMargins(s1Only.renderSvg())
+            ActionQuality.entries.forEach { quality ->
+                checkMargins(chain(quality).renderSvg())
+                checkMargins(double(quality).renderSvg())
+            }
             checkMargins(functionModel { component("X") }.renderSvg())
         }
 

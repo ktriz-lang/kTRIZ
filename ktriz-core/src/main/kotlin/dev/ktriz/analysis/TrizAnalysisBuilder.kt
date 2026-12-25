@@ -8,12 +8,14 @@ import dev.ktriz.dsl.NamedArgumentsOnly
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.SuField
 
 /**
  * Collects the repeatable parts of a [TrizAnalysis] inside [trizAnalysis]. `add` takes finished
- * values (from `contradiction`, `physicalContradiction`, `suField` or `incompleteSuField`), and
+ * values (from `contradiction`, `physicalContradiction`, `suField`, `incompleteSuField`,
+ * `chainSuField` or `doubleSuField`), and
  * `idea` records a solution idea with at most one origin. Each list takes at most
  * [MAX_ANALYSIS_ENTRIES] entries; one more throws [IllegalArgumentException].
  */
@@ -23,6 +25,7 @@ public class TrizAnalysisBuilder internal constructor() {
     private val physicalContradictions = mutableListOf<PhysicalContradiction>()
     private val suFields = mutableListOf<SuField>()
     private val ideas = mutableListOf<SolutionIdea>()
+    private val extendedSuFields = mutableListOf<ExtendedSuField>()
 
     /** Adds a technical contradiction. */
     public fun add(contradiction: Contradiction) {
@@ -37,6 +40,11 @@ public class TrizAnalysisBuilder internal constructor() {
     /** Adds a Su-Field model. */
     public fun add(suField: SuField) {
         suFields.addLimited(suField, "Su-Field models")
+    }
+
+    /** Adds a chain or double Su-Field model. */
+    public fun add(model: ExtendedSuField) {
+        extendedSuFields.addLimited(model, "extended Su-Field models")
     }
 
     /** Records an idea without an origin. */
@@ -111,6 +119,7 @@ public class TrizAnalysisBuilder internal constructor() {
             physicalContradictions = physicalContradictions.toList(),
             suFields = suFields.toList(),
             ideas = ideas.toList(),
+            extendedSuFields = extendedSuFields.toList(),
         )
 }
 

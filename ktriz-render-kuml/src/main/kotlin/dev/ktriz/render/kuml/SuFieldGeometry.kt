@@ -22,8 +22,9 @@ internal enum class SuFieldVertex { S1, S2, FIELD }
  * layout engine is used here). Contains an entry **only for a vertex actually present** -- S1
  * always; S2 iff `s2 != null`; FIELD iff `field != null`. Slots never move: S1 stays at
  * `(-BASE_SPAN_PX / 2, 0)` whether or not S2 exists (an absent vertex must read as a gap, not
- * as a re-centred drawing). This is the single seam a future multi-substance standard-solution
- * model (e.g. an S3 added by standard solution 1.1.2) replaces.
+ * as a re-centred drawing). The models with two fields ([dev.ktriz.sufield.ExtendedSuField],
+ * e.g. the S3 of standard solution 2.1.1) have their own fixed placement in
+ * `ExtendedSuFieldSvgRenderer.kt`; this function serves the single triangle only.
  */
 internal fun SuField.vertexPlacement(): Map<SuFieldVertex, Point> {
     val out = LinkedHashMap<SuFieldVertex, Point>()

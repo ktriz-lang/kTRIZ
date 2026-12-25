@@ -11,9 +11,12 @@ import dev.ktriz.json.ModelDocument
 import dev.ktriz.json.ModelFormatException
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
+import dev.ktriz.sufield.chainSuField
+import dev.ktriz.sufield.doubleSuField
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.nulls.shouldBeNull
@@ -101,6 +104,30 @@ private val hostile: List<Triple<String, String, String>> =
 
 class KtrizModelJsonTest :
     FunSpec({
+        test("chain and double Su-Field models are no ktriz-model documents") {
+            val chain =
+                chainSuField(
+                    s1 = "a",
+                    s2 = "b",
+                    s3 = "c",
+                    field1 = FieldType.MECHANICAL,
+                    quality1 = ActionQuality.COMPLETE,
+                    field2 = FieldType.THERMAL,
+                    quality2 = ActionQuality.HARMFUL,
+                )
+            val double =
+                doubleSuField(
+                    s1 = "a",
+                    s2 = "b",
+                    field1 = FieldType.MECHANICAL,
+                    quality1 = ActionQuality.COMPLETE,
+                    field2 = FieldType.THERMAL,
+                    quality2 = ActionQuality.HARMFUL,
+                )
+            ModelDocument.of(chain) shouldBe null
+            ModelDocument.of(double) shouldBe null
+        }
+
         test("golden documents of version 1") {
             val golden =
                 mapOf(

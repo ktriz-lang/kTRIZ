@@ -84,13 +84,13 @@ public fun SuField.renderSvg(options: SvgRenderOptions): String {
     return svgDocument(canvas.width, canvas.height, suFieldTitle(this), suFieldDesc(this), options.background, body)
 }
 
-private data class VertexCircle(
+internal data class VertexCircle(
     val center: Point,
     val symbol: String,
     val subscript: String?,
 )
 
-private data class OutsideLabel(
+internal data class OutsideLabel(
     val x: Float,
     val y: Float,
     // "start" | "middle" | "end"
@@ -99,9 +99,11 @@ private data class OutsideLabel(
     val fullText: String,
     val fontSizePx: Float,
     val widthPx: Float,
+    val color: String = LABEL_TEXT_COLOR,
+    val cssClass: String = "su-field-label",
 )
 
-private data class StyledPath(
+internal data class StyledPath(
     val points: List<Point>,
     val cssClass: String,
     val color: String = LEG_STROKE_COLOR,
@@ -109,12 +111,11 @@ private data class StyledPath(
     val dashArray: String? = null,
 )
 
-private data class SuFieldScene(
+internal data class SuFieldScene(
     val circles: List<VertexCircle>,
     val paths: List<StyledPath>,
-    // null unless a base action is drawn
-    val arrow: List<Point>?,
-    val arrowColor: String,
+    // one (points, colour) pair per drawn action
+    val arrows: List<Pair<List<Point>, String>>,
     val labels: List<OutsideLabel>,
 )
 
@@ -155,8 +156,7 @@ private fun SuField.buildScene(): SuFieldScene {
     // strokeStyle() is non-null only for a quality other than INCOMPLETE, which (by SuField's
     // own constructor invariant) guarantees both s2 and field are set -- so both getValue()
     // lookups below are safe without re-checking nullability here.
-    var arrow: List<Point>? = null
-    var arrowColor = EDGE_STROKE_COLOR
+    val arrows = mutableListOf<Pair<List<Point>, String>>()
     quality.strokeStyle()?.let { style ->
         val s2Point = placement.getValue(SuFieldVertex.S2)
         val stroke = strokeGeometry(trimmedSegment(s2Point, s1Point), style)
@@ -171,15 +171,14 @@ private fun SuField.buildScene(): SuFieldScene {
                 )
         }
         // Exactly one arrowhead regardless of how many <path> elements the style draws.
-        arrow = stroke.arrow
-        arrowColor = stroke.color
+        arrows += stroke.arrow to stroke.color
     }
 
-    return SuFieldScene(circles = circles, paths = paths, arrow = arrow, arrowColor = arrowColor, labels = labels)
+    return SuFieldScene(circles = circles, paths = paths, arrows = arrows, labels = labels)
 }
 
 /** S1/S2's outside label: horizontal, anchored away from the triangle, vertically centred on the circle. */
-private fun sideLabel(
+internal fun sideLabel(
     circleCenter: Point,
     name: String,
     anchor: String,
@@ -200,7 +199,7 @@ private fun sideLabel(
 }
 
 /** The field name's outside label: centred above the apex circle. */
-private fun topLabel(
+internal fun topLabel(
     apex: Point,
     name: String,
 ): OutsideLabel {
@@ -218,10 +217,10 @@ private fun topLabel(
 }
 
 /** Everything this scene draws; the labels' boxes matter, a long name reaches far beyond its circle. */
-private fun SuFieldScene.addTo(bounds: BoundsBuilder) {
+internal fun SuFieldScene.addTo(bounds: BoundsBuilder) {
     circles.forEach { c -> bounds.include(c.center.x, c.center.y, VERTEX_RADIUS_PX + STROKE_WIDTH_PX / 2f) }
     paths.forEach { p -> p.points.forEach { bounds.include(it.x, it.y, p.width / 2f) } }
-    arrow?.forEach { bounds.include(it.x, it.y) }
+    arrows.forEach { (points, _) -> points.forEach { bounds.include(it.x, it.y) } }
     labels.forEach { l ->
         bounds.includeBox(
             textBoundsAt(
@@ -236,19 +235,18 @@ private fun SuFieldScene.addTo(bounds: BoundsBuilder) {
     }
 }
 
-private fun SuFieldScene.translated(
+internal fun SuFieldScene.translated(
     dx: Float,
     dy: Float,
 ): SuFieldScene =
     SuFieldScene(
         circles = circles.map { it.copy(center = Point(x = it.center.x + dx, y = it.center.y + dy)) },
         paths = paths.map { p -> p.copy(points = p.points.map { pt -> Point(x = pt.x + dx, y = pt.y + dy) }) },
-        arrow = arrow?.map { Point(x = it.x + dx, y = it.y + dy) },
-        arrowColor = arrowColor,
+        arrows = arrows.map { (points, color) -> points.map { Point(x = it.x + dx, y = it.y + dy) } to color },
         labels = labels.map { it.copy(x = it.x + dx, y = it.y + dy) },
     )
 
-private fun SuFieldScene.toSvgBody(): String =
+internal fun SuFieldScene.toSvgBody(): String =
     buildString {
         paths.forEach { p ->
             val d = xmlEscapeAttr(p.points.toSvgPathData())
@@ -258,17 +256,17 @@ private fun SuFieldScene.toSvgBody(): String =
                     """stroke-width="${p.width}" stroke-linejoin="round"$dashAttr/>""",
             )
         }
-        arrow?.let { pts ->
+        arrows.forEach { (points, color) ->
             append(
-                """<polygon class="su-field-arrow" points="${pts.toSvgPolygonPoints()}" """ +
-                    """fill="$arrowColor"/>""",
+                """<polygon class="su-field-arrow" points="${points.toSvgPolygonPoints()}" """ +
+                    """fill="$color"/>""",
             )
         }
         circles.forEach { c -> append(c.toSvgTag()) }
         labels.forEach { l -> append(l.toSvgTag()) }
     }
 
-private fun VertexCircle.toSvgTag(): String {
+internal fun VertexCircle.toSvgTag(): String {
     val circleTag =
         """<circle class="su-field-vertex" cx="${center.x}" cy="${center.y}" r="$VERTEX_RADIUS_PX" """ +
             """fill="$NODE_FILL_COLOR" stroke="$NODE_STROKE_COLOR" stroke-width="$STROKE_WIDTH_PX"/>"""
@@ -286,13 +284,13 @@ private fun VertexCircle.toSvgTag(): String {
     return circleTag + symbolTag
 }
 
-private fun OutsideLabel.toSvgTag(): String {
+internal fun OutsideLabel.toSvgTag(): String {
     val titleTag = if (display.truncated) "<title>${xmlEscapeText(titleTextFor(fullText))}</title>" else ""
     // Horizontal side labels ("end"/"start") are vertically centred on their circle; the
     // field's top label ("middle") sits on its own baseline above the apex, matching every
     // other baseline-positioned text this module emits (node names, edge verbs).
     val baselineAttr = if (anchor == "middle") "" else """ dominant-baseline="middle""""
-    return """<text class="su-field-label" x="$x" y="$y" text-anchor="$anchor"$baselineAttr """ +
-        """font-family="$NODE_FONT_FAMILY" font-size="$fontSizePx" fill="$LABEL_TEXT_COLOR">""" +
+    return """<text class="$cssClass" x="$x" y="$y" text-anchor="$anchor"$baselineAttr """ +
+        """font-family="$NODE_FONT_FAMILY" font-size="$fontSizePx" fill="$color">""" +
         """$titleTag${xmlEscapeText(display.text)}</text>"""
 }

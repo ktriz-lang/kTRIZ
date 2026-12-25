@@ -102,6 +102,21 @@ both `FunctionModel.renderSvg()` and `SuField.renderSvg()` are callable from
 a script with no import at all -- and, since `dev.ktriz.sufield.*` is also a
 default import, `suField()` itself needs no import either (function syntax unreleased, not in 0.4.0):
 
+Chain and double models (unreleased, not in 0.4.0) work the same way, without imports:
+
+[source,kotlin]
+----
+chainSuField(
+    s1 = "Workpiece",
+    s2 = "Grinding wheel",
+    s3 = "Spindle",
+    field1 = FieldType.MECHANICAL,
+    quality1 = ActionQuality.INSUFFICIENT,
+    field2 = FieldType.ELECTRIC,
+    quality2 = ActionQuality.COMPLETE,
+).renderSvg()
+----
+
 `ktriz run`'s runtime classpath now also carries kUML's ELK-based layout
 engine (`kuml-layout-api`/`kuml-layout-elk`, pulling in ELK/EMF/Guava --
 ~15 additional jars). Measured impact:

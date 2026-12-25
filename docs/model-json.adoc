@@ -31,6 +31,10 @@ Every document is one JSON object with these three fields.
 | `kind` | string | `contradiction`, `physical_contradiction`, `function_model` or `su_field`
 |===
 
+Chain and double Su-Field models (unreleased, see
+link:substance-field-models.adoc#extended-su-field[Chain and double Su-Field models]) are not part
+of the format: `ktriz run --output json` adds no `model` and no `modelOmitted` for them.
+
 Optional fields are left out when unset; `null` is not allowed. Enum values are the exact symbol
 names, case included.
 

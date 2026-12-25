@@ -27,6 +27,20 @@ class SuFieldScriptRenderTest :
             outcome.capturedStdout!! shouldContain "Grinding wheel"
         }
 
+        "chain and double models render from a script without imports".config(timeout = TIMEOUT) {
+            val fields =
+                "field1 = FieldType.MECHANICAL, quality1 = ActionQuality.INSUFFICIENT, " +
+                    "field2 = FieldType.THERMAL, quality2 = ActionQuality.HARMFUL"
+            listOf(
+                "chainSuField(s1 = \"a\", s2 = \"b\", s3 = \"c\", $fields).renderSvg()" to "Chain Su-Field model",
+                "doubleSuField(s1 = \"a\", s2 = \"b\", $fields).renderSvg()" to "Double Su-Field model",
+            ).forEach { (source, title) ->
+                val outcome = KtrizScriptHost.evalSource(source)
+                outcome.shouldBeInstanceOf<KtrizScriptOutcome.Success>()
+                outcome.returnValue as String shouldContain title
+            }
+        }
+
         // Security-Loop focus: proves the script path (evalSource(), the same evalToOutcome
         // path evalFixture()/eval(path) also use) does not open a second, unescaped rendering
         // path for Su-Field -- mirrors FunctionModelScriptRenderTest's equivalent check.

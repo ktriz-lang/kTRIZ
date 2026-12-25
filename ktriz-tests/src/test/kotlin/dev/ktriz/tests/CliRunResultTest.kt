@@ -26,11 +26,14 @@ import dev.ktriz.json.ModelDocument
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.physical.physicalContradiction
 import dev.ktriz.script.KtrizScriptOutcome
+import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
+import dev.ktriz.sufield.chainSuField
+import dev.ktriz.sufield.doubleSuField
 import dev.ktriz.sufield.incompleteSuField
 import io.kotest.core.annotation.Isolate
 import io.kotest.core.spec.style.StringSpec
@@ -115,6 +118,49 @@ class CliRunResultTest :
                 json.keys shouldBe setOf("status", "returnType", "stdout", "returnValue")
                 json.getValue("returnValue").jsonPrimitive.content shouldBe report
             }
+        }
+
+        "chain and double models show their actions; in JSON they are a returnValue without model" {
+            val chain =
+                chainSuField(
+                    s1 = "a",
+                    s2 = "b",
+                    s3 = "c",
+                    field1 = FieldType.MECHANICAL,
+                    quality1 = ActionQuality.INSUFFICIENT,
+                    field2 = FieldType.THERMAL,
+                    quality2 = ActionQuality.HARMFUL,
+                )
+            val double =
+                doubleSuField(
+                    s1 = "a",
+                    s2 = "b",
+                    field1 = FieldType.MECHANICAL,
+                    quality1 = ActionQuality.COMPLETE,
+                    field2 = FieldType.THERMAL,
+                    quality2 = ActionQuality.EXCESSIVE,
+                )
+            render(chain) shouldBe
+                "Chain Su-Field model\n  S1: a\n  S2: b\n  S3: c\n" +
+                "  S2 acts on S1 through F1 (Mechanical): insufficient\n" +
+                "  S3 acts on S2 through F2 (Thermal): harmful"
+            render(double) shouldBe
+                "Double Su-Field model\n  S1: a\n  S2: b\n" +
+                "  S2 acts on S1 through F1 (Mechanical): complete\n" +
+                "  S2 acts on S1 through F2 (Thermal): excessive"
+            listOf(chain, double).forEach { value ->
+                val json = successJson(success(value))
+                json.keys shouldBe setOf("status", "returnType", "stdout", "returnValue")
+                json.getValue("returnValue").jsonPrimitive.content shouldBe render(value)
+            }
+
+            val analysis =
+                trizAnalysis(title = "T", description = "D") {
+                    add(chain)
+                    add(double)
+                }
+            val json = successJson(success(analysis))
+            json.getValue("report").jsonPrimitive.content shouldContain "### Chain Su-Field model 1"
         }
 
         "a Su-Field shows quality, substances and field, with a dash for missing parts" {

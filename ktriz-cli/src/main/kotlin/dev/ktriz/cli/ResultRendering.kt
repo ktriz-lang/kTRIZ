@@ -15,6 +15,9 @@ import dev.ktriz.function.TrimmingAnalysis
 import dev.ktriz.mcp.matrixLoadFailure
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.ChainSuField
+import dev.ktriz.sufield.DoubleSuField
+import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
@@ -85,6 +88,7 @@ private fun describe(
         is CauseChain -> value.causeAnalysis().toText()
         is CauseChainAnalysis -> value.toText()
         is SuField -> describeSuField(value)
+        is ExtendedSuField -> describeExtendedSuField(value)
         is PhysicalContradiction -> describePhysical(value)
         is EngineeringParameter -> "#${value.id}  ${value.labelEn}"
         is InventivePrinciple -> "#${value.id}  ${value.labelEn}"
@@ -201,6 +205,22 @@ private fun describeSuField(suField: SuField): String =
         "  S1: ${suField.s1.name}\n" +
         "  S2: ${suField.s2?.name ?: "-"}\n" +
         "  Field: ${suField.field?.labelEn ?: "-"}"
+
+private fun describeExtendedSuField(model: ExtendedSuField): String {
+    val (kind, third) =
+        when (model) {
+            is ChainSuField -> "Chain" to model.s3.name
+            is DoubleSuField -> "Double" to null
+        }
+    return buildString {
+        append("$kind Su-Field model\n  S1: ${model.s1.name}\n  S2: ${model.s2.name}")
+        if (third != null) append("\n  S3: $third")
+        model.actions.forEach {
+            append("\n  ${it.sourceSymbol} acts on ${it.targetSymbol} through F${it.index} ")
+            append("(${it.field.labelEn}): ${it.action.name.lowercase()}")
+        }
+    }
+}
 
 private fun describePhysical(contradiction: PhysicalContradiction): String {
     fun withReason(

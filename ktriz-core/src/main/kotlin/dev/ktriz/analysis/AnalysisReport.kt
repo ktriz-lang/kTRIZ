@@ -14,6 +14,9 @@ import dev.ktriz.core.resolve
 import dev.ktriz.core.text
 import dev.ktriz.function.oneLine
 import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.ChainSuField
+import dev.ktriz.sufield.DoubleSuField
+import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.FieldType
 
 /** Components and functions listed per function model; a model itself has no size limit. */
@@ -102,6 +105,33 @@ private fun fieldLabel(
         TextLanguage.EN -> field.labelEn
         TextLanguage.DE -> field.labelDe
     }
+
+private fun extendedSuFieldName(
+    model: ExtendedSuField,
+    s: ReportStrings,
+): String =
+    when (model) {
+        is ChainSuField -> s.chainSuField
+        is DoubleSuField -> s.doubleSuField
+    }
+
+/** The substances of an extended model as symbol and name. */
+private fun substances(model: ExtendedSuField): List<Pair<String, String>> =
+    listOfNotNull(
+        "S1" to model.s1.name,
+        "S2" to model.s2.name,
+        (model as? ChainSuField)?.let { "S3" to it.s3.name },
+    )
+
+private fun actionLines(
+    model: ExtendedSuField,
+    language: TextLanguage,
+): List<String> {
+    val s = reportStrings(language)
+    return model.actions.map {
+        s.suFieldAction(it, fieldLabel(it.field, language), s.suFieldQuality(it.action.quality))
+    }
+}
 
 // [escape] is applied to the catalogue texts, not to the "#id" written in front of them.
 private fun principleLine(
@@ -278,6 +308,15 @@ internal fun renderText(
         }
     }
 
+    if (a.extendedSuFields.isNotEmpty()) {
+        section(s.extendedSuFields)
+        numbered(a.extendedSuFields) { first, rest, m ->
+            line(first, extendedSuFieldName(m, s))
+            substances(m).forEach { (symbol, name) -> line("$rest$symbol: ", name) }
+            actionLines(m, language).forEach { line(rest, it) }
+        }
+    }
+
     if (a.ideas.isNotEmpty()) {
         section(s.ideas)
         numbered(a.ideas) { first, rest, idea ->
@@ -402,6 +441,14 @@ internal fun renderMarkdown(
                     field(s.quality, s.suFieldQuality(f.quality)),
                 ),
             )
+        }
+    }
+
+    if (a.extendedSuFields.isNotEmpty()) {
+        blocks += "## ${s.extendedSuFields}"
+        a.extendedSuFields.forEachIndexed { index, m ->
+            blocks += "### ${extendedSuFieldName(m, s)} ${index + 1}"
+            list(substances(m).map { (symbol, name) -> field(symbol, name) } + actionLines(m, language))
         }
     }
 

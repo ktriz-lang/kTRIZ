@@ -8,6 +8,7 @@ import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.function.requireModelText
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.SuField
 
@@ -71,7 +72,8 @@ public data class SolutionIdea(
 
 /**
  * One TRIZ analysis: the problem, optionally a function model and a cause chain, the
- * contradictions and Su-Field models found, and the solution ideas. Lists keep the order of insertion and are not
+ * contradictions and Su-Field models found (single triangles in [suFields], chain and double models in
+ * [extendedSuFields]), and the solution ideas. Lists keep the order of insertion and are not
  * deduplicated. Built only by [trizAnalysis]; see [toText] and [toMarkdown] for a report. A
  * [CauseChain] is compared by identity, so two analyses with chains of the same texts differ.
  */
@@ -84,4 +86,5 @@ public data class TrizAnalysis internal constructor(
     val physicalContradictions: List<PhysicalContradiction>,
     val suFields: List<SuField>,
     val ideas: List<SolutionIdea>,
+    val extendedSuFields: List<ExtendedSuField>,
 )

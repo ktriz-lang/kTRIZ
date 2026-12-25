@@ -142,3 +142,67 @@ a `<desc>` naming S1, S2, the field and the action. The legend and the white
 paper rectangle can be switched off with
 `sf.renderSvg(SvgRenderOptions(legend = false, background = false))`; use
 `background = false` only for light hosts.
+
+[#extended-su-field]
+== Chain and double Su-Field models
+
+(Unreleased, not in 0.4.0.) Two models with a second field, both complete: each of the two actions
+has its own `ActionQuality`, and there is no overall judgement. Neither is a bridge to a
+`StandardSolution`; the names only say which of the 76 standard solutions the shape comes from.
+
+`chainSuField()` is standard solution 2.1.1, a series chain: S3 acts on S2 through F2, and S2 acts
+on the object S1 through F1.
+
+[source,kotlin]
+----
+import dev.ktriz.sufield.ActionQuality
+import dev.ktriz.sufield.FieldType
+import dev.ktriz.sufield.chainSuField
+
+val chain = chainSuField(
+    s1 = "Workpiece",
+    s2 = "Grinding wheel",
+    s3 = "Spindle",
+    field1 = FieldType.MECHANICAL,
+    quality1 = ActionQuality.INSUFFICIENT,
+    field2 = FieldType.ELECTRIC,
+    quality2 = ActionQuality.COMPLETE,
+)
+----
+
+The catalogue text of standard solution 2.1.1 names the chain S2 -F1-> S3 -F2-> S1. kTRIZ writes the same series chain as S3 -F2-> S2 -F1-> S1: the middle substance and the field numbers are swapped, so that F1 is always the action on the object S1.
+
+`doubleSuField()` is standard solution 2.1.2: S2 acts on S1 through F1, which is present, and
+through F2, which is added.
+
+[source,kotlin]
+----
+import dev.ktriz.render.kuml.renderSvg
+import dev.ktriz.sufield.ActionQuality
+import dev.ktriz.sufield.FieldType
+import dev.ktriz.sufield.doubleSuField
+import java.io.File
+
+val model = doubleSuField(
+    s1 = "Workpiece",
+    s2 = "Grinding wheel",
+    field1 = FieldType.MECHANICAL,
+    quality1 = ActionQuality.INSUFFICIENT,
+    field2 = FieldType.MAGNETIC,
+    quality2 = ActionQuality.COMPLETE,
+)
+
+File("double-su-field.svg").writeText(model.renderSvg())
+----
+
+All arguments are required and must be named. Substance names follow the same rule as in a single
+triangle; equal names are allowed.
+
+`renderSvg()` draws the chain as S1, S2, S3 in a row with F1 and F2 above, and the double model with
+F1 above and F2 below the S1-S2 axis. The line styles are those of a single triangle. Each action
+carries a label such as `F1: insufficient` even without a legend, the legend lists F1 first, and
+`SvgRenderOptions` work as for `SuField`.
+
+Both types are values of the `ExtendedSuField` interface; `actions` lists the two actions with
+source, target and field. A `trizAnalysis { }` takes them with `add(...)`, see
+link:analysis.adoc#analysis[Analyses]. They have no `ktriz-model` JSON form and no MCP tool.

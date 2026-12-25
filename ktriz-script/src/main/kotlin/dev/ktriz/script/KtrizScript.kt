@@ -14,14 +14,16 @@ import kotlin.script.experimental.jvm.jvm
  * `Contradiction`, `contradiction()`, `ContradictionMatrix`, `Contradiction.resolve()`),
  * `dev.ktriz.function.*` (`functionModel { }`, `FunctionModel`, `Component`, `FunctionEdge`,
  * `FunctionQuality`, `FunctionModel.trimmingAnalysis()`, `TrimmingAnalysis`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
- * `FieldType`, `ActionQuality`, `SuFieldQuality`, `StandardSolutionClass`), `dev.ktriz.physical.*`
+ * `chainSuField()`, `doubleSuField()`, `ExtendedSuField`, `FieldType`, `ActionQuality`, `SuFieldQuality`,
+ * `StandardSolutionClass`), `dev.ktriz.physical.*`
  * (`physicalContradiction()`, `PhysicalContradiction`, `SeparationPrinciple`),
  * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), `dev.ktriz.analysis.*`
  * (`trizAnalysis { }`, `TrizAnalysis`, `ProblemStatement`, `SolutionIdea`, `IdeaOrigin`,
  * `toText()`, `toMarkdown()`), `dev.ktriz.cause.*` (`causeChain { }`, `CauseChain`, `ChainEnd`,
  * `CauseChain.causeAnalysis()`, `CauseChainAnalysis`), and
  * `dev.ktriz.render.kuml.*`
- * (`FunctionModel.renderSvg()`, `SuField.renderSvg()`) available without explicit imports.
+ * (`FunctionModel.renderSvg()`, `SuField.renderSvg()`, `ExtendedSuField.renderSvg()`) available without
+ * explicit imports.
  *
  * Minimal script example:
  * ```kotlin
@@ -75,8 +77,8 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
         // functionModel { }, FunctionModel, FunctionModelBuilder, Component,
         // FunctionEdge, FunctionQuality, FunctionModel.trimmingAnalysis(), TrimmingAnalysis
         "dev.ktriz.function.*",
-        // suField(), incompleteSuField(), SuField, FieldType, ActionQuality, SuFieldQuality,
-        // StandardSolutionClass -- verified collision-free against dev.ktriz.core.* and
+        // suField(), incompleteSuField(), SuField, chainSuField(), doubleSuField(), FieldType,
+        // ActionQuality, SuFieldQuality, StandardSolutionClass -- verified collision-free against dev.ktriz.core.* and
         // dev.ktriz.function.*. Without this, suField() would be the only DSL entry point in
         // the project that a script could not call unqualified.
         "dev.ktriz.sufield.*",
@@ -91,7 +93,7 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
         // causeChain { }, CauseChain, ChainEnd, CauseChain.causeAnalysis() -- collision-free
         // against the packages above.
         "dev.ktriz.cause.*",
-        // FunctionModel.renderSvg() / SuField.renderSvg() -- extension functions, so they need
+        // FunctionModel / SuField / ExtendedSuField renderSvg() -- extension functions, so they need
         // this import to resolve inside a script even though ktriz-render-kuml is already on
         // the classpath (see this object's KDoc above).
         "dev.ktriz.render.kuml.*",

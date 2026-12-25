@@ -11,6 +11,7 @@ import dev.ktriz.cause.englishChainEnd
 import dev.ktriz.cause.englishKeyQuestion
 import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.FunctionQuality
+import dev.ktriz.sufield.SuFieldAction
 import dev.ktriz.sufield.SuFieldQuality
 
 /** The fixed words of a report in one language. */
@@ -56,6 +57,11 @@ internal data class ReportStrings(
     val standardSolution: String,
     val functionQuality: (FunctionQuality) -> String,
     val suFieldQuality: (SuFieldQuality) -> String,
+    val extendedSuFields: String,
+    val chainSuField: String,
+    val doubleSuField: String,
+    /** One action of an extended model, given the localised field label and judgement. */
+    val suFieldAction: (SuFieldAction, String, String) -> String,
 )
 
 internal fun reportStrings(language: TextLanguage): ReportStrings =
@@ -121,6 +127,12 @@ private val ENGLISH =
                 SuFieldQuality.EXCESSIVE -> "excessive"
                 SuFieldQuality.HARMFUL -> "harmful"
             }
+        },
+        extendedSuFields = "Extended Su-Field models",
+        chainSuField = "Chain Su-Field model",
+        doubleSuField = "Double Su-Field model",
+        suFieldAction = { a, field, quality ->
+            "${a.sourceSymbol} acts on ${a.targetSymbol} through F${a.index} ($field): $quality"
         },
     )
 
@@ -206,5 +218,11 @@ private val GERMAN =
                 SuFieldQuality.EXCESSIVE -> "übermäßig"
                 SuFieldQuality.HARMFUL -> "schädlich"
             }
+        },
+        extendedSuFields = "Erweiterte Stoff-Feld-Modelle",
+        chainSuField = "Verkettetes Stoff-Feld-Modell",
+        doubleSuField = "Doppeltes Stoff-Feld-Modell",
+        suFieldAction = { a, field, quality ->
+            "${a.sourceSymbol} wirkt über F${a.index} ($field) auf ${a.targetSymbol}: $quality"
         },
     )

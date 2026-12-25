@@ -1,6 +1,7 @@
 package dev.ktriz.render.kuml
 
 import dev.ktriz.function.FunctionQuality
+import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.SuFieldQuality
 
 /**
@@ -76,4 +77,13 @@ internal fun SuFieldQuality.strokeStyle(): EdgeStrokeStyle? =
         SuFieldQuality.EXCESSIVE -> EdgeStrokeStyle.DOUBLED
         SuFieldQuality.HARMFUL -> EdgeStrokeStyle.WAVY
         SuFieldQuality.INCOMPLETE -> null
+    }
+
+/** [SuFieldQuality.strokeStyle] for a judged action, which always has a line. */
+internal fun ActionQuality.strokeStyle(): EdgeStrokeStyle =
+    when (this) {
+        ActionQuality.COMPLETE -> EdgeStrokeStyle.SOLID
+        ActionQuality.INSUFFICIENT -> EdgeStrokeStyle.DASHED
+        ActionQuality.EXCESSIVE -> EdgeStrokeStyle.DOUBLED
+        ActionQuality.HARMFUL -> EdgeStrokeStyle.WAVY
     }

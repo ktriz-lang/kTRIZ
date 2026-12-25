@@ -6,6 +6,13 @@ without a deprecation period.
 
 == Unreleased
 
+=== Extended Su-Field models
+
+* New in `ktriz-core`, package `dev.ktriz.sufield`: `chainSuField()` (standard solution 2.1.1, S3 -F2-> S2 -F1-> S1) and `doubleSuField()` (2.1.2, two fields from S2 on S1), both values of the `ExtendedSuField` interface. Each action has its own quality; incomplete forms do not exist.
+* `renderSvg()` draws both. Scripts can use them without imports, and `ktriz run` shows them.
+* `trizAnalysis` takes them with `add`; `TrizAnalysis` has the new list `extendedSuFields`, and the reports have a section for it in English and German.
+* The `ktriz-model` format is unchanged: they are not exported, and there is no MCP tool for them. See link:docs/substance-field-models.adoc#extended-su-field[Chain and double Su-Field models].
+
 === Cause chains
 
 * New in `ktriz-core`, package `dev.ktriz.cause`: `causeChain(target) { }` records a cause-effect chain from one target disadvantage with AND and OR down to root causes; circles cannot be expressed. `CauseChain.causeAnalysis()` lists the root causes with their paths (at most 5 each) and one question per cause for finding a key disadvantage. It selects none.
