@@ -5,6 +5,7 @@ import dev.ktriz.core.ContradictionMatrix
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.TextLanguage
 import dev.ktriz.core.text
+import dev.ktriz.mcp.tools.registerAnalyzeCauseChainTool
 import dev.ktriz.mcp.tools.registerAnalyzeTrimmingTool
 import dev.ktriz.mcp.tools.registerBuildFunctionModelTool
 import dev.ktriz.mcp.tools.registerBuildPhysicalContradictionTool
@@ -59,7 +60,7 @@ private object KtrizMcpServerResources
  * `resolve_contradiction`, `build_function_model`, `build_su_field`, `list_field_types`,
  * `list_standard_solution_classes`, `render_su_field_svg`, `render_function_model_svg`,
  * `lookup_standard_solution`, `build_physical_contradiction`, `list_separation_principles`,
- * `list_evolution_laws`, `check_script`, and `analyze_trimming`.
+ * `list_evolution_laws`, `check_script`, `analyze_trimming`, and `analyze_cause_chain`.
  *
  * Deliberately stateless -- unlike kSTEP's `kstep-mcp`, there is no `EntityStore` parameter here.
  * Every tool in this module is a pure function over [dev.ktriz.core.EngineeringParameter.entries],
@@ -93,7 +94,8 @@ public fun buildServer(): Server {
     registerListEvolutionLawsTool(server)
     registerCheckScriptTool(server)
     registerAnalyzeTrimmingTool(server)
-    logger.info { "kTRIZ MCP server assembled: 15 tools registered" }
+    registerAnalyzeCauseChainTool(server)
+    logger.info { "kTRIZ MCP server assembled: 16 tools registered" }
     return server
 }
 

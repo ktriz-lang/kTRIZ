@@ -3,6 +3,9 @@ package dev.ktriz.tests
 import dev.ktriz.analysis.toMarkdown
 import dev.ktriz.analysis.toText
 import dev.ktriz.analysis.trizAnalysis
+import dev.ktriz.cause.ChainEnd
+import dev.ktriz.cause.causeAnalysis
+import dev.ktriz.cause.causeChain
 import dev.ktriz.cli.MAX_JSON_RETURN_VALUE_CHARS
 import dev.ktriz.cli.errorJson
 import dev.ktriz.cli.renderReturnValue
@@ -101,6 +104,17 @@ class CliRunResultTest :
             val json = successJson(success(analysis))
             json.keys shouldBe setOf("status", "returnType", "stdout", "returnValue")
             json.getValue("returnValue").jsonPrimitive.content shouldBe analysis.toText()
+        }
+
+        "a cause chain and its analysis show the same report, and in JSON are a returnValue only" {
+            val chain = causeChain("Leak") { only(rootCause("Seal is worn", end = ChainEnd.OPEN)) }
+            val report = chain.causeAnalysis().toText()
+            listOf(chain, chain.causeAnalysis()).forEach { value ->
+                render(value) shouldBe report
+                val json = successJson(success(value))
+                json.keys shouldBe setOf("status", "returnType", "stdout", "returnValue")
+                json.getValue("returnValue").jsonPrimitive.content shouldBe report
+            }
         }
 
         "a Su-Field shows quality, substances and field, with a dash for missing parts" {

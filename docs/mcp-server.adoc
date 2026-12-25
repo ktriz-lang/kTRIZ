@@ -107,6 +107,10 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | Same `components`/`edges` as `build_function_model`, plus optional `keep` (at most 200 names): ranked link:trimming.adoc#trimming[trimming] candidates with functions, questions and possible carriers -- no decisions. Lists at most 50 candidates and 10 carriers per function; `candidatesOmitted` and `carriersOmitted` give the rest.
 | `malformed_input` (also for a `keep` name that is no component).
 
+| `analyze_cause_chain`
+| `target`, `links` (`effect`, `causes`, and `logic` `AND` or `OR` from two causes on) and optional `ends` (`cause`, `end`; default `OPEN`): a link:cause-chains.adoc#cause-chains[cause-effect chain] with at most 100 causes and 300 links, its causes with ids, at most 5 paths per root cause and one question per cause -- no selection of a key disadvantage.
+| `malformed_input` (also for a circle, an unconnected cause or an `ends` entry that names no root cause).
+
 | `list_field_types`
 | Lists the 6 Su-Field field types with `id`, `symbol`, `labelEn`, `labelDe`, `abbreviation` (five of MATChEM plus Gravitational; Acoustic is not modelled).
 | --

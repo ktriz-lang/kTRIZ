@@ -1,5 +1,7 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.ChainEnd
+import dev.ktriz.cause.causeChain
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.contradiction
@@ -28,6 +30,7 @@ class TrizAnalysisTest :
             val analysis = trizAnalysis(title = "t", description = "d")
             analysis.problem shouldBe ProblemStatement("t", "d")
             analysis.functionModel shouldBe null
+            analysis.causeChain shouldBe null
             analysis.contradictions.shouldBeEmpty()
             analysis.physicalContradictions.shouldBeEmpty()
             analysis.suFields.shouldBeEmpty()
@@ -69,6 +72,11 @@ class TrizAnalysisTest :
                         origin = IdeaOrigin.FromStandardSolution(StandardSolution.entries.first()),
                     ),
                 )
+        }
+
+        "a cause chain is taken over" {
+            val chain = causeChain("t") { only(rootCause("a", end = ChainEnd.OPEN)) }
+            trizAnalysis(title = "t", description = "d", causeChain = chain).causeChain shouldBe chain
         }
 
         "texts must not be blank or longer than their limit" {

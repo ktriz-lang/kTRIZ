@@ -2,6 +2,9 @@ package dev.ktriz.cli
 
 import dev.ktriz.analysis.TrizAnalysis
 import dev.ktriz.analysis.toText
+import dev.ktriz.cause.CauseChain
+import dev.ktriz.cause.CauseChainAnalysis
+import dev.ktriz.cause.causeAnalysis
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
@@ -79,6 +82,8 @@ private fun describe(
         is Contradiction -> describeContradiction(value)
         is FunctionModel -> describeFunctionModel(value)
         is TrimmingAnalysis -> value.toText()
+        is CauseChain -> value.causeAnalysis().toText()
+        is CauseChainAnalysis -> value.toText()
         is SuField -> describeSuField(value)
         is PhysicalContradiction -> describePhysical(value)
         is EngineeringParameter -> "#${value.id}  ${value.labelEn}"

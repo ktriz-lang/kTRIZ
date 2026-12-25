@@ -40,7 +40,7 @@ private fun CallToolResult.errorKind(): String? = structuredContent?.get("errorK
 @OptIn(ExperimentalMcpApi::class)
 class KtrizMcpServerTest :
     StringSpec({
-        "tools/list lists exactly the fifteen registered tools, each with a description and an object schema" {
+        "tools/list lists exactly the sixteen registered tools, each with a description and an object schema" {
             val client = connectedClient(buildServer())
             val tools = client.listTools().tools
 
@@ -61,8 +61,9 @@ class KtrizMcpServerTest :
                     "list_evolution_laws",
                     "check_script",
                     "analyze_trimming",
+                    "analyze_cause_chain",
                 )
-            tools.size shouldBe 15
+            tools.size shouldBe 16
             tools.forEach { tool ->
                 tool.description.isNullOrBlank() shouldBe false
                 tool.inputSchema.type shouldBe "object"
@@ -101,6 +102,24 @@ class KtrizMcpServerTest :
                 )!!
             result.isError shouldBe null
             result.structuredContent!!["candidateCount"]!!.jsonPrimitive.int shouldBe 1
+        }
+
+        "analyze_cause_chain declares its arguments and answers over a real client/server session" {
+            val client = connectedClient(buildServer())
+            val tool = client.listTools().tools.single { it.name == "analyze_cause_chain" }
+            tool.inputSchema.properties!!.keys shouldContainExactlyInAnyOrder listOf("target", "links", "ends")
+            tool.inputSchema.required!! shouldContainExactlyInAnyOrder listOf("target", "links")
+
+            val result =
+                client.callTool(
+                    "analyze_cause_chain",
+                    mapOf(
+                        "target" to "Leak",
+                        "links" to listOf(mapOf("effect" to "Leak", "causes" to listOf("Seal is worn"))),
+                    ),
+                )
+            result.isError shouldBe null
+            result.structuredContent!!["causes"]!!.jsonArray.size shouldBe 1
         }
 
         "serverInfo reports the project version, not a hardcoded literal" {

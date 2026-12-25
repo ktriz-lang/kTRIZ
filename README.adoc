@@ -11,7 +11,7 @@ contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
 solutions, physical contradictions with the four classical separation
 principles, the `*.ktriz.kts` scripting host (`ktriz run`), and an MCP server
-with fifteen tools (`ktriz mcp`). Scripts run without a sandbox -- do not run
+with sixteen tools (`ktriz mcp`). Scripts run without a sandbox -- do not run
 untrusted code. Whether EU database rights attach to the bundled matrix
 compilation is not conclusively settled (see link:docs/contradiction-matrix.adoc#matrix[Contradiction matrix data]). Deliberately not
 built: ARIZ (see link:docs/ariz-provenance.adoc[docs/ariz-provenance.adoc]) and
@@ -43,7 +43,7 @@ the wrong parameter under `improving =` is still not detected.
 
 == Status
 
-What works today (v0.4.0 plus unreleased changes on `master`; 785 Kotest test cases):
+What works today (v0.4.0 plus unreleased changes on `master`; 831 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -59,10 +59,12 @@ What works today (v0.4.0 plus unreleased changes on `master`; 785 Kotest test ca
   (unreleased).
 * Trimming on function models (`trimmingAnalysis()`, MCP `analyze_trimming`): candidates and the
   questions of the trimming rules, no decisions (unreleased).
+* Cause-effect chains (`causeChain { }`, MCP `analyze_cause_chain`): root causes, paths and a question
+  per cause when looking for a key disadvantage, no selection; also part of `trizAnalysis` (unreleased).
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in
   three groups).
 * A `*.ktriz.kts` scripting host (`ktriz run`), a compile-only check (`ktriz check`) and an MCP
-  server with fifteen tools (`ktriz mcp`) for LLM agents.
+  server with sixteen tools (`ktriz mcp`) for LLM agents.
 * A versioned JSON format for models with `ktriz render` (unreleased).
 
 [#quick-start]
@@ -114,13 +116,16 @@ See link:docs/analysis.adoc#analysis[Analyses].
 | Topic | What it covers
 
 | link:docs/analysis.adoc[Analyses]
-| `trizAnalysis { }`: problem, function model, contradictions, Su-Field models and ideas in one value, with text and Markdown reports (unreleased).
+| `trizAnalysis { }`: problem, function model, cause chain, contradictions, Su-Field models and ideas in one value, with text and Markdown reports (unreleased).
 
 | link:docs/function-models.adoc[Function models]
 | `functionModel { }`, the four function qualities, SVG rendering with kUML's layout engine.
 
 | link:docs/trimming.adoc[Trimming]
 | `trimmingAnalysis()`: which components of a function model could be examined for removal, with questions and possible carriers (unreleased).
+
+| link:docs/cause-chains.adoc[Cause-effect chains]
+| `causeChain { }`: from a target disadvantage with AND and OR down to root causes, with paths and questions (unreleased).
 
 | link:docs/substance-field-models.adoc[Substance-field models]
 | `suField()` / `incompleteSuField()`, field types, the 5 standard-solution classes and 76 standard solutions, SVG rendering of the S1-S2-Field triangle.
@@ -141,7 +146,7 @@ See link:docs/analysis.adoc#analysis[Analyses].
 | The versioned `ktriz-model` format and `ktriz render`.
 
 | link:docs/mcp-server.adoc[MCP server]
-| `ktriz mcp`, client configuration, the fifteen tools, render and check limits, an example call.
+| `ktriz mcp`, client configuration, the sixteen tools, render and check limits, an example call.
 
 | link:docs/release.adoc[Releasing]
 | Maven Central publishing (first release v0.4.0), secrets, dry run and release procedure.

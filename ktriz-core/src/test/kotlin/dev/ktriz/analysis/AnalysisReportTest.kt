@@ -1,5 +1,8 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.CauseChain
+import dev.ktriz.cause.ChainEnd
+import dev.ktriz.cause.causeChain
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
@@ -59,6 +62,13 @@ private val small =
 
 private val summaryEn = segmentation.text(TextLanguage.EN).summary
 private val summaryDe = segmentation.text(TextLanguage.DE).summary
+
+private fun leak(): CauseChain =
+    causeChain("Leak") {
+        val frost = rootCause("Frost", end = ChainEnd.NATURAL_PHENOMENON)
+        val dirt = rootCause("Dirt", end = ChainEnd.OPEN)
+        only(cause("Seal fails", because = anyOf(frost, dirt)))
+    }
 
 class AnalysisReportTest :
     StringSpec({
@@ -276,5 +286,104 @@ class AnalysisReportTest :
             text shouldNotContain "c1000"
             text shouldEndWith "... (3 more entries)"
             analysis.toMarkdown(TextLanguage.DE) shouldContain "... (2 weitere Einträge)"
+        }
+
+        "a cause chain is a section after the function model, in English text" {
+            val analysis =
+                trizAnalysis(title = "t", description = "d", causeChain = leak()) { idea(title = "i") }
+            renderText(analysis, TextLanguage.EN, fixedLookup) shouldContain
+                """
+                |Cause chain
+                |  Target: Leak
+                |    only cause: C1
+                |  C1. Seal fails
+                |    any of these is enough (OR): C2, C3
+                |  C2. Frost
+                |    chain ends: natural phenomenon
+                |  C3. Dirt
+                |    chain ends: not examined further
+                |  Which of these is a key disadvantage?
+                |  As modelled, removing one of these alone breaks the chain:
+                |    C1. Can "Seal fails" be eliminated directly, even if its causes remain?
+                |  These do not break it alone, because another cause remains (OR):
+                |    C2. "Frost" is a natural phenomenon. Can its effect be prevented instead?
+                |    C3. Why does "Dirt" occur? The chain was not examined further here.
+                |
+                |Solution ideas
+                """.trimMargin()
+        }
+
+        "the cause chain section in German" {
+            val analysis = trizAnalysis(title = "t", description = "d", causeChain = leak())
+            renderText(analysis, TextLanguage.DE, fixedLookup) shouldEndWith
+                """
+                |Ursachenkette
+                |  Ziel-Nachteil: Leak
+                |    einzige Ursache: C1
+                |  C1. Seal fails
+                |    jede für sich genügt (ODER): C2, C3
+                |  C2. Frost
+                |    Ende der Kette: Naturphänomen
+                |  C3. Dirt
+                |    Ende der Kette: nicht weiter untersucht
+                |  Welche davon ist ein Schlüsselnachteil?
+                |  Im Modell unterbricht es die Kette, wenn allein eine dieser Ursachen entfällt:
+                |    C1. Lässt sich „Seal fails“ direkt beseitigen, auch wenn die Ursachen davon bestehen bleiben?
+                |  Diese unterbrechen sie nicht allein, weil eine andere Ursache bleibt (ODER):
+                |    C2. „Frost“ ist ein Naturphänomen. Lässt sich stattdessen die Wirkung verhindern?
+                |    C3. Warum tritt „Dirt“ auf? Die Kette wurde hier nicht weiter untersucht.
+                """.trimMargin()
+        }
+
+        "the cause chain section in Markdown" {
+            val analysis = trizAnalysis(title = "t", description = "d", causeChain = leak())
+            renderMarkdown(analysis, TextLanguage.EN, fixedLookup) shouldEndWith
+                """
+                |## Cause chain
+                |
+                |- Target: Leak — only cause: C1
+                |- C1: Seal fails — any of these is enough (OR): C2, C3
+                |- C2: Frost — chain ends: natural phenomenon
+                |- C3: Dirt — chain ends: not examined further
+                |
+                |**Which of these is a key disadvantage?**
+                |
+                |As modelled, removing one of these alone breaks the chain:
+                |
+                |- C1: Can "Seal fails" be eliminated directly, even if its causes remain?
+                |
+                |These do not break it alone, because another cause remains (OR):
+                |
+                |- C2: "Frost" is a natural phenomenon. Can its effect be prevented instead?
+                |- C3: Why does "Dirt" occur? The chain was not examined further here.
+                """.trimMargin()
+            val german = renderMarkdown(analysis, TextLanguage.DE, fixedLookup)
+            german shouldContain "## Ursachenkette\n\n- Ziel-Nachteil: Leak — einzige Ursache: C1"
+            german shouldContain "**Welche davon ist ein Schlüsselnachteil?**"
+        }
+
+        "hostile texts in a cause chain stay escaped, in the questions too" {
+            val hostile = "[x](http://e) <script>\n# heading"
+            val chain =
+                causeChain(hostile) { only(rootCause("cause $hostile", end = ChainEnd.OPEN)) }
+            val analysis = trizAnalysis(title = "t", description = "d", causeChain = chain)
+            for (language in TextLanguage.entries) {
+                val markdown = renderMarkdown(analysis, language, fixedLookup)
+                val escaped = "\\[x\\](http://e) \\<script\\> \\# heading"
+                markdown shouldContain escaped
+                markdown shouldNotContain "<script>"
+                markdown shouldNotContain " [x]"
+                markdown.lines().none { it.startsWith("# heading") } shouldBe true
+                markdown.lines().count { it.contains("cause $escaped") } shouldBe 2
+
+                val text = renderText(analysis, language, fixedLookup)
+                text.lines().none { it.trimStart().startsWith("# heading") } shouldBe true
+            }
+        }
+
+        "without a cause chain there is no section" {
+            renderText(small, TextLanguage.EN, fixedLookup) shouldNotContain "Cause chain"
+            renderMarkdown(small, TextLanguage.EN, fixedLookup) shouldNotContain "Cause chain"
+            renderText(small, TextLanguage.DE, fixedLookup) shouldNotContain "Ursachenkette"
         }
     })

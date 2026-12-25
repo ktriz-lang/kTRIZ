@@ -54,9 +54,28 @@ private val analysisGuards: List<Guard> =
         ),
         Guard(
             "the TrizAnalysis constructor",
-            "TrizAnalysis(ProblemStatement(\"t\", \"d\"), null, listOf(), listOf(), listOf(), listOf())",
+            "TrizAnalysis(ProblemStatement(\"t\", \"d\"), null, null, listOf(), listOf(), listOf(), listOf())",
             GOOD_ANALYSIS,
             "TrizAnalysis",
+        ),
+    )
+
+private fun chain(block: String) = "causeChain(\"t\") { $block }"
+
+private const val ROOT = "rootCause(\"a\", end = ChainEnd.OPEN)"
+private val goodChain = chain("only($ROOT)")
+
+private val causeChainGuards: List<Guard> =
+    listOf(
+        Guard("causeChain block without a result", chain("val a = $ROOT"), goodChain, "CauseGroup"),
+        Guard("cause without because", chain("only(cause(\"x\"))"), goodChain, "'because'"),
+        Guard("rootCause without end", chain("only(rootCause(\"a\"))"), goodChain, "'end'"),
+        Guard("allOf with one cause", chain("allOf($ROOT)"), goodChain, "'second'"),
+        Guard(
+            "the CauseChain constructor",
+            "CauseChain(\"t\", $goodChain.because, listOf(), listOf())",
+            goodChain,
+            "CauseChain",
         ),
     )
 
@@ -114,6 +133,7 @@ private val guards: List<Guard> =
         Guard("the old physicalContradiction block", "physicalContradiction { }", goodPhysical, "'element'"),
     ) +
         analysisGuards +
+        causeChainGuards +
         physicalArguments.keys.map { missing ->
             Guard(
                 "physicalContradiction without $missing",

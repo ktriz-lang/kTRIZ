@@ -1,5 +1,6 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.CauseChain
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.dsl.KtrizDsl
@@ -100,10 +101,12 @@ public class TrizAnalysisBuilder internal constructor() {
     internal fun build(
         problem: ProblemStatement,
         functionModel: FunctionModel?,
+        causeChain: CauseChain?,
     ): TrizAnalysis =
         TrizAnalysis(
             problem = problem,
             functionModel = functionModel,
+            causeChain = causeChain,
             contradictions = contradictions.toList(),
             physicalContradictions = physicalContradictions.toList(),
             suFields = suFields.toList(),
@@ -142,8 +145,9 @@ public fun trizAnalysis(
     title: String,
     description: String,
     functionModel: FunctionModel? = null,
+    causeChain: CauseChain? = null,
     block: TrizAnalysisBuilder.() -> Unit = {},
 ): TrizAnalysis {
     val problem = ProblemStatement(title, description)
-    return TrizAnalysisBuilder().apply(block).build(problem, functionModel)
+    return TrizAnalysisBuilder().apply(block).build(problem, functionModel, causeChain)
 }

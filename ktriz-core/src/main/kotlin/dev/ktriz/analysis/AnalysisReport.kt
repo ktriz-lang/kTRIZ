@@ -1,5 +1,10 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.Cause
+import dev.ktriz.cause.CauseChain
+import dev.ktriz.cause.causeAnalysis
+import dev.ktriz.cause.causeIds
+import dev.ktriz.cause.describeGroup
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
@@ -7,6 +12,7 @@ import dev.ktriz.core.TextLanguage
 import dev.ktriz.core.label
 import dev.ktriz.core.resolve
 import dev.ktriz.core.text
+import dev.ktriz.function.oneLine
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.sufield.FieldType
 
@@ -14,6 +20,43 @@ import dev.ktriz.sufield.FieldType
 private const val MAX_LISTED_MODEL_ENTRIES = 1000
 
 private const val MAX_CAUSE_LENGTH = 200
+
+/** A cause chain as both report formats list it; every text is already made safe by [safe]. */
+private class CauseChainSection(
+    chain: CauseChain,
+    s: ReportStrings,
+    safe: (String) -> String,
+) {
+    val target: String = safe(chain.target)
+    val targetCauses: String
+
+    /** Id, text, and logic or end of the chain for every cause. */
+    val causes: List<Triple<String, String, String>>
+
+    /** The two groups of questions with their heading; an empty group is left out. */
+    val questions: List<Pair<String, List<Pair<String, String>>>>
+
+    init {
+        val ids = causeIds(chain)
+        targetCauses = describeGroup(chain.because, ids, s.causeLogic)
+        causes =
+            chain.causes.map { cause ->
+                val detail =
+                    when (cause) {
+                        is Cause.Root -> s.chainEnd(cause.end)
+                        is Cause.Intermediate -> describeGroup(cause.because, ids, s.causeLogic)
+                    }
+                Triple(ids.getValue(cause), safe(cause.text), detail)
+            }
+        val (alone, notAlone) = chain.causeAnalysis().questions.partition { it.breaksChainAlone }
+        questions =
+            listOf(s.breaksAlone to alone, s.notAlone to notAlone)
+                .filter { it.second.isNotEmpty() }
+                .map { (heading, group) ->
+                    heading to group.map { ids.getValue(it.cause) to s.keyQuestion(it.kind, safe(it.cause.text)) }
+                }
+    }
+}
 
 /**
  * This analysis as a plain-text report, with the recommended principles of every technical
@@ -174,6 +217,22 @@ internal fun renderText(
         }
     }
 
+    a.causeChain?.let { chain ->
+        val cause = CauseChainSection(chain, s, ::oneLine)
+        section(s.causeChain)
+        line("  ${s.causeTarget}: ", cause.target)
+        line("    ${cause.targetCauses}")
+        cause.causes.forEach { (id, text, detail) ->
+            line("  $id. ", text)
+            line("    $detail")
+        }
+        line("  ${s.keyQuestionsHeading}")
+        cause.questions.forEach { (heading, questions) ->
+            line("  $heading")
+            questions.forEach { (id, question) -> line("    $id. ", question) }
+        }
+    }
+
     if (a.contradictions.isNotEmpty()) {
         section(s.technicalContradictions)
         numbered(a.contradictions) { first, rest, c ->
@@ -272,6 +331,20 @@ internal fun renderMarkdown(
                 },
             )
             if (moreEdges > 0) blocks += s.moreEntries(moreEdges)
+        }
+    }
+
+    a.causeChain?.let { chain ->
+        val cause = CauseChainSection(chain, s, ::escapeInline)
+        blocks += "## ${s.causeChain}"
+        list(
+            listOf("${s.causeTarget}: ${cause.target} — ${cause.targetCauses}") +
+                cause.causes.map { (id, text, detail) -> "$id: $text — $detail" },
+        )
+        blocks += "**${s.keyQuestionsHeading}**"
+        cause.questions.forEach { (heading, questions) ->
+            blocks += heading
+            list(questions.map { (id, question) -> "$id: $question" })
         }
     }
 

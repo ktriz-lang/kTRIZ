@@ -1,5 +1,14 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.BREAKS_ALONE_HEADING
+import dev.ktriz.cause.CauseLogic
+import dev.ktriz.cause.ChainEnd
+import dev.ktriz.cause.KEY_QUESTIONS_HEADING
+import dev.ktriz.cause.KeyQuestionKind
+import dev.ktriz.cause.NOT_ALONE_HEADING
+import dev.ktriz.cause.englishCauseLogic
+import dev.ktriz.cause.englishChainEnd
+import dev.ktriz.cause.englishKeyQuestion
 import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.sufield.SuFieldQuality
@@ -12,6 +21,14 @@ internal data class ReportStrings(
     val components: String,
     val functions: String,
     val moreEntries: (Int) -> String,
+    val causeChain: String,
+    val causeTarget: String,
+    val causeLogic: (CauseLogic) -> String,
+    val chainEnd: (ChainEnd) -> String,
+    val keyQuestionsHeading: String,
+    val breaksAlone: String,
+    val notAlone: String,
+    val keyQuestion: (KeyQuestionKind, String) -> String,
     val technicalContradictions: String,
     val technicalContradiction: String,
     val improving: String,
@@ -55,6 +72,14 @@ private val ENGLISH =
         components = "Components",
         functions = "Functions",
         moreEntries = { "... ($it more entries)" },
+        causeChain = "Cause chain",
+        causeTarget = "Target",
+        causeLogic = ::englishCauseLogic,
+        chainEnd = ::englishChainEnd,
+        keyQuestionsHeading = KEY_QUESTIONS_HEADING,
+        breaksAlone = BREAKS_ALONE_HEADING,
+        notAlone = NOT_ALONE_HEADING,
+        keyQuestion = ::englishKeyQuestion,
         technicalContradictions = "Technical contradictions",
         technicalContradiction = "Contradiction",
         improving = "Improving",
@@ -107,6 +132,39 @@ private val GERMAN =
         components = "Komponenten",
         functions = "Funktionen",
         moreEntries = { "... ($it weitere Einträge)" },
+        causeChain = "Ursachenkette",
+        causeTarget = "Ziel-Nachteil",
+        causeLogic = {
+            when (it) {
+                CauseLogic.SINGLE -> "einzige Ursache"
+                CauseLogic.AND -> "alle zusammen (UND)"
+                CauseLogic.OR -> "jede für sich genügt (ODER)"
+            }
+        },
+        chainEnd = {
+            "Ende der Kette: " +
+                when (it) {
+                    ChainEnd.NATURAL_PHENOMENON -> "Naturphänomen"
+                    ChainEnd.BEYOND_PROJECT_CONTROL -> "außerhalb der Kontrolle des Projekts"
+                    ChainEnd.OPEN -> "nicht weiter untersucht"
+                }
+        },
+        keyQuestionsHeading = "Welche davon ist ein Schlüsselnachteil?",
+        breaksAlone = "Im Modell unterbricht es die Kette, wenn allein eine dieser Ursachen entfällt:",
+        notAlone = "Diese unterbrechen sie nicht allein, weil eine andere Ursache bleibt (ODER):",
+        keyQuestion = { kind, cause ->
+            when (kind) {
+                KeyQuestionKind.ELIMINATE_DIRECTLY ->
+                    "Lässt sich „$cause“ direkt beseitigen, auch wenn die Ursachen davon bestehen bleiben?"
+                KeyQuestionKind.PREVENT_EFFECT_OF_PHENOMENON ->
+                    "„$cause“ ist ein Naturphänomen. Lässt sich stattdessen die Wirkung verhindern?"
+                KeyQuestionKind.CHECK_PROJECT_LIMIT ->
+                    "Liegt „$cause“ wirklich außerhalb der Kontrolle des Projekts? " +
+                        "Falls ja, welche der Wirkungen davon lassen sich beseitigen?"
+                KeyQuestionKind.ASK_WHY_AGAIN ->
+                    "Warum tritt „$cause“ auf? Die Kette wurde hier nicht weiter untersucht."
+            }
+        },
         technicalContradictions = "Technische Widersprüche",
         technicalContradiction = "Widerspruch",
         improving = "Verbessert",

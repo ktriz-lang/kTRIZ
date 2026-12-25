@@ -1,0 +1,184 @@
+= kTRIZ guide: Cause-effect chains
+:toc:
+
+Part of the link:../README.adoc[kTRIZ] documentation.
+
+[#cause-chains]
+== Cause-effect chains
+
+A cause-effect chain starts at a disadvantage of a system and asks why it occurs, again and again,
+until the answers are causes at which the examination stops. `causeChain { }` records such a chain
+and `causeAnalysis()` lists the root causes, their paths to the disadvantage and a question for
+every cause. It selects no key disadvantage.
+
+This is on `master`, unreleased, not in 0.4.0.
+
+[#cause-chains-terms]
+== Terms
+
+Target disadvantage:: The undesired effect the chain starts from. A chain has exactly one.
+Intermediate cause:: A cause that has causes of its own.
+Root cause:: A cause at which the chain ends.
+Key disadvantage:: A disadvantage that the analyst picks to work on. It is *not* another word for
+root cause: it is often near the end of a chain, but it can be anywhere in it
+(O. Abramov, "CECA vs Root Cause Analysis", TRIZfest 2015). kTRIZ therefore only asks.
+
+Compare
+link:https://wiki.matriz.org/docs/triz/problem-solving-tools-5807/cause-effect-chain-analysis-5817/[Cause-effect chain analysis]
+in the MATRIZ wiki.
+
+[#cause-chains-logic]
+== AND and OR
+
+[cols="1,2,3"]
+|===
+| Function | Meaning | To remove the effect
+
+| `only(a)`
+| One cause.
+| Remove it.
+
+| `allOf(a, b, ...)`
+| The causes have to come together (AND).
+| Removing one of them is enough.
+
+| `anyOf(a, b, ...)`
+| Each cause is enough on its own (OR).
+| All of them have to be removed.
+|===
+
+A group has one kind of logic. For "(A and B) or C", give "A and B" a name as an intermediate cause
+of its own, as `Seal is worn` in the example below.
+
+[#cause-chains-example]
+== Example
+
+[source,shell]
+----
+$ cat leak.ktriz.kts
+causeChain(target = "Water leaks out of the pump") {
+    val unbalanced = rootCause("Rotor is unbalanced", end = ChainEnd.OPEN)
+    val vibration = cause("Shaft vibrates", because = only(unbalanced))
+    val particles = rootCause("Water carries hard particles", end = ChainEnd.BEYOND_PROJECT_CONTROL)
+    val worn = cause("Seal is worn", because = allOf(vibration, particles))
+    val freezing = rootCause("Water expands when it freezes", end = ChainEnd.NATURAL_PHENOMENON)
+    val cracked = cause("Seal seat is cracked", because = only(freezing))
+    only(cause("Water passes the shaft", because = anyOf(worn, cracked)))
+}
+$ ktriz run leak.ktriz.kts
+Cause chain: 7 causes, 3 root causes
+Questions to answer, not decisions.
+
+Target: Water leaks out of the pump
+  only cause: C1
+C1. Water passes the shaft
+  any of these is enough (OR): C2, C3
+C2. Seal is worn
+  all of these are needed (AND): C4, C5
+C3. Seal seat is cracked
+  only cause: C6
+C4. Shaft vibrates
+  only cause: C7
+C5. Water carries hard particles
+  chain ends: beyond the control of the project
+C6. Water expands when it freezes
+  chain ends: natural phenomenon
+C7. Rotor is unbalanced
+  chain ends: not examined further
+
+Root causes and their paths to the target
+  C5 -> C2 -> C1 -> target
+  C6 -> C3 -> C1 -> target
+  C7 -> C4 -> C2 -> C1 -> target
+
+Which of these is a key disadvantage?
+As modelled, removing one of these alone breaks the chain:
+  C1. Can "Water passes the shaft" be eliminated directly, even if its causes remain?
+These do not break it alone, because another cause remains (OR):
+  C2. Can "Seal is worn" be eliminated directly, even if its causes remain?
+  C3. Can "Seal seat is cracked" be eliminated directly, even if its causes remain?
+  C4. Can "Shaft vibrates" be eliminated directly, even if its causes remain?
+  C5. Is "Water carries hard particles" really beyond the control of the project? If so, which of its effects can be eliminated?
+  C6. "Water expands when it freezes" is a natural phenomenon. Can its effect be prevented instead?
+  C7. Why does "Rotor is unbalanced" occur? The chain was not examined further here.
+----
+
+The script needs no imports. The chain is built from the bottom up: a cause can only refer to causes
+that already exist. `rootCause` needs an `end`, `cause` needs a `because`, and the block has to
+return the causes of the target; leaving one of them out does not compile. A text is used once in a
+chain, so keep a cause in a `val` to use it for several effects. Every cause has to be connected to
+the target.
+
+In library code, import `dev.ktriz.cause.*`. `causeAnalysis()` returns `rootCauses` and
+`questions` as data; `toText()` returns the report.
+
+[#cause-chains-ends]
+== Where a chain ends
+
+[cols="1,3"]
+|===
+| `ChainEnd` | Meaning
+
+| `NATURAL_PHENOMENON`
+| A law of nature or a natural phenomenon.
+
+| `BEYOND_PROJECT_CONTROL`
+| Outside the control of the project.
+
+| `OPEN`
+| The chain was not examined further here. This is not a proper end: ask why again.
+|===
+
+[#cause-chains-questions]
+== Questions
+
+There is one question per cause, chosen by its kind:
+
+[cols="1,3"]
+|===
+| Cause | Question
+
+| Intermediate
+| Can it be eliminated directly, even if its causes remain?
+
+| Natural phenomenon
+| Can its effect be prevented instead?
+
+| Beyond the control of the project
+| Is it really? If so, which of its effects can be eliminated?
+
+| Not examined further
+| Why does it occur?
+|===
+
+The questions are grouped by one property of the model: whether the target falls away if only this
+cause is removed. With `only` and `allOf` a missing cause removes the effect; with `anyOf` the
+effect stays as long as one cause is left. This is a statement about the model, not a
+recommendation.
+
+[#cause-chains-report]
+== In the report of an analysis
+
+`trizAnalysis(causeChain = ...)` adds the chain and its questions to the report, in English or
+German, see link:analysis.adoc#analysis[A whole analysis]. The paths are not part of it.
+
+[#cause-chains-mcp]
+== MCP
+
+The tool `analyze_cause_chain` takes the target, `links` (an effect, its causes and `AND` or `OR`)
+and optionally `ends`, and returns the chain, the paths and the questions, see
+link:mcp-server.adoc#mcp[MCP server].
+
+[#cause-chains-limits]
+== Limits
+
+* One target disadvantage per chain, and one chain per `trizAnalysis`.
+* No circles. In a cause-effect chain analysis a vicious circle is a finding of its own, which this
+  model cannot hold: end the chain at the repetition with `ChainEnd.OPEN` and note the circle
+  yourself.
+* No weights, probabilities or minimal cut sets.
+* No link to the function model, no diagram and no JSON format.
+* At most 100 causes and 300 links; texts of at most 200 characters.
+* At most 5 paths are listed per root cause.
+* Causes and chains are compared by identity, not by their texts.
+* The report of `causeAnalysis()` is English only.

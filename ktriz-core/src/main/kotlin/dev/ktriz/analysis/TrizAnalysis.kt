@@ -1,5 +1,6 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.cause.CauseChain
 import dev.ktriz.core.Contradiction
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.function.FunctionModel
@@ -69,14 +70,16 @@ public data class SolutionIdea(
 }
 
 /**
- * One TRIZ analysis: the problem, optionally a function model, the contradictions and Su-Field
- * models found, and the solution ideas. Lists keep the order of insertion and are not
- * deduplicated. Built only by [trizAnalysis]; see [toText] and [toMarkdown] for a report.
+ * One TRIZ analysis: the problem, optionally a function model and a cause chain, the
+ * contradictions and Su-Field models found, and the solution ideas. Lists keep the order of insertion and are not
+ * deduplicated. Built only by [trizAnalysis]; see [toText] and [toMarkdown] for a report. A
+ * [CauseChain] is compared by identity, so two analyses with chains of the same texts differ.
  */
 @ConsistentCopyVisibility
 public data class TrizAnalysis internal constructor(
     val problem: ProblemStatement,
     val functionModel: FunctionModel?,
+    val causeChain: CauseChain?,
     val contradictions: List<Contradiction>,
     val physicalContradictions: List<PhysicalContradiction>,
     val suFields: List<SuField>,

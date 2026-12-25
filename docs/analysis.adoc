@@ -5,11 +5,13 @@
 == A whole analysis
 
 `trizAnalysis { }` collects the results of one TRIZ session: the problem, optionally a function
-model, the technical and physical contradictions, the Su-Field models and the solution ideas. It is
+model and a cause chain, the technical and physical contradictions, the Su-Field models and the
+solution ideas. It is
 on `master` and not part of `v0.4.0`.
 
-* `title` and `description` are required, `functionModel` is optional. All three are named
-  arguments, so there is one of each.
+* `title` and `description` are required, `functionModel` and `causeChain` are optional. All four
+  are named arguments, so there is one of each.
+* `causeChain` takes a link:cause-chains.adoc#cause-chains[cause-effect chain].
 * Inside the block, `add(...)` takes a finished contradiction, physical contradiction or Su-Field.
 * `idea(...)` records a solution idea with a `title`, an optional `note` and at most one origin:
   `principle`, `separation` or `standardSolution`. Two origins do not compile. An idea is not
@@ -79,6 +81,8 @@ analysis.toMarkdown(TextLanguage.DE)
 This script prints, so `ktriz run` shows what it prints and not the value of the last line.
 
 * Empty sections are left out.
+* A cause chain follows the function model: the target, the numbered causes with their logic or the
+  end of the chain, and the questions for a key disadvantage in two groups. The paths are not listed.
 * In Markdown, texts you wrote are escaped, so they cannot add headings, links or HTML. A bare URL
   is still turned into a link by GitHub Flavored Markdown.
 * The text report keeps your texts as they are, including control characters. Scripts run without

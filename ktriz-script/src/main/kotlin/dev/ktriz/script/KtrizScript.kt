@@ -18,7 +18,8 @@ import kotlin.script.experimental.jvm.jvm
  * (`physicalContradiction()`, `PhysicalContradiction`, `SeparationPrinciple`),
  * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), `dev.ktriz.analysis.*`
  * (`trizAnalysis { }`, `TrizAnalysis`, `ProblemStatement`, `SolutionIdea`, `IdeaOrigin`,
- * `toText()`, `toMarkdown()`), and
+ * `toText()`, `toMarkdown()`), `dev.ktriz.cause.*` (`causeChain { }`, `CauseChain`, `ChainEnd`,
+ * `CauseChain.causeAnalysis()`, `CauseChainAnalysis`), and
  * `dev.ktriz.render.kuml.*`
  * (`FunctionModel.renderSvg()`, `SuField.renderSvg()`) available without explicit imports.
  *
@@ -87,6 +88,9 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
         // trizAnalysis { }, TrizAnalysis, ProblemStatement, SolutionIdea, IdeaOrigin and the
         // toText() / toMarkdown() reports -- collision-free against the packages above.
         "dev.ktriz.analysis.*",
+        // causeChain { }, CauseChain, ChainEnd, CauseChain.causeAnalysis() -- collision-free
+        // against the packages above.
+        "dev.ktriz.cause.*",
         // FunctionModel.renderSvg() / SuField.renderSvg() -- extension functions, so they need
         // this import to resolve inside a script even though ktriz-render-kuml is already on
         // the classpath (see this object's KDoc above).
