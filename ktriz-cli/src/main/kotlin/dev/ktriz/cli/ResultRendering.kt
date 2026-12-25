@@ -8,6 +8,7 @@ import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.resolve
 import dev.ktriz.evolution.EvolutionLaw
 import dev.ktriz.function.FunctionModel
+import dev.ktriz.function.TrimmingAnalysis
 import dev.ktriz.mcp.matrixLoadFailure
 import dev.ktriz.physical.PhysicalContradiction
 import dev.ktriz.physical.SeparationPrinciple
@@ -77,6 +78,7 @@ private fun describe(
         is TrizAnalysis -> value.toText()
         is Contradiction -> describeContradiction(value)
         is FunctionModel -> describeFunctionModel(value)
+        is TrimmingAnalysis -> value.toText()
         is SuField -> describeSuField(value)
         is PhysicalContradiction -> describePhysical(value)
         is EngineeringParameter -> "#${value.id}  ${value.labelEn}"

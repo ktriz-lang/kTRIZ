@@ -17,6 +17,7 @@ import dev.ktriz.function.FunctionEdge
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.function.functionModel
+import dev.ktriz.function.trimmingAnalysis
 import dev.ktriz.json.KtrizModelJson
 import dev.ktriz.json.ModelDocument
 import dev.ktriz.physical.SeparationPrinciple
@@ -89,6 +90,17 @@ class CliRunResultTest :
             val text = render(model)
             text shouldContain "Function model: 2 components, 1 function"
             text shouldContain "  Coolant --cools--> Engine [useful]"
+        }
+
+        "a trimming analysis shows its report, and in JSON is a returnValue without model or report" {
+            val analysis =
+                functionModel { useful(component("Pump"), component("Water"), "moves") }
+                    .trimmingAnalysis(keep = setOf("Water"))
+            render(analysis) shouldBe analysis.toText()
+
+            val json = successJson(success(analysis))
+            json.keys shouldBe setOf("status", "returnType", "stdout", "returnValue")
+            json.getValue("returnValue").jsonPrimitive.content shouldBe analysis.toText()
         }
 
         "a Su-Field shows quality, substances and field, with a dash for missing parts" {

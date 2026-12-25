@@ -1,6 +1,7 @@
 package dev.ktriz.mcp.tools
 
 import dev.ktriz.function.Component
+import dev.ktriz.function.FunctionEdge
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.function.functionModel
@@ -83,22 +84,24 @@ private fun asNonBlankString(
     return primitive.content
 }
 
-private fun parseComponentNames(
+/** An optional array of bounded, non-blank names; missing and null give an empty list. */
+internal fun parseNameList(
     element: JsonElement?,
-    maxComponents: Int,
+    field: String,
+    maxItems: Int,
 ): List<String> {
     if (element == null || element is JsonNull) return emptyList()
-    val array = element as? JsonArray ?: throw ToolInputException("field 'components' must be an array of strings")
-    if (array.size > maxComponents) {
-        throw ToolInputException("field 'components' exceeds the maximum allowed item count of $maxComponents")
+    val array = element as? JsonArray ?: throw ToolInputException("field '$field' must be an array of strings")
+    if (array.size > maxItems) {
+        throw ToolInputException("field '$field' exceeds the maximum allowed item count of $maxItems")
     }
     return array.map { item ->
         val primitive = item as? JsonPrimitive
         if (primitive == null || !primitive.isString) {
-            throw ToolInputException("field 'components' must contain only strings")
+            throw ToolInputException("field '$field' must contain only strings")
         }
-        requireNonBlank("components", primitive.content)
-        requireBoundedName("components", primitive.content)
+        requireNonBlank(field, primitive.content)
+        requireBoundedName(field, primitive.content)
         primitive.content
     }
 }
@@ -224,6 +227,15 @@ private fun functionModelKotlinSnippet(model: FunctionModel): String {
 
 private fun Component.toJson(): JsonObject = buildJsonObject { put("name", name) }
 
+/** `{from, to, quality, verb}`, shared by every tool that lists functions. */
+internal fun FunctionEdge.toJson(): JsonObject =
+    buildJsonObject {
+        put("from", from.name)
+        put("to", to.name)
+        put("quality", quality.name)
+        put("verb", verb)
+    }
+
 /**
  * Shared input path of `build_function_model` and `render_function_model_svg`. Edge endpoints
  * not already in `components` are auto-declared, so callers that need a bound on the *resulting*
@@ -236,7 +248,7 @@ internal fun parseFunctionModelArguments(
     maxComponents: Int = MAX_COMPONENTS,
     maxEdges: Int = MAX_EDGES,
 ): FunctionModel {
-    val componentNames = parseComponentNames(arguments?.get("components"), maxComponents)
+    val componentNames = parseNameList(arguments?.get("components"), "components", maxComponents)
     val rawEdges = parseEdges(arguments?.get("edges"), maxEdges)
 
     // Endpoints not already in `componentNames` are auto-declared here via the same
@@ -273,16 +285,7 @@ internal fun buildFunctionModelHandler(arguments: JsonObject?): CallToolResult =
                     put(
                         "edges",
                         buildJsonArray {
-                            model.edges.forEach { edge ->
-                                add(
-                                    buildJsonObject {
-                                        put("from", edge.from.name)
-                                        put("to", edge.to.name)
-                                        put("quality", edge.quality.name)
-                                        put("verb", edge.verb)
-                                    },
-                                )
-                            }
+                            model.edges.forEach { add(it.toJson()) }
                         },
                     )
                     put("kotlin", functionModelKotlinSnippet(model))

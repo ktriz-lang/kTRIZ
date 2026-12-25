@@ -13,7 +13,7 @@ import kotlin.script.experimental.jvm.jvm
  * The [defaultImports] make `dev.ktriz.core.*` (`EngineeringParameter`, `InventivePrinciple`,
  * `Contradiction`, `contradiction()`, `ContradictionMatrix`, `Contradiction.resolve()`),
  * `dev.ktriz.function.*` (`functionModel { }`, `FunctionModel`, `Component`, `FunctionEdge`,
- * `FunctionQuality`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
+ * `FunctionQuality`, `FunctionModel.trimmingAnalysis()`, `TrimmingAnalysis`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
  * `FieldType`, `ActionQuality`, `SuFieldQuality`, `StandardSolutionClass`), `dev.ktriz.physical.*`
  * (`physicalContradiction()`, `PhysicalContradiction`, `SeparationPrinciple`),
  * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), `dev.ktriz.analysis.*`
@@ -72,7 +72,7 @@ public object KtrizScriptCompilationConfiguration : ScriptCompilationConfigurati
         // ContradictionMatrix, ContradictionMatrixData, Contradiction.resolve()
         "dev.ktriz.core.*",
         // functionModel { }, FunctionModel, FunctionModelBuilder, Component,
-        // FunctionEdge, FunctionQuality
+        // FunctionEdge, FunctionQuality, FunctionModel.trimmingAnalysis(), TrimmingAnalysis
         "dev.ktriz.function.*",
         // suField(), incompleteSuField(), SuField, FieldType, ActionQuality, SuFieldQuality,
         // StandardSolutionClass -- verified collision-free against dev.ktriz.core.* and

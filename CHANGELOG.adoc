@@ -6,6 +6,13 @@ without a deprecation period.
 
 == Unreleased
 
+=== Trimming on function models
+
+* New in `ktriz-core`, package `dev.ktriz.function`: `FunctionModel.trimmingAnalysis(keep)` lists ranked trimming candidates with the functions that need a new carrier, the questions of the trimming rules A, B and C, possible carriers and the functions that fall away. It decides nothing. `TrimmingAnalysis.toText()` gives an English report.
+* Scripts can use it without imports, and `ktriz run` shows the report.
+* New MCP tool `analyze_trimming` (now fifteen tools).
+* The `ktriz-model` format is unchanged. See link:docs/trimming.adoc[docs/trimming.adoc].
+
 === Analyses (trizAnalysis)
 
 * New in `ktriz-core`, package `dev.ktriz.analysis`: `trizAnalysis { }` collects a problem statement, an optional function model, technical and physical contradictions, Su-Field models and solution ideas in a `TrizAnalysis`. An idea has at most one origin (inventive principle, separation principle or standard solution). Texts and lists have size limits.

@@ -40,7 +40,7 @@ private fun CallToolResult.errorKind(): String? = structuredContent?.get("errorK
 @OptIn(ExperimentalMcpApi::class)
 class KtrizMcpServerTest :
     StringSpec({
-        "tools/list lists exactly the fourteen registered tools, each with a description and an object schema" {
+        "tools/list lists exactly the fifteen registered tools, each with a description and an object schema" {
             val client = connectedClient(buildServer())
             val tools = client.listTools().tools
 
@@ -60,8 +60,9 @@ class KtrizMcpServerTest :
                     "list_separation_principles",
                     "list_evolution_laws",
                     "check_script",
+                    "analyze_trimming",
                 )
-            tools.size shouldBe 14
+            tools.size shouldBe 15
             tools.forEach { tool ->
                 tool.description.isNullOrBlank() shouldBe false
                 tool.inputSchema.type shouldBe "object"
@@ -80,6 +81,26 @@ class KtrizMcpServerTest :
                 .inputSchema.properties!!
                 .keys shouldContainExactlyInAnyOrder
                 listOf("improving", "worsening", "language")
+        }
+
+        "analyze_trimming declares its arguments and answers over a real client/server session" {
+            val client = connectedClient(buildServer())
+            val tool = client.listTools().tools.single { it.name == "analyze_trimming" }
+            tool.inputSchema.properties!!.keys shouldContainExactlyInAnyOrder listOf("components", "edges", "keep")
+
+            val result =
+                client.callTool(
+                    "analyze_trimming",
+                    mapOf(
+                        "edges" to
+                            listOf(
+                                mapOf("from" to "Pump", "to" to "Water", "quality" to "useful", "verb" to "moves"),
+                            ),
+                        "keep" to listOf("Water"),
+                    ),
+                )!!
+            result.isError shouldBe null
+            result.structuredContent!!["candidateCount"]!!.jsonPrimitive.int shouldBe 1
         }
 
         "serverInfo reports the project version, not a hardcoded literal" {
@@ -102,7 +123,7 @@ class KtrizMcpServerTest :
                         "oppositeState" to "absent",
                         "separation" to "in_time",
                     ),
-                )!!
+                )
             result.errorKind() shouldBe null
             val structured = result.structuredContent!!
             structured["separation"]!!.jsonObject["symbol"]!!.jsonPrimitive.content shouldBe "IN_TIME"

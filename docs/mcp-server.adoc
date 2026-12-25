@@ -103,6 +103,10 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | Builds and validates a `components`/`edges` TRIZ function model without saving or rendering it -- returns the normalized model plus an equivalent `functionModel { }` Kotlin snippet.
 | `malformed_input` (e.g. an invalid `quality`).
 
+| `analyze_trimming`
+| Same `components`/`edges` as `build_function_model`, plus optional `keep` (at most 200 names): ranked link:trimming.adoc#trimming[trimming] candidates with functions, questions and possible carriers -- no decisions. Lists at most 50 candidates and 10 carriers per function; `candidatesOmitted` and `carriersOmitted` give the rest.
+| `malformed_input` (also for a `keep` name that is no component).
+
 | `list_field_types`
 | Lists the 6 Su-Field field types with `id`, `symbol`, `labelEn`, `labelDe`, `abbreviation` (five of MATChEM plus Gravitational; Acoustic is not modelled).
 | --

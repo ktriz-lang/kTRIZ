@@ -47,6 +47,8 @@ Component names and verbs must not be blank and may be at most 200 characters
 long (`MAX_MODEL_TEXT_LENGTH`); otherwise an `IllegalArgumentException` is
 thrown, also from the constructors and `copy()`.
 
+To examine which components could be removed, see link:trimming.adoc#trimming[Trimming].
+
 [#function-model-svg]
 == Rendering a function model
 

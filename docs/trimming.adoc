@@ -1,0 +1,182 @@
+= kTRIZ guide: Trimming
+:toc:
+
+Part of the link:../README.adoc[kTRIZ] documentation.
+
+[#trimming]
+== Trimming on a function model
+
+Trimming removes a component from a system and keeps the useful functions it performed.
+`FunctionModel.trimmingAnalysis()` lists the components that could be examined and asks, for every
+useful function that would need a new carrier, the questions of the trimming rules. It returns
+candidates and questions; it decides nothing.
+
+This is on `master`, unreleased, not in 0.4.0.
+
+[#trimming-rules]
+== The rules
+
+A function carrier can be removed if one of these applies to each of its useful functions (compare
+link:https://wiki.matriz.org/docs/triz/problem-solving-tools-5807/trimming-6398/trimming-rules-6730/[Trimming rules]
+in the MATRIZ wiki):
+
+[cols="1,4"]
+|===
+| Rule | Question
+
+| A
+| Is the object of the function removed too? kTRIZ widens this rule: it also asks whether the
+function is not needed at all.
+
+| B
+| Can the object perform the function itself?
+
+| C
+| Can another component perform the function?
+|===
+
+[#trimming-evaluation]
+== What the analysis lists
+
+* Useful functions are the edges judged useful, insufficient or excessive. A harmful function never
+  needs a new carrier.
+* A function needs a new carrier if the candidate performs a useful function on another component.
+* Everything else at the candidate falls away with it: its harmful functions, its self-loops, and
+  the functions that act on it. The latter lose their object, which is rule A for their carriers
+  and may show further candidates. A new carrier can bring a harm back.
+* A candidate without a useful function on another component is not free to remove. The report says
+  so: it may be the target product, or the model is incomplete.
+* Each candidate is examined on its own, as if all other components stayed. Two candidates can name
+  each other as carriers.
+* Identical edges count once. The same verb with another quality is a separate function.
+
+[#trimming-example]
+== Example
+
+A water purifier. `Water` is the target product and is kept:
+
+[source,shell]
+----
+$ cat purifier.ktriz.kts
+val fm = functionModel {
+    val pump = component("Pump")
+    val filter = component("Filter")
+    val valve = component("Valve")
+    val bracket = component("Bracket")
+    val water = component("Water")
+    useful(from = pump, to = water, verb = "moves")
+    useful(from = valve, to = water, verb = "stops")
+    insufficient(from = filter, to = water, verb = "cleans")
+    harmful(from = filter, to = water, verb = "slows")
+    useful(from = bracket, to = filter, verb = "holds")
+}
+fm.trimmingAnalysis(keep = setOf("Water"))
+$ ktriz run purifier.ktriz.kts
+Trimming analysis: 4 candidates, 1 kept
+Questions to answer, not decisions. Each candidate is examined on its own.
+Kept: Water
+
+1. Filter (2 flawed functions: 1 harmful, 1 insufficient)
+   Needs a new carrier:
+     Filter --cleans--> Water [insufficient]
+       A: Water is kept. Is "cleans Water" no longer needed all the same?
+       B: Can Water take over "cleans" on itself?
+       C: Can another remaining component take over "cleans Water"?
+          - Pump (already acts on Water)
+          - Valve (already acts on Water)
+   Falls away with it:
+     Filter --slows--> Water [harmful]
+     Bracket --holds--> Filter [useful]
+
+2. Pump (0 flawed functions)
+   Needs a new carrier:
+     Pump --moves--> Water [useful]
+       A: Water is kept. Is "moves Water" no longer needed all the same?
+       B: Can Water take over "moves" on itself?
+       C: Can another remaining component take over "moves Water"?
+          - Filter (already acts on Water)
+          - Valve (already acts on Water)
+
+3. Valve (0 flawed functions)
+   Needs a new carrier:
+     Valve --stops--> Water [useful]
+       A: Water is kept. Is "stops Water" no longer needed all the same?
+       B: Can Water take over "stops" on itself?
+       C: Can another remaining component take over "stops Water"?
+          - Pump (already acts on Water)
+          - Filter (already acts on Water)
+
+4. Bracket (0 flawed functions)
+   Needs a new carrier:
+     Bracket --holds--> Filter [useful]
+       A: Is "holds Filter" no longer needed, for example because Filter is removed too?
+       B: Can Filter take over "holds" on itself?
+       C: Can another remaining component take over "holds Filter"?
+          - no hint in the model; other components, also from outside the model, may do
+----
+
+The script needs no imports. In library code, import `dev.ktriz.function.trimmingAnalysis`; the
+result holds the same data as the report in `candidates` and `kept`, and `toText()` returns the report.
+
+[#trimming-keep]
+== Components that are no candidates
+
+`keep` names the components that are not examined, typically the target product and the components
+of the supersystem, which classical trimming does not remove. Kept components can still be possible
+carriers. The names are exact; a name that is no component of the model throws an
+`IllegalArgumentException`, so that a typing mistake does not turn the product into a candidate.
+`keep` is an argument of the call: the model and its JSON format have no such marking.
+
+Without `keep`, the target product is listed too, and since it usually performs no useful function it
+can look like the easiest component to remove.
+
+[#trimming-ranking]
+== Order of the candidates
+
+. More harmful, insufficient and excessive functions *performed* by the component first. Each counts
+  one; harmful self-loops count. Functions that act on the component do not count.
+. Then fewer functions that need a new carrier.
+. Then the order of the components in the model.
+
+There are no weights, costs or scores.
+
+[#trimming-carriers]
+== Possible carriers
+
+The hints for rule C come from the model only and are not a complete list. The candidate and the
+object of the function are never listed. Every component appears once, with the strongest reason:
+
+[cols="1,3"]
+|===
+| Basis | Meaning
+
+| `PERFORMS_SAME_FUNCTION`
+| A useful function with the same verb on the same object.
+
+| `ACTS_ON_OBJECT`
+| Any function on the same object, also a harmful one: the two already interact.
+
+| `PERFORMS_SAME_VERB_ELSEWHERE`
+| A useful function with the same verb on another object.
+|===
+
+Verbs are compared ignoring case and surrounding spaces. Whether a carrier has the resources to
+take over a function is not known to the model; you have to check it.
+
+[#trimming-mcp]
+== MCP
+
+The tool `analyze_trimming` returns the same analysis, see link:mcp-server.adoc#mcp[MCP server].
+
+[#trimming-limits]
+== Limits
+
+* The model has no hierarchy, no supersystem and no product marking.
+* No costs.
+* Verbs are compared without synonyms.
+* Each candidate is examined on its own; the analysis does not follow chains of removals.
+* Only device models; no process trimming.
+* English only, and there is no JSON format for the result (the `ktriz-model` format is unchanged).
+* The report of `trizAnalysis` does not contain a trimming analysis.
+* The text report lists at most 1,000 candidates, 1,000 functions per candidate and 10 carriers per
+  function; the data is complete. Line breaks in names and verbs become spaces.

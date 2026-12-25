@@ -55,6 +55,10 @@ $ ktriz run bracket.ktriz.kts
 `ktriz run` prints the report of an analysis that is the last expression of a script which printed
 nothing else.
 
+To examine the function model of an analysis for trimming, call
+`analysis.functionModel?.trimmingAnalysis(keep = ...)`, see link:trimming.adoc#trimming[Trimming]; the
+report of an analysis does not contain it.
+
 [#report]
 == Reports
 

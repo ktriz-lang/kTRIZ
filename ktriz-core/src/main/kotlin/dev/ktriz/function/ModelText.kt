@@ -18,7 +18,11 @@ internal fun requireModelText(
 ) {
     require(value.isNotBlank()) { "$what must not be blank." }
     require(value.length <= max) {
-        val echo = if (value.length <= ECHO_LIMIT) value else value.take(ECHO_LIMIT) + "..."
+        val echo = shortEcho(value)
         "$what exceeds the maximum length of $max characters (got ${value.length}; starts with '$echo')."
     }
 }
+
+/** At most 64 characters of [value] (plus "..."), for echoing caller input in an error message. */
+internal fun shortEcho(value: String): String =
+    if (value.length <= ECHO_LIMIT) value else value.take(ECHO_LIMIT) + "..."
