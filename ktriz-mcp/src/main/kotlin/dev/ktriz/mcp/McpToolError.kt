@@ -1,5 +1,6 @@
 package dev.ktriz.mcp
 
+import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.sufield.StandardSolution
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
@@ -199,6 +200,13 @@ private fun ParameterResolution.toSummaryText(): String =
         is ParameterResolution.Resolved -> error("Resolved is not a problem")
     }
 
+// Additive detail for a number that is no parameter id; null for every other unknown value.
+private fun outOfRangeIdMessage(rawValue: String): String? {
+    val trimmed = rawValue.trim()
+    if (!Regex("-?\\d+").matches(trimmed)) return null
+    return "id ${echoSafe(trimmed)} is out of range (valid ids: 1..${EngineeringParameter.entries.size})"
+}
+
 private fun ParameterResolution.toErrorJson() =
     when (this) {
         is ParameterResolution.Missing ->
@@ -218,6 +226,7 @@ private fun ParameterResolution.toErrorJson() =
                 put("errorKind", "unknown_parameter")
                 put("field", field)
                 put("value", echoSafe(rawValue))
+                outOfRangeIdMessage(rawValue)?.let { put("message", it) }
                 put("suggestions", buildJsonArray { suggestions.forEach { add(it.toJson()) } })
                 put(
                     "hint",

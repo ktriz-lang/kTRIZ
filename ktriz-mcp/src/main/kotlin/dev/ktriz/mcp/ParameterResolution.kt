@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
+import java.text.Normalizer
 
 /**
  * The outcome of resolving one `improving`/`worsening` tool argument against
@@ -45,6 +46,9 @@ sealed interface ParameterResolution {
  *    underscores and apostrophes ignored (`"stability of the object's composition"` resolves
  *    [EngineeringParameter.STABILITY_OF_THE_OBJECTS_COMPOSITION] -- see [normalizeParameterKey]);
  *  - `labelEn` or `labelDe`, same normalization.
+ *
+ * An unresolved name carries the [suggestParameters] candidates; a numeric id outside `1..39`
+ * resolves to [ParameterResolution.Unknown] with an empty suggestion list.
  *
  * Not generalized over [dev.ktriz.core.InventivePrinciple] on purpose: nothing in this wave ever
  * takes a principle as *input* (only as output, from a matrix lookup), so there is nothing yet to
@@ -96,7 +100,8 @@ private fun resolveById(
     raw: String,
 ): ParameterResolution {
     if (id < 1 || id > EngineeringParameter.entries.size) {
-        return ParameterResolution.Unknown(field, raw, suggestParameters(normalizeParameterKey(raw)))
+        // A number outside the id range is not a misspelt name: nothing sensible to suggest.
+        return ParameterResolution.Unknown(field, raw, emptyList())
     }
     return ParameterResolution.Resolved(EngineeringParameter.ofId(id))
 }
@@ -113,18 +118,20 @@ private fun resolveBySymbolOrLabel(
             normalizeParameterKey(it.labelEn) == normalized || normalizeParameterKey(it.labelDe) == normalized
         }
     if (byLabel != null) return ParameterResolution.Resolved(byLabel)
-    return ParameterResolution.Unknown(field, raw, suggestParameters(normalized))
+    return ParameterResolution.Unknown(field, raw, suggestParameters(raw))
 }
 
 /**
- * Normalizes free-text parameter input for comparison: trim, lowercase, apostrophes stripped,
- * runs of whitespace/hyphens collapsed to a single underscore. [String.lowercase] (locale-
- * invariant), never `toLowerCase(Locale.getDefault())` -- the latter breaks under a Turkish
- * default locale (`I` maps to `ı`, not `i`), which would silently break symbol resolution for
- * every parameter whose name contains an `I`.
+ * Normalizes free-text parameter input for comparison: Unicode NFC (macOS terminals may deliver
+ * decomposed umlauts), trim, lowercase, apostrophes stripped, runs of whitespace/hyphens collapsed
+ * to a single underscore. [String.lowercase] (locale-invariant), never
+ * `toLowerCase(Locale.getDefault())` -- the latter breaks under a Turkish default locale (`I` maps
+ * to `ı`, not `i`), which would silently break symbol resolution for every parameter whose name
+ * contains an `I`.
  */
 internal fun normalizeParameterKey(raw: String): String =
-    raw
+    Normalizer
+        .normalize(raw, Normalizer.Form.NFC)
         .trim()
         .lowercase()
         .replace("'", "")
@@ -133,40 +140,131 @@ internal fun normalizeParameterKey(raw: String): String =
         .replace(Regex("_+"), "_")
         .trim('_')
 
-/**
- * Up to [MAX_SUGGESTIONS] "did you mean" candidates for an unresolved [normalizedInput], stably
- * ordered by [EngineeringParameter.id]. Substring matches (normalized, either direction against
- * the symbol or the English label) come first; only if none exist does this fall back to a
- * Levenshtein distance of at most 5, ranked by distance then id.
- *
- * Levenshtein is computed only when [normalizedInput] is at most 64 characters -- a DoS guard:
- * without it, a caller-controlled string near the (much larger) [MAX_STRING_FIELD_LENGTH] limit
- * would force 39 quadratic-cost comparisons per call for free.
- */
-internal fun suggestParameters(normalizedInput: String): List<EngineeringParameter> {
-    if (normalizedInput.isBlank()) return emptyList()
-    val substringMatches =
-        EngineeringParameter.entries.filter { p ->
-            val symbolKey = p.name.lowercase()
-            val labelKey = normalizeParameterKey(p.labelEn)
-            symbolKey.contains(normalizedInput) ||
-                normalizedInput.contains(symbolKey) ||
-                labelKey.contains(normalizedInput) ||
-                normalizedInput.contains(labelKey)
-        }
-    if (substringMatches.isNotEmpty()) {
-        return substringMatches.sortedBy { it.id }.take(MAX_SUGGESTIONS)
-    }
-    if (normalizedInput.length > 64) return emptyList()
-    return EngineeringParameter.entries
-        .map { it to levenshtein(it.name.lowercase(), normalizedInput) }
-        .filter { (_, distance) -> distance <= 5 }
-        .sortedWith(compareBy({ it.second }, { it.first.id }))
-        .take(MAX_SUGGESTIONS)
-        .map { it.first }
+private const val MAX_SUGGESTION_INPUT_LENGTH = 64
+private const val MIN_PREFIX_LENGTH = 4
+private const val MIN_CONTAINED_LENGTH = 6
+private const val MIN_PHRASE_KEY_LENGTH = 5
+
+// Words that carry no information about which parameter is meant ("weight of the object").
+private val STOPWORDS =
+    setOf(
+        "of",
+        "the",
+        "a",
+        "an",
+        "on",
+        "by",
+        "object",
+        "objects",
+        "moving",
+        "stationary",
+        "or",
+        "der",
+        "die",
+        "das",
+        "des",
+        "ein",
+        "eine",
+        "eines",
+        "einer",
+        "und",
+        "oder",
+        "von",
+        "auf",
+        "objekt",
+        "objekts",
+        "beweglichen",
+        "unbeweglichen",
+    )
+
+// Only for suggestions: resolution itself stays exact, so "Lange" never resolves silently.
+private fun foldForSuggestion(key: String): String =
+    key
+        .replace("ä", "ae")
+        .replace("ö", "oe")
+        .replace("ü", "ue")
+        .replace("ß", "ss")
+
+private class SuggestionKey(
+    val whole: String,
+) {
+    val words: List<String> = whole.split('_')
 }
 
-private fun levenshtein(
+private val SUGGESTION_KEYS: Map<EngineeringParameter, List<SuggestionKey>> by lazy {
+    EngineeringParameter.entries.associateWith { p ->
+        listOf(p.name, p.labelEn, p.labelDe).map { SuggestionKey(foldForSuggestion(normalizeParameterKey(it))) }
+    }
+}
+
+private data class Candidate(
+    val parameter: EngineeringParameter,
+    val rank: Int,
+    val stopwordHits: Int,
+)
+
+/**
+ * Up to [MAX_SUGGESTIONS] "did you mean" candidates for a free-text [input] that did not resolve to
+ * an [EngineeringParameter]. Compares against the symbol, the English and the German label of every
+ * parameter. Candidates whose whole key is within a small typo distance come first, then those
+ * where every meaningful word of the input hits a word of a key (equal, prefix, contained or within
+ * typo distance); only if neither matches, a key that appears as whole words inside the input.
+ *
+ * Returns an empty list for blank input, input longer than 64 characters (a DoS guard), input
+ * without letters (ids, numbers) and input consisting of filler words only.
+ */
+fun suggestParameters(input: String): List<EngineeringParameter> {
+    if (input.length > MAX_SUGGESTION_INPUT_LENGTH) return emptyList()
+    val query = foldForSuggestion(normalizeParameterKey(input))
+    if (query.length > MAX_SUGGESTION_INPUT_LENGTH || query.none { it.isLetter() }) return emptyList()
+    val words = query.split('_').filter { it.isNotEmpty() }
+    val content = words.filter { it !in STOPWORDS }
+    if (content.isEmpty()) return emptyList()
+    val stopwords = words.filter { it in STOPWORDS }
+
+    val direct =
+        SUGGESTION_KEYS.mapNotNull { (parameter, keys) ->
+            val whole = keys.any { distance(query, it.whole) <= maxEdits(query.length) }
+            val wordMatches = keys.filter { key -> content.all { word -> matchesAnyWord(word, key) } }
+            if (!whole && wordMatches.isEmpty()) return@mapNotNull null
+            val hits = wordMatches.maxOfOrNull { key -> stopwords.count { it in key.words } } ?: 0
+            Candidate(parameter, if (whole) 1 else 2, hits)
+        }
+    val candidates =
+        direct.ifEmpty {
+            SUGGESTION_KEYS.mapNotNull { (parameter, keys) ->
+                val contained =
+                    keys.any { it.whole.length >= MIN_PHRASE_KEY_LENGTH && "_${it.whole}_" in "_${query}_" }
+                if (contained) Candidate(parameter, 3, 0) else null
+            }
+        }
+    return candidates
+        .sortedWith(compareBy<Candidate> { it.rank }.thenByDescending { it.stopwordHits }.thenBy { it.parameter.id })
+        .take(MAX_SUGGESTIONS)
+        .map { it.parameter }
+}
+
+private fun matchesAnyWord(
+    word: String,
+    key: SuggestionKey,
+): Boolean =
+    key.words.any { keyWord ->
+        keyWord == word ||
+            (word.length >= MIN_PREFIX_LENGTH && keyWord.startsWith(word)) ||
+            (word.length >= MIN_CONTAINED_LENGTH && word in keyWord) ||
+            distance(word, keyWord) <= maxEdits(word.length)
+    }
+
+private fun maxEdits(length: Int): Int =
+    when {
+        length < 4 -> 0
+        length < 6 -> 1
+        length < 10 -> 2
+        else -> minOf(4, length / 4)
+    }
+
+// Damerau-Levenshtein in the "optimal string alignment" variant: swapping two neighbours costs 1.
+private fun distance(
     a: String,
     b: String,
 ): Int {
@@ -176,7 +274,11 @@ private fun levenshtein(
     for (i in 1..a.length) {
         for (j in 1..b.length) {
             val cost = if (a[i - 1] == b[j - 1]) 0 else 1
-            dp[i][j] = minOf(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+            var best = minOf(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                best = minOf(best, dp[i - 2][j - 2] + 1)
+            }
+            dp[i][j] = best
         }
     }
     return dp[a.length][b.length]

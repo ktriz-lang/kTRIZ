@@ -1,6 +1,8 @@
 package dev.ktriz.tests
 
+import dev.ktriz.cli.CatalogKind
 import dev.ktriz.cli.CliCommand
+import dev.ktriz.cli.Lang
 import dev.ktriz.cli.USAGE_TEXT
 import dev.ktriz.cli.errorJson
 import dev.ktriz.cli.errorText
@@ -13,6 +15,10 @@ import dev.ktriz.script.ScriptDiagnosticView
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.types.shouldBeInstanceOf
+
+private fun usageError(vararg args: String): String =
+    resolveCommand(arrayOf(*args)).shouldBeInstanceOf<CliCommand.UsageError>().message
 
 // resolveCommand only -- never main() itself, since main()'s error path calls exitProcess, which
 // would tear down this whole test JVM (and every other test running in it) rather than just
@@ -30,19 +36,55 @@ class CliMainTest :
         }
 
         "\"mcp\" with a trailing extra argument is rejected, not silently accepted" {
-            resolveCommand(arrayOf("mcp", "extra")) shouldBe CliCommand.ShowUsage(1)
+            usageError("mcp", "extra") shouldContain "unexpected argument 'extra'"
         }
 
-        "the \"help\" argument resolves to ShowUsage with exit code 0" {
-            resolveCommand(arrayOf("help")) shouldBe CliCommand.ShowUsage(0)
+        "help, -h and --help resolve to ShowUsage with exit code 0, also after a subcommand" {
+            listOf(
+                listOf("help"),
+                listOf("-h"),
+                listOf("--help"),
+                listOf("run", "--help"),
+                listOf("mcp", "--help"),
+                listOf("list", "-h"),
+                listOf("resolve", "--help"),
+            ).forEach { resolveCommand(it.toTypedArray()) shouldBe CliCommand.ShowUsage(0) }
         }
 
-        "the \"--help\" argument resolves to ShowUsage with exit code 0" {
-            resolveCommand(arrayOf("--help")) shouldBe CliCommand.ShowUsage(0)
+        "version and --version resolve to ShowVersion" {
+            resolveCommand(arrayOf("version")) shouldBe CliCommand.ShowVersion
+            resolveCommand(arrayOf("--version")) shouldBe CliCommand.ShowVersion
         }
 
-        "an unknown subcommand resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("bogus")) shouldBe CliCommand.ShowUsage(1)
+        "an unknown subcommand or option names what is unknown" {
+            usageError("bogus") shouldContain "unknown command 'bogus'"
+            usageError("--bogus") shouldContain "unknown option '--bogus'"
+        }
+
+        "list parses the kind, language and output format" {
+            resolveCommand(arrayOf("list", "parameters")) shouldBe
+                CliCommand.ListCatalog(CatalogKind.PARAMETERS, Lang.EN, false)
+            resolveCommand(arrayOf("list", "--lang", "de", "solutions", "--output", "json")) shouldBe
+                CliCommand.ListCatalog(CatalogKind.SOLUTIONS, Lang.DE, true)
+        }
+
+        "list without a valid kind lists the valid ones" {
+            usageError("list") shouldContain "missing list kind; valid kinds: parameters, principles"
+            usageError("list", "colours") shouldContain "unknown list kind 'colours'; valid kinds: parameters"
+        }
+
+        "resolve parses both parameters and accepts a value starting with a single dash" {
+            resolveCommand(arrayOf("resolve", "--worsening", "-1", "--improving", "Speed", "--lang", "de")) shouldBe
+                CliCommand.Resolve("Speed", "-1", Lang.DE, false)
+        }
+
+        "resolve reports a missing, doubled or dash-dash value and stray arguments" {
+            usageError("resolve", "--worsening", "1") shouldContain "missing --improving"
+            usageError("resolve", "--improving", "1") shouldContain "missing --worsening"
+            usageError("resolve", "--improving", "--worsening", "1") shouldContain "missing value for --improving"
+            usageError("resolve", "--improving", "1", "--improving", "2") shouldContain "given more than once"
+            usageError("resolve", "--improving", "loss", "of", "time") shouldContain "quote multi-word names"
+            usageError("resolve", "--lang", "fr") shouldContain "unsupported --lang value 'fr'"
         }
 
         "\"run <path>\" with no flags resolves to Run with jsonOutput false" {
@@ -60,45 +102,45 @@ class CliMainTest :
                 CliCommand.Run(scriptPath = "a.ktriz.kts", jsonOutput = true)
         }
 
-        "\"run\" with no script path resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run")) shouldBe CliCommand.ShowUsage(1)
+        "\"run\" with no script path is a UsageError" {
+            usageError("run") shouldContain "missing script path"
         }
 
-        "\"run\" with only flags and no script path resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run", "--output", "json")) shouldBe CliCommand.ShowUsage(1)
+        "\"run\" with only flags and no script path is a UsageError" {
+            usageError("run", "--output", "json") shouldContain "missing script path"
         }
 
-        "\"run <path> --output\" with no value resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run", "a.ktriz.kts", "--output")) shouldBe CliCommand.ShowUsage(1)
+        "\"run <path> --output\" with no value is a UsageError" {
+            usageError("run", "a.ktriz.kts", "--output") shouldContain "missing value for --output"
         }
 
-        "\"run <path> --output xml\" (an unknown --output value) resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run", "a.ktriz.kts", "--output", "xml")) shouldBe CliCommand.ShowUsage(1)
+        "\"run <path> --output xml\" (an unknown --output value) is a UsageError" {
+            usageError("run", "a.ktriz.kts", "--output", "xml") shouldContain "unsupported --output value"
         }
 
-        "\"run <path> --bogus\" (an unknown flag) resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run", "a.ktriz.kts", "--bogus")) shouldBe CliCommand.ShowUsage(1)
+        "\"run <path> --bogus\" (an unknown flag) is a UsageError" {
+            usageError("run", "a.ktriz.kts", "--bogus") shouldContain "unknown option"
         }
 
-        "\"run\" with two positional script paths resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("run", "a.ktriz.kts", "b.ktriz.kts")) shouldBe CliCommand.ShowUsage(1)
+        "\"run\" with two positional script paths is a UsageError" {
+            usageError("run", "a.ktriz.kts", "b.ktriz.kts") shouldContain "unexpected argument"
         }
 
-        "\"help extra\" (help with a trailing extra argument) resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("help", "extra")) shouldBe CliCommand.ShowUsage(1)
+        "\"help extra\" (help with a trailing extra argument) is a UsageError" {
+            usageError("help", "extra") shouldContain "unexpected argument"
         }
 
-        "a very long garbage argument does not throw and resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("x".repeat(50_000))) shouldBe CliCommand.ShowUsage(1)
+        "a very long garbage argument does not throw and is a UsageError" {
+            usageError("x".repeat(50_000)) shouldContain "unknown command"
         }
 
-        "an argument with control/unusual characters does not throw and resolves to ShowUsage with exit code 1" {
+        "an argument with control/unusual characters does not throw and is a UsageError" {
             val weird = "\u0000\n\t\uFFFF"
-            resolveCommand(arrayOf(weird)) shouldBe CliCommand.ShowUsage(1)
+            usageError(weird) shouldContain "unknown command"
         }
 
-        "a single empty-string argument does not throw and resolves to ShowUsage with exit code 1" {
-            resolveCommand(arrayOf("")) shouldBe CliCommand.ShowUsage(1)
+        "a single empty-string argument does not throw and is a UsageError" {
+            usageError("") shouldContain "unknown command"
         }
 
         "USAGE_TEXT documents the mcp subcommand" {
@@ -111,6 +153,12 @@ class CliMainTest :
 
         "USAGE_TEXT documents the help subcommand" {
             USAGE_TEXT shouldContain "ktriz help"
+        }
+
+        "USAGE_TEXT documents list, resolve and --version" {
+            USAGE_TEXT shouldContain "ktriz list"
+            USAGE_TEXT shouldContain "ktriz resolve"
+            USAGE_TEXT shouldContain "ktriz --version"
         }
 
         "USAGE_TEXT documents the absence of a sandbox" {
@@ -132,7 +180,8 @@ class CliMainTest :
                     returnTypeName = "kotlin.Int",
                     capturedStdout = "hi",
                 )
-            successJson(outcome).toString() shouldBe """{"status":"success","returnType":"kotlin.Int","stdout":"hi"}"""
+            successJson(outcome).toString() shouldBe
+                """{"status":"success","returnType":"kotlin.Int","stdout":"hi","returnValue":"42"}"""
             exitCodeFor(outcome) shouldBe 0
         }
 

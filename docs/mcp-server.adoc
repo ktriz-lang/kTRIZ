@@ -170,7 +170,10 @@ wrong ends up in an unnecessary repair loop:
   failure.** Many cells of the classical 39x39 matrix are legitimately blank
   -- see link:contradiction-matrix.adoc#matrix[Contradiction matrix data].
 * **An unrecognized parameter is a structured `unknown_parameter` error with
-  suggestions, never a crash.** Call `list_engineering_parameters` first if
+  suggestions, never a crash.** Suggestions tolerate typos and partial words in
+  the symbol, the English or the German label (`Gewicht`, `STRENGHT`, `Laenge`);
+  a numeric id outside `1..39` gets no suggestions but a `message` naming the
+  valid range. Call `list_engineering_parameters` first if
   unsure of the exact symbol.
 
 kTRIZ is stateless across tool calls by design: every tool is a pure function

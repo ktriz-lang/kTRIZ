@@ -6,6 +6,16 @@ without a deprecation period.
 
 == Unreleased
 
+=== Command line
+
+* New: `ktriz list <parameters|principles|fields|separations|laws|solutions>` and `ktriz resolve --improving <parameter> --worsening <parameter>`, both with `--lang en|de` and `--output json`; `ktriz --version`, `-h`/`--help` after subcommands. A malformed invocation now names its cause.
+* `ktriz run` shows the value of the last expression in readable form when the script printed nothing, and says so when there is nothing to show. The output of a script that prints is unchanged.
+* `--output json` has new, additive fields: `returnValue` (and `returnValueTruncated`) on success, `suggestions` per compile diagnostic.
+* **Behaviour change:** in text mode, `ktriz run` errors are written to stderr, no longer to stdout.
+* Misspelt engineering parameters get "Did you mean" suggestions.
+* MCP: parameter suggestions are computed differently (typo distance, German labels, no plain substring hits); an id outside `1..39` carries a `message` and an empty suggestion list.
+* New public API in `ktriz-mcp`: `suggestParameters(input)`.
+
 === Corrections
 
 * Standard solution class 5: the description now matches what the 17 solutions cover (introducing substances and fields, phase transitions, physical effects, substance particles), and the outdated KDoc is rewritten (all 76 solutions are bundled; excessive action is treated by 1.1.6 to 1.1.8).

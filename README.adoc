@@ -39,7 +39,7 @@ mechanical engineering) -- kTRIZ applies it to inventive problem solving.
 
 == Status
 
-What works today (v0.4.0, pre-release; 478 Kotest test cases):
+What works today (v0.4.0 plus unreleased changes on `master`; 528 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -54,6 +54,21 @@ What works today (v0.4.0, pre-release; 478 Kotest test cases):
   three groups).
 * A `*.ktriz.kts` scripting host (`ktriz run`) and an MCP server with thirteen
   tools (`ktriz mcp`) for LLM agents.
+
+[#quick-start]
+== Quick start
+
+Needs JDK 21. No Kotlin knowledge is required for the first two commands:
+
+[source,shell]
+----
+./gradlew clean :ktriz-cli:installDist
+export PATH="$PWD/ktriz-cli/build/install/ktriz/bin:$PATH"
+
+ktriz list parameters --lang de
+ktriz resolve --improving WEIGHT_OF_MOVING_OBJECT --worsening STRENGTH
+ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guide
+----
 
 [#documentation]
 == Documentation
@@ -78,7 +93,7 @@ What works today (v0.4.0, pre-release; 478 Kotest test cases):
 | Six sourced cases for the contradiction-extraction benchmark; explicitly not a gold set.
 
 | link:docs/scripting.adoc[Scripting]
-| Running `.ktriz.kts` scripts with `ktriz run`, JSON output, rendering an SVG from a script.
+| Running `.ktriz.kts` scripts with `ktriz run`, JSON output, rendering an SVG from a script, `ktriz list` and `ktriz resolve`.
 
 | link:docs/mcp-server.adoc[MCP server]
 | `ktriz mcp`, client configuration, the thirteen tools, render limits, an example call.
@@ -183,7 +198,7 @@ loop actually consumes, not just the raw compiler text.
 | The `*.ktriz.kts` scripting host: `KtrizScript`/`KtrizScriptCompilationConfiguration`, `KtrizScriptHost.eval`/`evalSource`, `KtrizScriptOutcome`. `api ktriz-core` (not `implementation`) so `ktriz-core` types resolve inside a script's `wholeClasspath = true` compilation. Deliberately unsandboxed -- see link:docs/scripting.adoc#scripting[Running a script].
 
 | `ktriz-cli`
-| Command-line entry point. `ktriz mcp` (see link:docs/mcp-server.adoc#mcp[MCP server]); `ktriz run <script.ktriz.kts> [--output json]` (see link:docs/scripting.adoc#scripting[Running a script]); `ktriz help`.
+| Command-line entry point. `ktriz run <script.ktriz.kts> [--output json]` (see link:docs/scripting.adoc#scripting[Running a script]); `ktriz list` and `ktriz resolve` (see link:docs/scripting.adoc#list-and-resolve[Catalogues and matrix lookup]); `ktriz mcp` (see link:docs/mcp-server.adoc#mcp[MCP server]); `ktriz help`; `ktriz --version`.
 
 | `ktriz-render-kuml`
 | Renders `functionModel { }` and `suField { }` to SVG. Depends on `ktriz-core` and kUML's `kuml-layout-api`/`kuml-layout-elk` for the function-model path (layout only, no kUML metamodel/rendering dependency); the Su-Field path uses only kUML's plain geometry types (`Point`/`Rect`/`Size`), never the layout engine itself -- see link:docs/substance-field-models.adoc#su-field-svg[Rendering a substance-field model].

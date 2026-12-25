@@ -56,7 +56,35 @@ Empfohlene erfinderische Prinzipien:
 ----
 
 In text mode the script's own `println` output goes straight to stdout, exit
-code `0`. Add `--output json` for a single structured JSON document instead --
+code `0`, and nothing is added to it.
+
+[#result-display]
+=== What you see when the script prints nothing
+
+A script that printed nothing shows the value of its last expression in a
+readable form (a contradiction with its recommended principles, a function
+model, a Su-Field, a list of principles, an empty matrix cell, and so on; a
+returned `String` is written unchanged, up to 1,048,576 characters):
+
+[source,shell]
+----
+$ cat value.ktriz.kts
+contradiction(
+    improving = EngineeringParameter.WEIGHT_OF_MOVING_OBJECT,
+    worsening = EngineeringParameter.STRENGTH,
+)
+$ ktriz run value.ktriz.kts
+Improving: #1  Weight of moving object
+Worsening: #14  Strength
+Recommended principles:
+  #28  Mechanics substitution
+  #27  Cheap short-living objects
+  #18  Mechanical vibration
+  #40  Composite materials
+----
+
+If there is no value either (the script ends in a declaration), `ktriz run`
+says so on stderr and still exits `0`. Add `--output json` for a single structured JSON document instead --
 `ktriz run` captures the script's stdout for you and puts it in the `"stdout"`
 field, rather than mixing it into the surrounding JSON:
 
@@ -111,27 +139,45 @@ $ ktriz run function-model-svg.ktriz.kts
 Note the script's last expression (`svg`) is also its return value, so
 `--output json`'s `returnType` field reports `kotlin.String` here -- unlike
 the `hello-world.ktriz.kts` example above, whose last statement is a `val`
-declaration and whose `returnType` is therefore `null`. `returnValue` itself
-is never serialized into the JSON output (only `status`/`returnType`/`stdout`
-are, see the table below) -- the full SVG document is available in the
-`"stdout"` field, exactly as with the text-mode run above.
+declaration and whose `returnType` is therefore `null`. The JSON document also
+carries the readable form of the value as `"returnValue"`, capped at 65,536
+characters (`"returnValueTruncated": true` marks a cut), so in this example the
+SVG appears both in `"stdout"` and in `"returnValue"`. If `"stdout"` exceeds
+4 MiB, `"returnValue"` is `null` and flagged as truncated. A script whose last
+statement is a `val` declaration has no `"returnValue"` field.
 
 The `STRUCTURAL_INTEGRITY` case from link:../README.adoc#the-compiler-as-oracle[in the README] is the
 concrete generate-compile-repair signal: a `worsening = ... STRUCTURAL_INTEGRITY`
 that does not exist among the 39 parameters fails to compile, and `ktriz run`
 reports it structured rather than as a raw stack trace:
 
+The script below is `hello-world.ktriz.kts` with `worsening` changed to
+`EngineeringParameter.STRUCTURAL_INTEGRITY`:
+
 [source,shell]
 ----
 $ ktriz run bogus-parameter.ktriz.kts
 Script failed to compile:
-  [ERROR] (line 10, column 38) Unresolved reference 'STRUCTURAL_INTEGRITY'.
+  [ERROR] (line 4, column 38) Unresolved reference 'STRUCTURAL_INTEGRITY'.
 
 $ ktriz run bogus-parameter.ktriz.kts --output json
-{"status":"error","errorKind":"compilation_error","code":"KTRIZ-S-001","diagnostics":[{"severity":"ERROR","message":"Unresolved reference 'STRUCTURAL_INTEGRITY'.","line":10,"column":38}]}
+{"status":"error","errorKind":"compilation_error","code":"KTRIZ-S-001","diagnostics":[{"severity":"ERROR","message":"Unresolved reference 'STRUCTURAL_INTEGRITY'.","line":4,"column":38}]}
 ----
 
-Both exit `1`. A generate-compile-repair loop consuming the JSON form reads
+Both exit `1`. In text mode errors go to stderr, so stdout carries only results;
+with `--output json` the error is the one JSON document on stdout. A misspelt
+parameter additionally gets a suggestion, in JSON as a `"suggestions"` array on
+the diagnostic:
+
+[source,shell]
+----
+$ ktriz run typo.ktriz.kts
+Script failed to compile:
+  [ERROR] (line 3, column 38) Unresolved reference 'STRENGHT'.
+      Did you mean: STRENGTH (Strength / Festigkeit)?
+----
+
+A generate-compile-repair loop consuming the JSON form reads
 `errorKind`/`code` to branch on the failure kind and `diagnostics[].message`
 to feed back to the model, without parsing free-text output.
 
@@ -176,3 +222,37 @@ scripts you trust.
 | `SourceRejected` (`KTRIZ-S-010`..`KTRIZ-S-015`)
 | The `.ktriz.kts` file was rejected before anything compiled or ran: a blank path, a URI-shaped path, a missing file, a non-regular file, an unreadable file, or a file over the 1 MiB limit.
 |===
+
+[#list-and-resolve]
+== Catalogues and matrix lookup without a script
+
+`ktriz list <kind>` shows a catalogue (`parameters`, `principles`, `fields`,
+`separations`, `laws`, `solutions`), and `ktriz resolve` looks up one matrix
+cell; a parameter is a symbol, an id `1..39` or an English or German name
+(quote names with spaces). Both accept `--lang en|de` (default `en`; laws and
+standard solutions have English labels only) and `--output json`.
+
+[source,shell]
+----
+$ ktriz list parameters --lang de | head -3
+1  WEIGHT_OF_MOVING_OBJECT  Gewicht eines beweglichen Objekts
+2  WEIGHT_OF_STATIONARY_OBJECT  Gewicht eines unbeweglichen Objekts
+3  LENGTH_OF_MOVING_OBJECT  Länge eines beweglichen Objekts
+
+$ ktriz resolve --improving WEIGHT_OF_MOVING_OBJECT --worsening STRENGTH
+Improving: #1  WEIGHT_OF_MOVING_OBJECT  Weight of moving object
+Worsening: #14  STRENGTH  Strength
+Recommended principles:
+  #28  Mechanics substitution
+  #27  Cheap short-living objects
+  #18  Mechanical vibration
+  #40  Composite materials
+Kotlin: contradiction(improving = EngineeringParameter.WEIGHT_OF_MOVING_OBJECT, worsening = EngineeringParameter.STRENGTH).resolve()
+
+$ ktriz resolve --improving Gewicht --worsening Festigkeit
+error: unknown parameter 'Gewicht' for --improving
+Did you mean:
+  WEIGHT_OF_MOVING_OBJECT (id 1, Weight of moving object / Gewicht eines beweglichen Objekts)
+  WEIGHT_OF_STATIONARY_OBJECT (id 2, Weight of stationary object / Gewicht eines unbeweglichen Objekts)
+Run 'ktriz list parameters' to see all parameters.
+----

@@ -276,6 +276,18 @@ class KtrizMcpToolHandlersTest :
             }
         }
 
+        "resolve_contradiction with an out-of-range id names the valid range and suggests nothing" {
+            val result = resolveContradictionHandler(args("improving" to 40, "worsening" to 14))
+            val errorEntry =
+                result
+                    .structured()["errors"]!!
+                    .jsonArray
+                    .single()
+                    .jsonObject
+            errorEntry["message"]!!.jsonPrimitive.content shouldBe "id 40 is out of range (valid ids: 1..39)"
+            errorEntry["suggestions"]!!.jsonArray.shouldBeEmpty()
+        }
+
         "resolve_contradiction rejects a self-contradiction using ktriz-core's own message" {
             val result = resolveContradictionHandler(args("improving" to "STRENGTH", "worsening" to "STRENGTH"))
             result.isError shouldBe true
