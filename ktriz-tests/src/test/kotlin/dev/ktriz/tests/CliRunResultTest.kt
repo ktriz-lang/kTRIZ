@@ -9,13 +9,20 @@ import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.InventivePrinciple
 import dev.ktriz.core.contradiction
 import dev.ktriz.evolution.EvolutionLaw
+import dev.ktriz.function.Component
+import dev.ktriz.function.FunctionEdge
+import dev.ktriz.function.FunctionModel
+import dev.ktriz.function.FunctionQuality
 import dev.ktriz.function.functionModel
+import dev.ktriz.json.KtrizModelJson
+import dev.ktriz.json.ModelDocument
 import dev.ktriz.physical.SeparationPrinciple
 import dev.ktriz.physical.physicalContradiction
 import dev.ktriz.script.KtrizScriptOutcome
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
+import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
 import dev.ktriz.sufield.suField
 import io.kotest.core.annotation.Isolate
@@ -251,5 +258,84 @@ class CliRunResultTest :
 
             val json = cli("run", tempScript(source).path, "--output", "json")
             json.out shouldContain "\"symbol\":\"STRENGTH\""
+        }
+
+        "a model return value is also exported as model; other values are not" {
+            val a = Component("a")
+            val values =
+                listOf(
+                    contradiction(EngineeringParameter.SPEED, EngineeringParameter.STRENGTH),
+                    physicalContradiction {
+                        element("e")
+                        property("p")
+                        state("x")
+                        oppositeState("y")
+                    },
+                    FunctionModel(listOf(a), listOf(FunctionEdge(a, a, FunctionQuality.USEFUL, "v"))),
+                    SuField(a, null, null, SuFieldQuality.INCOMPLETE),
+                )
+            values.forEach { value ->
+                val json = successJson(success(value))
+                KtrizModelJson.decode(json.getValue("model").toString()) shouldBe ModelDocument.of(value)
+                json.keys shouldBe setOf("status", "returnType", "stdout", "model", "returnValue")
+            }
+            listOf("x", listOf(1), Unit, null).forEach { value ->
+                val json = successJson(success(value))
+                json.containsKey("model") shouldBe false
+                json.containsKey("modelOmitted") shouldBe false
+            }
+        }
+
+        "a model that cannot be exported is omitted with a reason" {
+            val a = Component("a")
+            val undeclared =
+                FunctionModel(listOf(a), listOf(FunctionEdge(a, Component("b"), FunctionQuality.USEFUL, "v")))
+            val tooLarge = FunctionModel(List(1_200) { Component("\u0001".repeat(195) + it) }, emptyList())
+            val endless =
+                object : AbstractList<Component>() {
+                    override val size = 1
+
+                    override fun get(index: Int) = a
+
+                    override fun iterator() =
+                        object : Iterator<Component> {
+                            var n = 0
+
+                            override fun hasNext() = true
+
+                            override fun next(): Component {
+                                println("printed by the iterator")
+                                return Component("c${n++}")
+                            }
+                        }
+                }
+            val throwing =
+                object : AbstractList<Component>() {
+                    override val size = 1
+
+                    override fun get(index: Int) = a
+
+                    override fun iterator(): Iterator<Component> = error("secret")
+                }
+            val models =
+                listOf(undeclared, tooLarge) +
+                    listOf(endless, throwing).map { FunctionModel(it, emptyList()) }
+            models.forEach { model ->
+                val (json, out, _) = captured { successJson(success(model)) }
+                out shouldBe ""
+                json.containsKey("model") shouldBe false
+                val reason = json.getValue("modelOmitted").jsonPrimitive.content
+                reason shouldNotContain "secret"
+                (reason.length <= 256) shouldBe true
+                json.getValue("status").jsonPrimitive.content shouldBe "success"
+            }
+        }
+
+        "the largest document with stdout, return value and model stays under 8 MiB" {
+            val model = FunctionModel(List(800) { Component("\u0001".repeat(195) + it) }, emptyList())
+            val json = successJson(success(model, stdout = "\u0001".repeat(4 * 1024 * 1024)))
+            json.containsKey("model") shouldBe true
+            json.containsKey("returnValue") shouldBe true
+            (json.toString().toByteArray().size < 8 * 1024 * 1024) shouldBe true
         }
     })

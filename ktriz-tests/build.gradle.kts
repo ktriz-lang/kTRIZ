@@ -9,6 +9,7 @@ kotlin {
 
 dependencies {
     implementation(project(":ktriz-core"))
+    implementation(project(":ktriz-json"))
     implementation(project(":ktriz-render-kuml"))
     // Fuer CliMainTest (resolveCommand/USAGE_TEXT) und die ktriz-cli-installDist-Verifikation.
     implementation(project(":ktriz-cli"))

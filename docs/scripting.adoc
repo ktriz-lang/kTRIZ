@@ -223,9 +223,45 @@ scripts you trust.
 | `NotEvaluated` (`KTRIZ-S-003`)
 | The scripting host returned no result at all.
 
+| `CompilerFailure` (`KTRIZ-S-004`, only `check`)
+| The compiler itself failed (stack, memory, internal error).
+
 | `SourceRejected` (`KTRIZ-S-010`..`KTRIZ-S-015`)
 | The `.ktriz.kts` file was rejected before anything compiled or ran: a blank path, a URI-shaped path, a missing file, a non-regular file, an unreadable file, or a file over the 1 MiB limit.
 |===
+
+[#check]
+=== Checking without running
+
+`ktriz check <script.ktriz.kts> [--output json]` compiles a script and **does not run it**. It
+passes the same file gate as `ktriz run`.
+
+[source,shell]
+----
+$ ktriz check hello-world.ktriz.kts
+Script compiles; it was not executed.
+
+$ ktriz check hello-world.ktriz.kts --output json
+{"status":"success","diagnostics":[],"executed":false}
+----
+
+Warnings go to stderr in text mode. A compile error exits `1` and is reported like under
+`ktriz run`, including "Did you mean". In JSON mode the error document has the same fields as the
+one of `run`, plus `"executed":false`; at most 1,000 diagnostics of at most 4,000 characters each are
+listed (`"diagnosticsTruncated": true` marks a cut, errors are kept before warnings). If the
+compiler itself fails (for instance with a stack overflow on a pathological script), the result is
+`errorKind` `compiler_failure` with code `KTRIZ-S-004`: it is not a statement about the script.
+
+"Compiles" means neither "safe" nor "runs without errors": rules such as `improving != worsening`
+are checked only when the script runs, and `ktriz run` has no sandbox. `ktriz check` compiles in the
+`ktriz` process itself, without the time and memory limits of `check_script`.
+
+=== The `model` field
+
+When the last expression of a script is a contradiction, a physical contradiction, a function model
+or a Su-Field, `ktriz run --output json` adds it as `"model"` in the
+link:model-json.adoc#model-json[`ktriz-model` format]; otherwise the field is absent. A model that
+cannot be exported is reported as `"modelOmitted"` with the reason, and the run stays successful.
 
 [#json-limits]
 === JSON mode: limits and special cases

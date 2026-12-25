@@ -22,6 +22,9 @@ val publishedModules: Map<String, String> =
         "ktriz-core" to
             "kTRIZ core: type-safe Kotlin DSL for TRIZ (39 engineering parameters, 40 inventive principles, " +
             "classical contradiction matrix, function and substance-field models). Pre-release, API unstable.",
+        "ktriz-json" to
+            "kTRIZ versioned JSON format (ktriz-model) for contradictions, function models and " +
+            "substance-field models. Pre-release, API unstable.",
         "ktriz-render-kuml" to
             "kTRIZ SVG rendering of function models and substance-field models, using kUML's layout engine. " +
             "Pre-release, API unstable.",

@@ -21,6 +21,9 @@ const val USAGE_TEXT: String =
 
 Usage:
   ktriz run <script.ktriz.kts> [--output json]   Compile and run a *.ktriz.kts script
+  ktriz check <script.ktriz.kts> [--output json] Compile only; nothing is executed
+  ktriz render <model.json>                      Render a ktriz-model function model or
+                                                 Su-Field as SVG on stdout
   ktriz list <kind> [--lang en|de] [--output json]
                                                  Show a catalogue; kind is one of parameters,
                                                  principles, fields, separations, laws, solutions
@@ -73,6 +76,15 @@ sealed interface CliCommand {
         val jsonOutput: Boolean,
     ) : CliCommand
 
+    data class Check(
+        val scriptPath: String,
+        val jsonOutput: Boolean,
+    ) : CliCommand
+
+    data class Render(
+        val modelPath: String,
+    ) : CliCommand
+
     data class ListCatalog(
         val kind: CatalogKind,
         val lang: Lang,
@@ -111,7 +123,8 @@ private const val IMPROVING = "--improving"
 private const val WORSENING = "--worsening"
 
 private val HELP_FLAGS = setOf("-h", "--help")
-private val SUBCOMMANDS = setOf("mcp", "run", "list", "resolve", "principle", "help", "version", "--version")
+private val SUBCOMMANDS =
+    setOf("mcp", "run", "check", "render", "list", "resolve", "principle", "help", "version", "--version")
 
 // Pure Array<String> -> CliCommand mapping, deliberately free of I/O and exitProcess side effects,
 // so it's directly testable from ktriz-tests without forking a subprocess.
@@ -126,6 +139,8 @@ fun resolveCommand(args: Array<String>): CliCommand {
         "version", "--version" -> noArguments(rest, CliCommand.ShowVersion)
         "mcp" -> noArguments(rest, CliCommand.StartMcpServer)
         "run" -> resolveRunCommand(rest)
+        "check" -> resolveCheckCommand(rest)
+        "render" -> resolveRenderCommand(rest)
         "list" -> resolveListCommand(rest)
         "resolve" -> resolveResolveCommand(rest)
         "principle" -> resolvePrincipleCommand(rest)
@@ -203,6 +218,22 @@ private fun resolveRunCommand(rest: List<String>): CliCommand {
     return CliCommand.Run(scriptPath = path, jsonOutput = OUTPUT in parsed.options)
 }
 
+private fun resolveCheckCommand(rest: List<String>): CliCommand {
+    val parsed = parseArguments(rest, setOf(OUTPUT))
+    parsed.error?.let { return CliCommand.UsageError(it) }
+    val path = parsed.positionals.firstOrNull() ?: return CliCommand.UsageError("missing script path for 'check'")
+    parsed.positionals.getOrNull(1)?.let { return CliCommand.UsageError(unexpectedArgument(it)) }
+    return CliCommand.Check(scriptPath = path, jsonOutput = OUTPUT in parsed.options)
+}
+
+private fun resolveRenderCommand(rest: List<String>): CliCommand {
+    val parsed = parseArguments(rest, emptySet())
+    parsed.error?.let { return CliCommand.UsageError(it) }
+    val path = parsed.positionals.firstOrNull() ?: return CliCommand.UsageError("missing model path for 'render'")
+    parsed.positionals.getOrNull(1)?.let { return CliCommand.UsageError(unexpectedArgument(it)) }
+    return CliCommand.Render(path)
+}
+
 private fun resolveListCommand(rest: List<String>): CliCommand {
     val parsed = parseArguments(rest, setOf(LANG, OUTPUT))
     parsed.error?.let { return CliCommand.UsageError(it) }
@@ -257,6 +288,8 @@ fun runCli(args: Array<String>): Int =
     when (val command = resolveCommand(args)) {
         CliCommand.StartMcpServer -> runMcpServerProcess()
         is CliCommand.Run -> runScript(command)
+        is CliCommand.Check -> runCheck(command)
+        is CliCommand.Render -> runRender(command)
         is CliCommand.ListCatalog -> runList(command)
         is CliCommand.Resolve -> runResolve(command)
         is CliCommand.Principle -> runPrinciple(command)

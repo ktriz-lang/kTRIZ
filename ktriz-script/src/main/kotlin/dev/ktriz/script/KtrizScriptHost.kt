@@ -9,6 +9,7 @@ import kotlin.script.experimental.api.EvaluationResult
 import kotlin.script.experimental.api.ResultValue
 import kotlin.script.experimental.api.ResultWithDiagnostics
 import kotlin.script.experimental.api.ScriptDiagnostic
+import kotlin.script.experimental.api.SourceCode
 import kotlin.script.experimental.host.toScriptSource
 import kotlin.script.experimental.jvmhost.BasicJvmScriptingHost
 import kotlin.script.experimental.jvmhost.createJvmCompilationConfigurationFromTemplate
@@ -47,6 +48,8 @@ private fun hasRejectedUriScheme(path: String): Boolean {
  * cases.
  *
  * The host is reused across calls -- do not create multiple instances.
+ *
+ * **[eval] executes, [check] does not.** [check]/[checkSource] only compile.
  *
  * **Deliberately no sandbox**: [KtrizScriptCompilationConfiguration] uses
  * `wholeClasspath = true` with no curated/allowlisted classpath, mirroring kSTEP's
@@ -130,6 +133,61 @@ object KtrizScriptHost {
         evalToOutcome(if (captureStdout) StdoutCapture() else null) {
             host.eval(code.toScriptSource(fileName), compilationConfig, null)
         }
+
+    /**
+     * Compiles the `.ktriz.kts` file at [path] **without running it**. Same security gate
+     * ([resolveSource]) as [eval].
+     */
+    fun check(path: String): KtrizCheckOutcome {
+        val file =
+            resolveSource(path).getOrElse { rejection ->
+                val rejected = (rejection as RejectedSourceException).outcome
+                return KtrizCheckOutcome.SourceRejected(rejected.code, rejected.message)
+            }
+        return compileOnly(file.toScriptSource())
+    }
+
+    /** Compiles inline `.ktriz.kts` source without running it; see [evalSource] on the file gate. */
+    fun checkSource(
+        code: String,
+        fileName: String = "inline.ktriz.kts",
+    ): KtrizCheckOutcome = compileOnly(code.toScriptSource(fileName))
+
+    // INVARIANT: this function must never run user code. Only `host.compiler` is used -- never
+    // `host.eval`, `host.evaluator`, `CompiledScript.getClass(...)` or reflection on the result,
+    // because loading or initialising the compiled class is what would execute the script.
+    private fun compileOnly(source: SourceCode): KtrizCheckOutcome =
+        try {
+            val result = host.runInCoroutineContext { host.compiler(source, compilationConfig) }
+            mapCompilation(result)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            compilerFailure(e)
+        }
+
+    // Order is load-bearing: the scripting layer catches stack overflow and out-of-memory inside
+    // the compiler and reports them as ordinary ERROR diagnostics carrying the exception. Without
+    // the first check, "Java heap space" would look like a mistake in the script.
+    private fun mapCompilation(result: ResultWithDiagnostics<*>): KtrizCheckOutcome {
+        val internalFailure =
+            result.reports
+                .firstOrNull { it.severity >= ScriptDiagnostic.Severity.ERROR && it.exception != null }
+                ?.exception
+        if (internalFailure != null) return compilerFailure(internalFailure)
+        val relevant = result.reports.filter { it.severity >= ScriptDiagnostic.Severity.WARNING }.map { it.toView() }
+        val failed =
+            result is ResultWithDiagnostics.Failure ||
+                result.reports.any { it.severity >= ScriptDiagnostic.Severity.ERROR }
+        return if (failed) KtrizCheckOutcome.CompilationError(relevant) else KtrizCheckOutcome.Ok(relevant)
+    }
+
+    private fun compilerFailure(failure: Throwable): KtrizCheckOutcome.CompilerFailure {
+        val name = failure::class.qualifiedName ?: "unknown"
+        // Only the class name: the message and stack trace may quote the script.
+        logger.warn { "kTRIZ script compiler failed: $name" }
+        return KtrizCheckOutcome.CompilerFailure(name)
+    }
 
     // Security gate for eval(path). Order is load-bearing: a blank path is checked before it
     // is ever handed to java.io.File; a URI-shaped path is rejected before any filesystem call

@@ -1,6 +1,7 @@
 package dev.ktriz.mcp.tools
 
 import dev.ktriz.function.Component
+import dev.ktriz.json.ModelDocument
 import dev.ktriz.mcp.ToolInputException
 import dev.ktriz.mcp.echoSafe
 import dev.ktriz.mcp.mcpToolCall
@@ -167,6 +168,7 @@ fun buildSuFieldHandler(arguments: JsonObject?): CallToolResult =
                     put("fieldType", model.field?.toJson() ?: JsonNull)
                     put("quality", model.quality.name)
                     put("kotlin", suFieldKotlinSnippet(model))
+                    putModel(ModelDocument.OfSuField(model))
                 },
         )
     }
@@ -185,7 +187,8 @@ fun registerBuildSuFieldTool(server: Server) {
                 "slot is missing or unexpectedly present, not a crash. 'fieldType', if given, must be one of " +
                 "$VALID_FIELD_TYPES (case-insensitive) -- call list_field_types first if unsure. There is " +
                 "no rendering here -- this tool validates only. To get the SVG of the same triangle, call " +
-                "render_su_field_svg with the same arguments.",
+                "render_su_field_svg with the same arguments. 'model' holds the result in the versioned " +
+                "ktriz-model JSON format, which `ktriz render` reads.",
         inputSchema = SU_FIELD_INPUT_SCHEMA,
     ) { request ->
         buildSuFieldHandler(request.arguments)

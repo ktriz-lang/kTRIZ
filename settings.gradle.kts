@@ -19,6 +19,7 @@ dependencyResolutionManagement {
 
 include(
     "ktriz-core",
+    "ktriz-json",
     "ktriz-script",
     "ktriz-cli",
     "ktriz-render-kuml",

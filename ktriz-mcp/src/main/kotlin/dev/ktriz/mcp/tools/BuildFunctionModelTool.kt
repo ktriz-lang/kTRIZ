@@ -4,6 +4,7 @@ import dev.ktriz.function.Component
 import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.FunctionQuality
 import dev.ktriz.function.functionModel
+import dev.ktriz.json.ModelDocument
 import dev.ktriz.mcp.ToolInputException
 import dev.ktriz.mcp.echoSafe
 import dev.ktriz.mcp.mcpToolCall
@@ -285,6 +286,7 @@ fun buildFunctionModelHandler(arguments: JsonObject?): CallToolResult =
                         },
                     )
                     put("kotlin", functionModelKotlinSnippet(model))
+                    putModel(ModelDocument.OfFunctionModel(model))
                 },
         )
     }
@@ -303,7 +305,8 @@ fun registerBuildFunctionModelTool(server: Server) {
                 "explicitly models self-directed effects (e.g. a part overheating itself). 'quality' must " +
                 "be one of $VALID_QUALITIES (case-insensitive); anything else is a structured malformed_input " +
                 "error naming the valid values. To render the model as SVG, call render_function_model_svg " +
-                "(same arguments, tighter size limits).",
+                "(same arguments, tighter size limits). 'model' holds the result in the versioned ktriz-model " +
+                "JSON format, which `ktriz render` reads.",
         inputSchema = FUNCTION_MODEL_INPUT_SCHEMA,
     ) { request ->
         buildFunctionModelHandler(request.arguments)

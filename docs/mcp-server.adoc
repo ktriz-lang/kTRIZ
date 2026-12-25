@@ -16,7 +16,12 @@ a generated guess. `list_field_types` and `list_standard_solution_classes`
 follow the exact same few-shot catalogue pattern for the Su-Field side of the
 DSL, ahead of `build_su_field`; `lookup_standard_solution` returns the 76
 individual standard solutions. `render_su_field_svg` and
-`render_function_model_svg` return SVG for a validated model.
+`render_function_model_svg` return SVG for a validated model. `check_script` compiles a
+`*.ktriz.kts` script without running it, so that an agent can repair it before anyone runs it.
+
+The `build_*` tools also return the model as `structuredContent.model` in the versioned
+link:model-json.adoc#model-json[`ktriz-model` format]. Since `check_script` needs the Kotlin
+compiler, the distribution of `ktriz-mcp` is about 80 MB.
 
 === Build & run
 
@@ -90,6 +95,10 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | Looks up the classical matrix for `improving`/`worsening` (each accepts a symbol, an English/German label, or a `1..39` id) -- returns the recommended principles in rank order, each with `summary`, `actions` and `examples` (optional `language`, `en` or `de`), plus a ready-to-use `contradiction(improving = ..., worsening = ...)` Kotlin snippet.
 | `unknown_parameter` (with "did you mean" suggestions), `self_contradiction`, `malformed_input`.
 
+| `check_script`
+| Compiles a script without running it, see <<check-script>>.
+| `malformed_input`, `check_timeout`, `check_busy`, `check_failed`.
+
 | `build_function_model`
 | Builds and validates a `components`/`edges` TRIZ function model without saving or rendering it -- returns the normalized model plus an equivalent `functionModel { }` Kotlin snippet.
 | `malformed_input` (e.g. an invalid `quality`).
@@ -130,6 +139,29 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | Looks up the 76 standard solutions: by `code` (e.g. `"1.1.1"`), by `standardClass` (1..5 or its symbol), or all 76 grouped by class when neither is given (`code` and `standardClass` are mutually exclusive). Source: a single TRIZ Journal series (Terninko/Domb/Miller 2000) -- see `docs/standard-solutions-provenance.adoc`. There is no mapping from a `SuField` to a solution.
 | `malformed_input`, `unknown_standard_solution` (lists all 76 valid codes).
 |===
+
+[#check-script]
+=== `check_script`
+
+Argument `source` (string, required, at most 100,000 characters). File paths are not accepted.
+Nothing of the script is executed. A script with compile errors is a **successful** call:
+
+[source,json]
+----
+{"valid":false,"executed":false,"diagnosticCount":1,"diagnostics":[{"severity":"ERROR","message":"Unresolved reference 'STRENGHT'.","line":1,"column":22,"suggestions":[{"id":14,"symbol":"STRENGTH","labelEn":"Strength","labelDe":"Festigkeit"}]}]}
+----
+
+At most 50 diagnostics of at most 1,000 characters each are listed (`diagnosticsTruncated`).
+`isError` is used only for `malformed_input`, `check_timeout`, `check_busy` and `check_failed`
+(the compiler ran out of memory or failed internally).
+
+The compiler cannot be interrupted and a small hostile script can exhaust its memory, so each check
+runs in a child process of the server's own JVM and classpath: 512 MB heap, 30 s deadline, at most
+2 at a time (no queue). The script is passed on stdin only. A call takes about 1.0 to 1.4 s
+(measured on an Apple Silicon Mac, JDK 21). An application that embeds `ktriz-mcp` with its own
+class loader has no usable `java.class.path`; `check_script` then answers `check_failed`.
+
+"Valid" means the script compiles, not that it is safe or that runtime rules hold.
 
 === Rendering limits and latency
 

@@ -11,7 +11,7 @@ contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
 solutions, physical contradictions with the four classical separation
 principles, the `*.ktriz.kts` scripting host (`ktriz run`), and an MCP server
-with thirteen tools (`ktriz mcp`). Scripts run without a sandbox -- do not run
+with fourteen tools (`ktriz mcp`). Scripts run without a sandbox -- do not run
 untrusted code. Whether EU database rights attach to the bundled matrix
 compilation is not conclusively settled (see link:docs/contradiction-matrix.adoc#matrix[Contradiction matrix data]). Deliberately not
 built: ARIZ (see link:docs/ariz-provenance.adoc[docs/ariz-provenance.adoc]) and
@@ -39,7 +39,7 @@ mechanical engineering) -- kTRIZ applies it to inventive problem solving.
 
 == Status
 
-What works today (v0.4.0 plus unreleased changes on `master`; 606 Kotest test cases):
+What works today (v0.4.0 plus unreleased changes on `master`; 697 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -53,8 +53,9 @@ What works today (v0.4.0 plus unreleased changes on `master`; 606 Kotest test ca
   classical separation principles.
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in
   three groups).
-* A `*.ktriz.kts` scripting host (`ktriz run`) and an MCP server with thirteen
-  tools (`ktriz mcp`) for LLM agents.
+* A `*.ktriz.kts` scripting host (`ktriz run`), a compile-only check (`ktriz check`) and an MCP
+  server with fourteen tools (`ktriz mcp`) for LLM agents.
+* A versioned JSON format for models with `ktriz render` (unreleased).
 
 [#quick-start]
 == Quick start
@@ -69,6 +70,7 @@ export PATH="$PWD/ktriz-cli/build/install/ktriz/bin:$PATH"
 ktriz list parameters --lang de
 ktriz resolve --improving WEIGHT_OF_MOVING_OBJECT --worsening STRENGTH
 ktriz principle 28                # what a principle means (--lang de for German)
+ktriz check hello-world.ktriz.kts # compile only, nothing is executed
 ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guide
 ----
 
@@ -97,8 +99,11 @@ ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guid
 | link:docs/scripting.adoc[Scripting]
 | Running `.ktriz.kts` scripts with `ktriz run`, JSON output, rendering an SVG from a script, `ktriz list`, `ktriz resolve` and `ktriz principle`.
 
+| link:docs/model-json.adoc[Model JSON]
+| The versioned `ktriz-model` format and `ktriz render`.
+
 | link:docs/mcp-server.adoc[MCP server]
-| `ktriz mcp`, client configuration, the thirteen tools, render limits, an example call.
+| `ktriz mcp`, client configuration, the fourteen tools, render and check limits, an example call.
 
 | link:docs/release.adoc[Releasing]
 | Maven Central publishing (first release v0.4.0), secrets, dry run and release procedure.
@@ -196,20 +201,23 @@ loop actually consumes, not just the raw compiler text.
 | `ktriz-core`
 | The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `suField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Bundles the classical 39x39 contradiction matrix as a classpath resource (`contradiction-matrix-1971.csv`). No dependencies beyond the Kotlin standard library and the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
 
+| `ktriz-json`
+| The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). `api ktriz-core`; not part of `v0.4.0`.
+
 | `ktriz-script`
-| The `*.ktriz.kts` scripting host: `KtrizScript`/`KtrizScriptCompilationConfiguration`, `KtrizScriptHost.eval`/`evalSource`, `KtrizScriptOutcome`. `api ktriz-core` (not `implementation`) so `ktriz-core` types resolve inside a script's `wholeClasspath = true` compilation. Deliberately unsandboxed -- see link:docs/scripting.adoc#scripting[Running a script].
+| The `*.ktriz.kts` scripting host: `KtrizScript`/`KtrizScriptCompilationConfiguration`, `KtrizScriptHost.eval`/`evalSource`, `KtrizScriptOutcome`, and the compile-only `check`/`checkSource` with `KtrizCheckOutcome`. `api ktriz-core` (not `implementation`) so `ktriz-core` types resolve inside a script's `wholeClasspath = true` compilation. Deliberately unsandboxed -- see link:docs/scripting.adoc#scripting[Running a script].
 
 | `ktriz-cli`
-| Command-line entry point. `ktriz run <script.ktriz.kts> [--output json]` (see link:docs/scripting.adoc#scripting[Running a script]); `ktriz list`, `ktriz resolve` and `ktriz principle` (see link:docs/scripting.adoc#list-and-resolve[Catalogues and matrix lookup]); `ktriz mcp` (see link:docs/mcp-server.adoc#mcp[MCP server]); `ktriz help`; `ktriz --version`.
+| Command-line entry point. `ktriz check <script.ktriz.kts>` (compile only) and `ktriz render <model.json>`; `ktriz run <script.ktriz.kts> [--output json]` (see link:docs/scripting.adoc#scripting[Running a script]); `ktriz list`, `ktriz resolve` and `ktriz principle` (see link:docs/scripting.adoc#list-and-resolve[Catalogues and matrix lookup]); `ktriz mcp` (see link:docs/mcp-server.adoc#mcp[MCP server]); `ktriz help`; `ktriz --version`.
 
 | `ktriz-render-kuml`
 | Renders `functionModel { }` and `suField { }` to SVG. Depends on `ktriz-core` and kUML's `kuml-layout-api`/`kuml-layout-elk` for the function-model path (layout only, no kUML metamodel/rendering dependency); the Su-Field path uses only kUML's plain geometry types (`Point`/`Rect`/`Size`), never the layout engine itself -- see link:docs/substance-field-models.adoc#su-field-svg[Rendering a substance-field model].
 
 | `ktriz-mcp`
-| MCP server exposing the DSL to LLM agents as tools over stdio. Depends on `ktriz-core` and `ktriz-render-kuml` (pulls ELK/EMF/Guava transitively; runs headless); also reachable via `ktriz mcp` in `ktriz-cli` (see link:docs/mcp-server.adoc#mcp[MCP server]).
+| MCP server exposing the DSL to LLM agents as tools over stdio. Depends on `ktriz-core`, `ktriz-script` (brings the Kotlin compiler, for `check_script`), `ktriz-json` and `ktriz-render-kuml` (pulls ELK/EMF/Guava transitively; runs headless); also reachable via `ktriz mcp` in `ktriz-cli` (see link:docs/mcp-server.adoc#mcp[MCP server]).
 
 | `ktriz-tests`
-| Kotest test suite for `ktriz-core`, `ktriz-script`, `ktriz-render-kuml`, `ktriz-mcp`, and `ktriz-cli`.
+| Kotest test suite for `ktriz-core`, `ktriz-json`, `ktriz-script`, `ktriz-render-kuml`, `ktriz-mcp`, and `ktriz-cli`.
 |===
 
 [#building]

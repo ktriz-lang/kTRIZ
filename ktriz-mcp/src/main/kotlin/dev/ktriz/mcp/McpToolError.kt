@@ -268,6 +268,31 @@ fun renderOutputTooLargeError(
         message = "Tool '$toolName' produced an SVG larger than $limit characters; try a smaller model.",
     )
 
+fun checkTimeoutError(
+    toolName: String,
+    timeoutMs: Long,
+): CallToolResult =
+    structuredError(
+        kind = "check_timeout",
+        message = "Tool '$toolName' did not finish compiling within ${timeoutMs}ms; try a smaller script.",
+    )
+
+fun checkBusyError(toolName: String): CallToolResult =
+    structuredError(
+        kind = "check_busy",
+        message = "Tool '$toolName' is busy: the maximum number of concurrent checks is in use; retry shortly.",
+    )
+
+/** [reason] must be a fixed text of kTRIZ, never a raw compiler or process message. */
+fun checkFailedError(
+    toolName: String,
+    reason: String,
+): CallToolResult =
+    structuredError(
+        kind = "check_failed",
+        message = "Tool '$toolName' could not check the script: $reason.",
+    )
+
 fun unknownPrincipleError(
     rawValue: String,
     suggestions: List<InventivePrinciple>,

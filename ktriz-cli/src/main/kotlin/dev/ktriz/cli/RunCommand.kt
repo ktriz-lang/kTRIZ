@@ -1,8 +1,12 @@
 package dev.ktriz.cli
 
 import dev.ktriz.core.EngineeringParameter
-import dev.ktriz.mcp.suggestParameters
-import dev.ktriz.mcp.toJson
+import dev.ktriz.json.KtrizModelJson
+import dev.ktriz.json.ModelDocument
+import dev.ktriz.json.ModelFormatException
+import dev.ktriz.mcp.compilationErrorText
+import dev.ktriz.mcp.diagnosticsJson
+import dev.ktriz.mcp.suggestionsFor
 import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.KtrizScriptOutcome
 import dev.ktriz.script.KtrizScriptOutcomeCodes
@@ -11,10 +15,8 @@ import dev.ktriz.script.StdoutCapture
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
-import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlinx.serialization.json.putJsonArray
 import java.io.File
 
 // Above this much captured stdout the return value is left out of the JSON document, so that a
@@ -26,7 +28,9 @@ private const val MAX_STDOUT_CHARS_WITH_RETURN_VALUE = 4 * 1024 * 1024
 private const val MAX_JSON_STDOUT_BYTES = 6 * 1024 * 1024
 private const val MAX_JSON_MESSAGE_CHARS = 65_536
 
-private const val MAX_DIAGNOSTICS_WITH_SUGGESTIONS = 20
+// Together with stdout (6 MiB) and returnValue (below 0.4 MiB) the document stays under 8 MiB.
+private const val MAX_JSON_MODEL_BYTES = 1024 * 1024
+private const val MAX_MODEL_OMITTED_CHARS = 256
 
 private const val NOTHING_TO_SHOW =
     "Script ran successfully but printed nothing and returned no value. " +
@@ -159,16 +163,20 @@ fun exitCodeFor(outcome: KtrizScriptOutcome): Int =
         -> 1
     }
 
-private val UNRESOLVED_REFERENCE = Regex("Unresolved reference '([^']+)'")
-private val PARAMETER_LIKE_NAME = Regex("[A-Z][A-Z0-9_]{3,}")
-private val PARAMETER_QUALIFIER = Regex("(^|[^A-Za-z0-9_])EngineeringParameter\\s*\\.$")
-
 private fun suggestionsFor(
     outcome: KtrizScriptOutcome,
     scriptPath: String,
 ): Map<Int, List<EngineeringParameter>> {
     if (outcome !is KtrizScriptOutcome.CompilationError) return emptyMap()
-    // The path has passed the host's gate already; the bound only covers a file changed since.
+    return suggestionsForFile(outcome.diagnostics, scriptPath)
+}
+
+/** [suggestionsFor] with the source read from [scriptPath], which has passed the host's gate. */
+internal fun suggestionsForFile(
+    diagnostics: List<ScriptDiagnosticView>,
+    scriptPath: String,
+): Map<Int, List<EngineeringParameter>> {
+    // The bound only covers a file changed since the gate saw it.
     val source =
         try {
             val file = File(scriptPath)
@@ -177,39 +185,8 @@ private fun suggestionsFor(
         } catch (e: java.io.IOException) {
             return emptyMap()
         }
-    return suggestionsFor(outcome.diagnostics, source)
+    return suggestionsFor(diagnostics, source)
 }
-
-/**
- * "Did you mean" candidates per diagnostic index, for unresolved names that were meant to be an
- * engineering parameter: either written after `EngineeringParameter.`, or an unqualified
- * UPPER_CASE name.
- */
-fun suggestionsFor(
-    diagnostics: List<ScriptDiagnosticView>,
-    source: String,
-): Map<Int, List<EngineeringParameter>> {
-    val lineStarts = mutableListOf(0)
-    source.forEachIndexed { index, c -> if (c == '\n') lineStarts += index + 1 }
-    val result = LinkedHashMap<Int, List<EngineeringParameter>>()
-    diagnostics.take(MAX_DIAGNOSTICS_WITH_SUGGESTIONS).forEachIndexed { index, diagnostic ->
-        val name = UNRESOLVED_REFERENCE.find(diagnostic.message)?.groupValues?.get(1) ?: return@forEachIndexed
-        val lineStart = diagnostic.line?.let { lineStarts.getOrNull(it - 1) } ?: return@forEachIndexed
-        val column = diagnostic.column ?: return@forEachIndexed
-        val offset = (lineStart + column - 1).coerceIn(0, source.length)
-        // A window is enough to see the qualifier and keeps the regex cheap.
-        val before = source.substring(maxOf(0, offset - QUALIFIER_WINDOW), offset).trimEnd()
-        val meant =
-            PARAMETER_QUALIFIER.containsMatchIn(before) ||
-                (PARAMETER_LIKE_NAME.matches(name) && !before.endsWith("."))
-        if (!meant) return@forEachIndexed
-        val suggestions = suggestParameters(name)
-        if (suggestions.isNotEmpty()) result[index] = suggestions
-    }
-    return result
-}
-
-private const val QUALIFIER_WINDOW = 200
 
 // Exhaustive `when` with no `else` branch on purpose, both here and in errorJson: a future
 // KtrizScriptOutcome case must fail the compile here, not silently be treated as a success.
@@ -219,23 +196,7 @@ fun errorText(
 ): String =
     when (outcome) {
         is KtrizScriptOutcome.Success -> error("errorText called with a Success outcome")
-        is KtrizScriptOutcome.CompilationError ->
-            buildString {
-                appendLine("Script failed to compile:")
-                outcome.diagnostics.forEachIndexed { index, d ->
-                    val location =
-                        if (d.line != null) {
-                            " (line ${d.line}${d.column?.let { ", column $it" } ?: ""})"
-                        } else {
-                            ""
-                        }
-                    appendLine("  [${d.severity}]$location ${d.message}")
-                    suggestions[index]?.let { candidates ->
-                        val names = candidates.joinToString(", ") { "${it.name} (${it.labelEn} / ${it.labelDe})" }
-                        appendLine("      Did you mean: $names?")
-                    }
-                }
-            }.trimEnd()
+        is KtrizScriptOutcome.CompilationError -> compilationErrorText(outcome.diagnostics, suggestions)
         is KtrizScriptOutcome.RuntimeError ->
             "Script threw at runtime (${outcome.exceptionClass}): ${outcome.message}"
         is KtrizScriptOutcome.NotEvaluated -> "Script did not evaluate: ${outcome.message}"
@@ -249,6 +210,7 @@ fun successJson(outcome: KtrizScriptOutcome.Success): JsonObject =
         put("returnType", outcome.returnTypeName)
         putStdout(stdout, outcome.stdoutTruncated)
         if (!hasReturnValue(outcome)) return@buildJsonObject
+        putModel(outcome.returnValue)
         if (stdout.length > MAX_STDOUT_CHARS_WITH_RETURN_VALUE) {
             put("returnValue", JsonNull)
             put("returnValueTruncated", true)
@@ -261,6 +223,30 @@ fun successJson(outcome: KtrizScriptOutcome.Success): JsonObject =
         }
     }
 
+/**
+ * `model` (the `ktriz-model` document) if [value] is one of the four model kinds, or `modelOmitted`
+ * with the reason. Exporting reads the model's lists, which a script may implement itself: whatever
+ * they print goes to stderr, and whatever they throw does not fail the run.
+ */
+private fun JsonObjectBuilder.putModel(value: Any?) {
+    val document = ModelDocument.of(value) ?: return
+    withStdoutToStderr {
+        try {
+            val model = KtrizModelJson.encode(document)
+            if (model.toString().toByteArray(Charsets.UTF_8).size > MAX_JSON_MODEL_BYTES) {
+                put("modelOmitted", "the model is larger than $MAX_JSON_MODEL_BYTES bytes")
+            } else {
+                put("model", model)
+            }
+        } catch (e: ModelFormatException) {
+            put("modelOmitted", truncate(e.message.orEmpty(), MAX_MODEL_OMITTED_CHARS).text)
+        } catch (e: Throwable) {
+            // The message is not read: it may be script code.
+            put("modelOmitted", "the model could not be exported (${e::class.simpleName})")
+        }
+    }
+}
+
 fun errorJson(
     outcome: KtrizScriptOutcome,
     suggestions: Map<Int, List<EngineeringParameter>> = emptyMap(),
@@ -272,21 +258,7 @@ fun errorJson(
                 put("status", "error")
                 put("errorKind", "compilation_error")
                 put("code", KtrizScriptOutcomeCodes.COMPILATION_ERROR)
-                putJsonArray("diagnostics") {
-                    outcome.diagnostics.forEachIndexed { index, d ->
-                        add(
-                            buildJsonObject {
-                                put("severity", d.severity)
-                                put("message", d.message)
-                                put("line", d.line)
-                                put("column", d.column)
-                                suggestions[index]?.let { candidates ->
-                                    put("suggestions", buildJsonArray { candidates.forEach { add(it.toJson()) } })
-                                }
-                            },
-                        )
-                    }
-                }
+                put("diagnostics", diagnosticsJson(outcome.diagnostics, suggestions))
             }
         is KtrizScriptOutcome.RuntimeError ->
             buildJsonObject {

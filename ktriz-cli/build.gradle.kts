@@ -34,6 +34,9 @@ dependencies {
     // kotlin-compiler-embeddable transitiv auf diesen runtimeClasspath (und damit in
     // installDists lib/) -- erwartet, kein Regress; siehe ktriz-scripts KDoc.
     implementation(project(":ktriz-script"))
+    // `ktriz run` (model field) and `ktriz render <model.json>`.
+    implementation(project(":ktriz-json"))
+    implementation(project(":ktriz-render-kuml"))
     // Rendert das strukturierte Ergebnis-/Fehlerdokument von `--output json`.
     implementation(libs.kotlinx.serialization.json)
 

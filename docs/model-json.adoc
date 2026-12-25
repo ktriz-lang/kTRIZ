@@ -1,0 +1,152 @@
+= kTRIZ guide: model JSON
+:toc:
+
+Part of the link:../README.adoc[kTRIZ] documentation.
+
+[#model-json]
+== The `ktriz-model` format, version 1
+
+`ktriz-model` is the versioned JSON form of four kTRIZ models: a contradiction, a physical
+contradiction, a function model and a Su-Field. It is produced by
+
+* `ktriz run <script> --output json` (field `model`, when the script's last expression is one of
+  the four kinds),
+* the MCP tools `build_function_model`, `build_su_field` and `build_physical_contradiction`
+  (field `model` of the structured content),
+* the module `ktriz-json` (`KtrizModelJson`),
+
+and read by `ktriz render` and `KtrizModelJson.decode`. The field names follow the inputs of the
+`build_*` tools.
+
+=== Header
+
+Every document is one JSON object with these three fields.
+
+[cols="1,1,3"]
+|===
+| Field | Type | Value
+
+| `format` | string | always `"ktriz-model"`
+| `version` | number | always the literal `1`
+| `kind` | string | `contradiction`, `physical_contradiction`, `function_model` or `su_field`
+|===
+
+Optional fields are left out when unset; `null` is not allowed. Enum values are the exact symbol
+names, case included.
+
+=== `contradiction`
+
+[source,json]
+----
+{"format":"ktriz-model","version":1,"kind":"contradiction","improving":"SPEED","worsening":"STRENGTH"}
+----
+
+[cols="1,1,3"]
+|===
+| Field | Required | Value
+
+| `improving` | yes | symbol of an engineering parameter
+| `worsening` | yes | symbol of another engineering parameter
+|===
+
+=== `physical_contradiction`
+
+[source,json]
+----
+{"format":"ktriz-model","version":1,"kind":"physical_contradiction","element":"Landing gear","property":"Presence","state":"present","oppositeState":"absent","separation":"IN_TIME"}
+----
+
+[cols="1,1,3"]
+|===
+| Field | Required | Value
+
+| `element` | yes | text, at most 200 characters
+| `property` | yes | text, at most 200 characters
+| `state` | yes | text, at most 200 characters
+| `oppositeState` | yes | text, at most 200 characters, different from `state`
+| `stateBecause` | no | text, at most 500 characters
+| `oppositeStateBecause` | no | text, at most 500 characters
+| `separation` | no | `IN_SPACE`, `IN_TIME`, `UPON_CONDITION` or `ON_SYSTEM_LEVEL` (see `list_separation_principles`)
+|===
+
+=== `function_model`
+
+[source,json]
+----
+{"format":"ktriz-model","version":1,"kind":"function_model","components":["Engine","Coolant"],"edges":[{"from":"Coolant","to":"Engine","quality":"USEFUL","verb":"cools"}]}
+----
+
+[cols="1,1,3"]
+|===
+| Field | Required | Value
+
+| `components` | yes | array of at most 1,200 distinct component names, each at most 200 characters
+| `edges` | yes | array of at most 500 objects
+| `edges[].from`, `edges[].to` | yes | names listed in `components`; both may be the same
+| `edges[].quality` | yes | `USEFUL`, `HARMFUL`, `INSUFFICIENT` or `EXCESSIVE`
+| `edges[].verb` | yes | text, at most 200 characters
+|===
+
+=== `su_field`
+
+[source,json]
+----
+{"format":"ktriz-model","version":1,"kind":"su_field","s1":"Workpiece","s2":"Tool","fieldType":"MECHANICAL","quality":"INSUFFICIENT"}
+----
+
+[cols="1,1,3"]
+|===
+| Field | Required | Value
+
+| `s1` | yes | name of the object substance
+| `s2` | no | name of the second substance
+| `fieldType` | no | symbol of a field type (see `list_field_types`)
+| `quality` | yes | `COMPLETE`, `INCOMPLETE`, `INSUFFICIENT`, `EXCESSIVE` or `HARMFUL`; consistent with `s2`/`fieldType`
+|===
+
+=== Limits and strictness
+
+A document is at most 4 MiB of UTF-8 without a byte order mark, nested at most 8 levels. The
+import rejects, with the path of the first problem (for instance `edges[3].verb`):
+
+* unknown fields, duplicate keys and escape sequences in keys,
+* `null`, and any value of the wrong JSON type,
+* duplicate component names and undeclared edge endpoints,
+* unpaired surrogate characters,
+* everything the `ktriz-core` constructors reject (blank or too long texts, `improving` equal to
+  `worsening`, an inconsistent Su-Field).
+
+The export applies the same structural rules, so whatever is written can be read again. A model
+that cannot be written (for instance a function model whose edge uses a `Component` that was never
+declared) is left out: `ktriz run` and the `build_*` tools then report `modelOmitted` with the
+reason. `ktriz run` also omits a model that would take more than 1 MiB.
+
+=== Versioning
+
+An incompatible change raises `version`. Because version 1 rejects what it does not know, a new
+field needs a new version as well.
+
+[#render]
+== `ktriz render`
+
+[source,shell]
+----
+ktriz render model.json > model.svg
+----
+
+Renders a `function_model` or `su_field` document as SVG (UTF-8) on stdout. The file is data and
+is never compiled or run. The two contradiction kinds cannot be rendered. Errors go to stderr with
+exit code `1` and nothing on stdout.
+
+== Library use
+
+The module `ktriz-json` is new and not part of `v0.4.0`; it is available from the next release.
+
+[source,kotlin]
+----
+val document = ModelDocument.of(functionModel { component("Engine") })!!
+val json: JsonObject = KtrizModelJson.encode(document)
+val back: ModelDocument = KtrizModelJson.decode(json.toString())
+----
+
+`decode` and `encode` throw `ModelFormatException`, whose `path` names the place of the problem.

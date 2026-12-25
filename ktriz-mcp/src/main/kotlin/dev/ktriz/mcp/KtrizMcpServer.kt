@@ -7,6 +7,7 @@ import dev.ktriz.core.text
 import dev.ktriz.mcp.tools.registerBuildFunctionModelTool
 import dev.ktriz.mcp.tools.registerBuildPhysicalContradictionTool
 import dev.ktriz.mcp.tools.registerBuildSuFieldTool
+import dev.ktriz.mcp.tools.registerCheckScriptTool
 import dev.ktriz.mcp.tools.registerListEngineeringParametersTool
 import dev.ktriz.mcp.tools.registerListEvolutionLawsTool
 import dev.ktriz.mcp.tools.registerListFieldTypesTool
@@ -54,7 +55,8 @@ private object KtrizMcpServerResources
  * Assembles the kTRIZ MCP server: `list_engineering_parameters`, `list_inventive_principles`,
  * `resolve_contradiction`, `build_function_model`, `build_su_field`, `list_field_types`,
  * `list_standard_solution_classes`, `render_su_field_svg`, `render_function_model_svg`,
- * `lookup_standard_solution`, `build_physical_contradiction`, `list_separation_principles`, and `list_evolution_laws`.
+ * `lookup_standard_solution`, `build_physical_contradiction`, `list_separation_principles`,
+ * `list_evolution_laws`, and `check_script`.
  *
  * Deliberately stateless -- unlike kSTEP's `kstep-mcp`, there is no `EntityStore` parameter here.
  * Every tool in this module is a pure function over [dev.ktriz.core.EngineeringParameter.entries],
@@ -62,9 +64,10 @@ private object KtrizMcpServerResources
  * singleton, [dev.ktriz.sufield.FieldType.entries], [dev.ktriz.sufield.StandardSolutionClass.entries],
  * and [dev.ktriz.sufield.SuField]'s own init validation -- no tool call here ever depends on, or
  * mutates, anything another call produced. This is also the strongest possible security position:
- * no cross-session state and no concurrent-write races to reason about. The only shared resource is
- * the bounded render-worker capacity in [guardedRender] (at most 2 concurrent renders, 10 s deadline);
- * it holds no model state between calls.
+ * no cross-session state and no concurrent-write races to reason about. The only shared resources are
+ * the bounded render-worker capacity in [guardedRender] (at most 2 concurrent renders, 10 s deadline)
+ * and the compiler-process permits of [guardedCheck] (at most 2 concurrent checks, 30 s deadline);
+ * neither holds model state between calls.
  */
 fun buildServer(): Server {
     val server =
@@ -85,7 +88,8 @@ fun buildServer(): Server {
     registerBuildPhysicalContradictionTool(server)
     registerListSeparationPrinciplesTool(server)
     registerListEvolutionLawsTool(server)
-    logger.info { "kTRIZ MCP server assembled: 13 tools registered" }
+    registerCheckScriptTool(server)
+    logger.info { "kTRIZ MCP server assembled: 14 tools registered" }
     return server
 }
 

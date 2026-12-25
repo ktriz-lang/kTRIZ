@@ -6,6 +6,18 @@ without a deprecation period.
 
 == Unreleased
 
+=== Checking scripts without running them
+
+* New `ktriz check <script.ktriz.kts> [--output json]` and MCP tool `check_script` (now fourteen tools): compile only, nothing is executed. `check_script` compiles in a child process with a heap limit, a 30 s deadline and at most two at a time.
+* API: `KtrizScriptHost.check`/`checkSource`, `KtrizCheckOutcome`, code `KTRIZ-S-004`; in `ktriz-mcp` `guardedCheck`, `suggestionsFor` and `diagnosticsJson`.
+* `ktriz-mcp` now depends on `ktriz-script`: its POM brings the embedded Kotlin compiler and the distribution grows from about 22 MB to about 80 MB.
+
+=== Model JSON
+
+* New module `ktriz-json` with the versioned `ktriz-model` format (version 1) and a strict import.
+* `ktriz run --output json` adds `model` (or `modelOmitted`) for a returned contradiction, physical contradiction, function model or Su-Field; the `build_*` MCP tools add `model`. Existing fields are unchanged.
+* New `ktriz render <model.json>`: SVG of a function model or Su-Field.
+
 === Inventive principles
 
 * Every one of the 40 principles now has a summary, actions and examples in English and German. All texts are original wording written for kTRIZ.

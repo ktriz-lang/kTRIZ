@@ -2,10 +2,14 @@ package dev.ktriz.mcp.tools
 
 import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
+import dev.ktriz.json.KtrizModelJson
+import dev.ktriz.json.ModelDocument
+import dev.ktriz.json.ModelFormatException
 import dev.ktriz.mcp.ToolInputException
 import dev.ktriz.mcp.echoSafe
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
@@ -38,6 +42,19 @@ internal fun requireNonBlank(
 ) {
     if (value.isBlank()) {
         throw ToolInputException("field '$field' must not be blank")
+    }
+}
+
+/**
+ * `model`: the built model in the versioned `ktriz-model` JSON format. The one input the format
+ * cannot carry (an unpaired surrogate in a text) gives `modelOmitted` instead; the rest of the
+ * result is unaffected.
+ */
+internal fun JsonObjectBuilder.putModel(document: ModelDocument) {
+    try {
+        put("model", KtrizModelJson.encode(document))
+    } catch (e: ModelFormatException) {
+        put("modelOmitted", e.message)
     }
 }
 

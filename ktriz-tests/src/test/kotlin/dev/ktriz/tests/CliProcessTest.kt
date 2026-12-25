@@ -263,4 +263,19 @@ class CliProcessTest :
                 .size shouldBe 1
             Json.parseToJsonElement(json.text).jsonObject.containsKey("diagnostics") shouldBe true
         }
+
+        "check executes nothing: one JSON document, exit 0, no output of the script" {
+            val script = tempScript("${IMPORT_EXIT}println(\"must-not-appear\"); exitProcess(7)\n").path
+            val result = ktriz("check", script, "--output", "json")
+            result.exitCode shouldBe 0
+            result.text
+                .trimEnd('\n')
+                .lines()
+                .size shouldBe 1
+            val document = Json.parseToJsonElement(result.text).jsonObject
+            document.string("status") shouldBe "success"
+            document.string("executed") shouldBe "false"
+            result.text shouldNotContain "must-not-appear"
+            result.err shouldNotContain "must-not-appear"
+        }
     })

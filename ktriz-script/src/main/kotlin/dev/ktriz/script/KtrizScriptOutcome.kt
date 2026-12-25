@@ -10,6 +10,9 @@ object KtrizScriptOutcomeCodes {
     const val RUNTIME_ERROR = "KTRIZ-S-002"
     const val NOT_EVALUATED = "KTRIZ-S-003"
 
+    /** The compiler itself failed during a check, see [KtrizCheckOutcome.CompilerFailure]. */
+    const val COMPILER_FAILURE = "KTRIZ-S-004"
+
     // SourceRejected sub-family -- KtrizScriptHost.eval(path)'s security gate.
     const val SOURCE_BLANK_PATH = "KTRIZ-S-010"
     const val SOURCE_REMOTE_URI = "KTRIZ-S-011"

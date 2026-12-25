@@ -12,7 +12,7 @@ VERSION="$(./gradlew -q properties --no-configuration-cache | sed -n 's/^version
 
 ./gradlew clean publishToMavenLocal --no-configuration-cache -Dmaven.repo.local="$REPO" -q
 
-for m in ktriz-core ktriz-render-kuml ktriz-script ktriz-mcp; do
+for m in ktriz-core ktriz-json ktriz-render-kuml ktriz-script ktriz-mcp; do
   pom="$REPO/dev/ktriz/$m/$VERSION/$m-$VERSION.pom"
   [ -f "$pom" ] || { echo "missing POM: $pom"; exit 1; }
 done
@@ -25,7 +25,7 @@ fi
 python3 - "$mcp_pom" <<'P'
 import sys, re
 x = open(sys.argv[1]).read()
-for art in ("ktriz-core", "kotlin-sdk-server-jvm", "kotlinx-serialization-json-jvm"):
+for art in ("ktriz-core", "ktriz-script", "kotlin-sdk-server-jvm", "kotlinx-serialization-json-jvm"):
     m = re.search(r"<artifactId>%s</artifactId>.*?<scope>(\w+)</scope>" % re.escape(art), x, re.S)
     if not m or m.group(1) != "compile":
         sys.exit("ktriz-mcp POM: %s is not compile scope (%s)" % (art, m and m.group(1)))

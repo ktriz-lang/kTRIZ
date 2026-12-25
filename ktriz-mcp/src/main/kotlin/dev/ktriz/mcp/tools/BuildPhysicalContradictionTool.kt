@@ -1,5 +1,6 @@
 package dev.ktriz.mcp.tools
 
+import dev.ktriz.json.ModelDocument
 import dev.ktriz.mcp.ToolInputException
 import dev.ktriz.mcp.echoSafe
 import dev.ktriz.mcp.mcpToolCall
@@ -153,6 +154,7 @@ fun buildPhysicalContradictionHandler(arguments: JsonObject?): CallToolResult =
                     put("oppositeStateBecause", model.oppositeStateBecause?.let { JsonPrimitive(it) } ?: JsonNull)
                     put("separation", model.separation?.toJson() ?: JsonNull)
                     put("kotlin", physicalContradictionKotlinSnippet(model))
+                    putModel(ModelDocument.OfPhysicalContradiction(model))
                 },
         )
     }
@@ -168,7 +170,8 @@ fun registerBuildPhysicalContradictionTool(server: Server) {
                 "case-insensitive), NOT that they are truly opposite -- that judgement stays with the analyst. " +
                 "'separation', if given, must be one of $VALID_SEPARATIONS (case-insensitive); call " +
                 "list_separation_principles first if unsure. Identical states return a structured " +
-                "self_contradiction error. Unrecognized arguments are ignored, not rejected.",
+                "self_contradiction error. Unrecognized arguments are ignored, not rejected. 'model' holds the " +
+                "result in the versioned ktriz-model JSON format.",
         inputSchema = PHYSICAL_CONTRADICTION_INPUT_SCHEMA,
     ) { request ->
         buildPhysicalContradictionHandler(request.arguments)

@@ -64,6 +64,11 @@ dependencies {
     // JsonObject, EngineeringParameter.toJson()), so consumers of the published POM need them on
     // their compile classpath (scope compile, not runtime).
     api(project(":ktriz-core"))
+    // check_script and the shared diagnostics: ktriz-script types appear in public signatures.
+    // It brings the embedded Kotlin compiler, so the distribution and the POM grow considerably.
+    api(project(":ktriz-script"))
+    // The "model" field of the build_* tools.
+    implementation(project(":ktriz-json"))
     // Rendering fuer render_su_field_svg / render_function_model_svg. Zieht ELK, EMF, Guava und
     // xtext transitiv mit -- die Distribution von ktriz-mcp wird dadurch deutlich groesser.
     implementation(project(":ktriz-render-kuml"))
