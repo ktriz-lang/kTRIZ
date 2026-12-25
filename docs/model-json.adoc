@@ -144,6 +144,11 @@ The module `ktriz-json` is new and not part of `v0.4.0`; it is available from th
 
 [source,kotlin]
 ----
+import dev.ktriz.function.functionModel
+import dev.ktriz.json.KtrizModelJson
+import dev.ktriz.json.ModelDocument
+import kotlinx.serialization.json.JsonObject
+
 val document = ModelDocument.of(functionModel { component("Engine") })!!
 val json: JsonObject = KtrizModelJson.encode(document)
 val back: ModelDocument = KtrizModelJson.decode(json.toString())

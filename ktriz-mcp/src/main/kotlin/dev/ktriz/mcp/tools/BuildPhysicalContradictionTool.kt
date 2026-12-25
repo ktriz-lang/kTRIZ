@@ -96,16 +96,17 @@ private fun resolveSeparation(raw: String): SeparationPrinciple =
         )
 
 private fun physicalContradictionKotlinSnippet(model: PhysicalContradiction): String {
-    val lines = mutableListOf("physicalContradiction {")
-    lines += "    element(${model.element.name.kotlinStringLiteral()})"
-    lines += "    property(${model.property.kotlinStringLiteral()})"
-    lines += "    state(${model.state.kotlinStringLiteral()}" +
-        (model.stateBecause?.let { ", because = ${it.kotlinStringLiteral()}" } ?: "") + ")"
-    lines += "    oppositeState(${model.oppositeState.kotlinStringLiteral()}" +
-        (model.oppositeStateBecause?.let { ", because = ${it.kotlinStringLiteral()}" } ?: "") + ")"
-    model.separation?.let { lines += "    separation(SeparationPrinciple.${it.name})" }
-    lines += "}"
-    return lines.joinToString("\n")
+    val arguments =
+        mutableListOf(
+            "element = ${model.element.name.kotlinStringLiteral()}",
+            "property = ${model.property.kotlinStringLiteral()}",
+            "state = ${model.state.kotlinStringLiteral()}",
+        )
+    model.stateBecause?.let { arguments += "stateBecause = ${it.kotlinStringLiteral()}" }
+    arguments += "oppositeState = ${model.oppositeState.kotlinStringLiteral()}"
+    model.oppositeStateBecause?.let { arguments += "oppositeStateBecause = ${it.kotlinStringLiteral()}" }
+    model.separation?.let { arguments += "separation = SeparationPrinciple.${it.name}" }
+    return arguments.joinToString("\n", prefix = "physicalContradiction(\n", postfix = "\n)") { "    $it," }
 }
 
 /** Pure handler -- directly unit-testable, no server/transport involved. */
@@ -125,13 +126,15 @@ fun buildPhysicalContradictionHandler(arguments: JsonObject?): CallToolResult =
 
         val model =
             try {
-                physicalContradiction {
-                    element(elementName)
-                    property(property)
-                    state(state, because = stateBecause)
-                    oppositeState(opposite, because = oppositeBecause)
-                    separation?.let { separation(it) }
-                }
+                physicalContradiction(
+                    element = elementName,
+                    property = property,
+                    state = state,
+                    oppositeState = opposite,
+                    stateBecause = stateBecause,
+                    oppositeStateBecause = oppositeBecause,
+                    separation = separation,
+                )
             } catch (e: IllegalArgumentException) {
                 return@mcpToolCall selfContradictionError(e.message)
             }
@@ -165,7 +168,7 @@ fun registerBuildPhysicalContradictionTool(server: Server) {
         description =
             "Builds and validates a TRIZ physical contradiction (one property of one element that must be in " +
                 "two opposite states, e.g. 'present' vs. 'absent') without saving or rendering it -- returns " +
-                "the normalized model plus an equivalent, directly compilable Kotlin `physicalContradiction { }` " +
+                "the normalized model plus an equivalent, directly compilable Kotlin `physicalContradiction(...)` " +
                 "snippet. Only checks that 'state' and 'oppositeState' are different (trimmed, " +
                 "case-insensitive), NOT that they are truly opposite -- that judgement stays with the analyst. " +
                 "'separation', if given, must be one of $VALID_SEPARATIONS (case-insensitive); call " +

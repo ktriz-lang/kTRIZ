@@ -66,7 +66,7 @@ class KtrizMcpPhysicalToolsTest :
             st["element"]!!.jsonObject["name"]!!.jsonPrimitive.content shouldBe "Landing gear"
             st["stateBecause"]!!.jsonPrimitive.content shouldBe "landing"
             st["separation"]!!.jsonObject["symbol"]!!.jsonPrimitive.content shouldBe "IN_TIME"
-            st["kotlin"]!!.jsonPrimitive.content shouldContain "because = \"landing\""
+            st["kotlin"]!!.jsonPrimitive.content shouldContain "stateBecause = \"landing\""
         }
 
         "happy path with required fields only yields nulls" {

@@ -1,6 +1,5 @@
 package dev.ktriz.tests
 
-import dev.ktriz.core.Contradiction
 import dev.ktriz.core.EngineeringParameter
 import dev.ktriz.core.EngineeringParameter.SPEED
 import dev.ktriz.core.EngineeringParameter.STRENGTH
@@ -41,20 +40,6 @@ class ContradictionTest :
                 shouldThrow<IllegalArgumentException> {
                     contradiction(improving = parameter, worsening = parameter)
                 }
-            }
-        }
-
-        "the constructor itself enforces the invariant, not only the factory" {
-            shouldThrow<IllegalArgumentException> {
-                Contradiction(improving = SPEED, worsening = SPEED)
-            }
-        }
-
-        "copy() cannot smuggle in a self-contradiction" {
-            val problem = contradiction(improving = SPEED, worsening = STRENGTH)
-
-            shouldThrow<IllegalArgumentException> {
-                problem.copy(worsening = SPEED)
             }
         }
 

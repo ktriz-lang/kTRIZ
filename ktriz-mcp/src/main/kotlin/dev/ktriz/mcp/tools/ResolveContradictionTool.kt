@@ -1,7 +1,7 @@
 package dev.ktriz.mcp.tools
 
-import dev.ktriz.core.Contradiction
 import dev.ktriz.core.ContradictionMatrix
+import dev.ktriz.core.contradiction
 import dev.ktriz.core.text
 import dev.ktriz.mcp.ParameterResolution
 import dev.ktriz.mcp.mcpToolCall
@@ -71,18 +71,18 @@ fun resolveContradictionHandler(arguments: JsonObject?): CallToolResult =
 
         // Existence is already guaranteed by the resolutions above; the one remaining runtime
         // check ktriz-core performs is well-formedness (improving != worsening), enforced in
-        // Contradiction's own init block. Constructing it directly here (rather than adding a
+        // Contradiction's own init block. Going through the factory here (rather than adding a
         // second, redundant improving == worsening check in this module) keeps that rule at
         // its one authoritative location and makes the "cannot contradict itself" test below
         // double as proof that ktriz-core's own check is the one actually firing.
-        val contradiction =
+        val problem =
             try {
-                Contradiction(improving = improving, worsening = worsening)
+                contradiction(improving = improving, worsening = worsening)
             } catch (e: IllegalArgumentException) {
                 return@mcpToolCall selfContradictionError(e.message)
             }
 
-        val principles = ContradictionMatrix.lookup(contradiction)
+        val principles = ContradictionMatrix.lookup(problem)
         val kotlinSnippet =
             "contradiction(\n" +
                 "    improving = EngineeringParameter.${improving.name},\n" +

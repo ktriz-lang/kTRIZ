@@ -123,8 +123,8 @@ private data class SuFieldScene(
  * `(-BASE_SPAN_PX / 2, 0)`, S2 (if present) at `(+BASE_SPAN_PX / 2, 0)`, F (if present) at
  * `(0, -APEX_RISE_PX)`. Every element is derived structurally from which of `s2`/`field` are
  * non-null (via a local smart-cast `val`, never `!!`) rather than re-deriving
- * [SuField]'s own `INCOMPLETE ⟺ (s2 == null || field == null)` invariant, which
- * `SuField.init` already enforces.
+ * [SuField]'s own `INCOMPLETE ⟺ (s2 == null || field == null)` invariant, which the sealed
+ * [SuField] shapes already guarantee.
  */
 private fun SuField.buildScene(): SuFieldScene {
     val placement = vertexPlacement()

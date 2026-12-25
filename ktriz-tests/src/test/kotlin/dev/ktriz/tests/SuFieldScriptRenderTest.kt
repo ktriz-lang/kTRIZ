@@ -33,12 +33,7 @@ class SuFieldScriptRenderTest :
         "a component name with angle brackets/ampersand rendered via a script is still escaped, not raw" {
             val outcome =
                 KtrizScriptHost.evalSource(
-                    """suField {
-                        |    val part = component("<script>&\"'")
-                        |    s1(part)
-                        |    quality(SuFieldQuality.INCOMPLETE)
-                        |}.renderSvg()
-                    """.trimMargin(),
+                    """incompleteSuField(s1 = "<script>&\"'").renderSvg()""",
                 )
             outcome.shouldBeInstanceOf<KtrizScriptOutcome.Success>()
             val svg = outcome.returnValue as String

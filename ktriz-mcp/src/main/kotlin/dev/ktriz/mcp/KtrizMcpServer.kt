@@ -62,7 +62,7 @@ private object KtrizMcpServerResources
  * Every tool in this module is a pure function over [dev.ktriz.core.EngineeringParameter.entries],
  * [dev.ktriz.core.InventivePrinciple.entries], the immutable [dev.ktriz.core.ContradictionMatrix]
  * singleton, [dev.ktriz.sufield.FieldType.entries], [dev.ktriz.sufield.StandardSolutionClass.entries],
- * and [dev.ktriz.sufield.SuField]'s own init validation -- no tool call here ever depends on, or
+ * and [dev.ktriz.sufield.SuField.of]'s own validation -- no tool call here ever depends on, or
  * mutates, anything another call produced. This is also the strongest possible security position:
  * no cross-session state and no concurrent-write races to reason about. The only shared resources are
  * the bounded render-worker capacity in [guardedRender] (at most 2 concurrent renders, 10 s deadline)

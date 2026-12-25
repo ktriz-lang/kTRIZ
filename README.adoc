@@ -37,9 +37,13 @@ human ever sees it. This is the same Typed Domain Grounding idea behind the
 sibling projects kUML (models for the IT domain) and kSTEP (STEP/EXPRESS for
 mechanical engineering) -- kTRIZ applies it to inventive problem solving.
 
+The limits are worth stating. Swapping the two poles of a contradiction by argument position is
+impossible, because `contradiction` only accepts named arguments (unreleased, not in 0.4.0). Putting
+the wrong parameter under `improving =` is still not detected.
+
 == Status
 
-What works today (v0.4.0 plus unreleased changes on `master`; 697 Kotest test cases):
+What works today (v0.4.0 plus unreleased changes on `master`; 718 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -47,9 +51,9 @@ What works today (v0.4.0 plus unreleased changes on `master`; 697 Kotest test ca
   full classical 39x39 matrix (1248 populated cells). Every principle has a
   summary, actions and examples in English and German (`ktriz principle`).
 * Function models (`functionModel { }`) and substance-field models
-  (`suField { }`), both with SVG rendering, plus the 76 classical standard
+  (`suField()`, `incompleteSuField()`; the function syntax is unreleased, not in 0.4.0), both with SVG rendering, plus the 76 classical standard
   solutions.
-* Physical contradictions (`physicalContradiction { }`) with the four
+* Physical contradictions (`physicalContradiction()`, function syntax unreleased, not in 0.4.0) with the four
   classical separation principles.
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in
   three groups).
@@ -85,10 +89,10 @@ ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guid
 | `functionModel { }`, the four function qualities, SVG rendering with kUML's layout engine.
 
 | link:docs/substance-field-models.adoc[Substance-field models]
-| `suField { }`, field types, the 5 standard-solution classes and 76 standard solutions, SVG rendering of the S1-S2-Field triangle.
+| `suField()` / `incompleteSuField()`, field types, the 5 standard-solution classes and 76 standard solutions, SVG rendering of the S1-S2-Field triangle.
 
 | link:docs/physical-contradictions.adoc[Physical contradictions]
-| `physicalContradiction { }` and the four classical separation principles.
+| `physicalContradiction()` and the four classical separation principles.
 
 | link:docs/contradiction-matrix.adoc[Contradiction matrix data]
 | Where the 1248 cells come from, the pluggable matrix source, the open database-right question.
@@ -120,6 +124,7 @@ ktriz run hello-world.ktriz.kts   # a script of your own, see the scripting guid
 
 Since `v0.4.0` the libraries are on Maven Central under the group `dev.ktriz` (JDK 21 or newer):
 
+// doc-compile: skip - Gradle build script, not compilable Kotlin code
 [source,kotlin]
 ----
 repositories { mavenCentral() }
@@ -199,7 +204,7 @@ loop actually consumes, not just the raw compiler text.
 | Module | Purpose
 
 | `ktriz-core`
-| The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `suField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Bundles the classical 39x39 contradiction matrix as a classpath resource (`contradiction-matrix-1971.csv`). No dependencies beyond the Kotlin standard library and the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
+| The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `suField`, `incompleteSuField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Bundles the classical 39x39 contradiction matrix as a classpath resource (`contradiction-matrix-1971.csv`). No dependencies beyond the Kotlin standard library and the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
 
 | `ktriz-json`
 | The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). `api ktriz-core`; not part of `v0.4.0`.
@@ -211,7 +216,7 @@ loop actually consumes, not just the raw compiler text.
 | Command-line entry point. `ktriz check <script.ktriz.kts>` (compile only) and `ktriz render <model.json>`; `ktriz run <script.ktriz.kts> [--output json]` (see link:docs/scripting.adoc#scripting[Running a script]); `ktriz list`, `ktriz resolve` and `ktriz principle` (see link:docs/scripting.adoc#list-and-resolve[Catalogues and matrix lookup]); `ktriz mcp` (see link:docs/mcp-server.adoc#mcp[MCP server]); `ktriz help`; `ktriz --version`.
 
 | `ktriz-render-kuml`
-| Renders `functionModel { }` and `suField { }` to SVG. Depends on `ktriz-core` and kUML's `kuml-layout-api`/`kuml-layout-elk` for the function-model path (layout only, no kUML metamodel/rendering dependency); the Su-Field path uses only kUML's plain geometry types (`Point`/`Rect`/`Size`), never the layout engine itself -- see link:docs/substance-field-models.adoc#su-field-svg[Rendering a substance-field model].
+| Renders `functionModel { }` and `SuField` to SVG. Depends on `ktriz-core` and kUML's `kuml-layout-api`/`kuml-layout-elk` for the function-model path (layout only, no kUML metamodel/rendering dependency); the Su-Field path uses only kUML's plain geometry types (`Point`/`Rect`/`Size`), never the layout engine itself -- see link:docs/substance-field-models.adoc#su-field-svg[Rendering a substance-field model].
 
 | `ktriz-mcp`
 | MCP server exposing the DSL to LLM agents as tools over stdio. Depends on `ktriz-core`, `ktriz-script` (brings the Kotlin compiler, for `check_script`), `ktriz-json` and `ktriz-render-kuml` (pulls ELK/EMF/Guava transitively; runs headless); also reachable via `ktriz mcp` in `ktriz-cli` (see link:docs/mcp-server.adoc#mcp[MCP server]).

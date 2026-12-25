@@ -10,7 +10,6 @@ import dev.ktriz.mcp.toJson
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
-import dev.ktriz.sufield.suField
 import io.modelcontextprotocol.kotlin.sdk.server.Server
 import io.modelcontextprotocol.kotlin.sdk.types.CallToolResult
 import io.modelcontextprotocol.kotlin.sdk.types.TextContent
@@ -90,13 +89,26 @@ private fun resolveSuFieldQuality(raw: String): SuFieldQuality =
 private fun Component.toJson(): JsonObject = buildJsonObject { put("name", name) }
 
 private fun suFieldKotlinSnippet(model: SuField): String {
-    val lines = mutableListOf("suField {")
-    lines += "    s1(component(${model.s1.name.kotlinStringLiteral()}))"
-    model.s2?.let { lines += "    s2(component(${it.name.kotlinStringLiteral()}))" }
-    model.field?.let { lines += "    field(FieldType.${it.name})" }
-    lines += "    quality(SuFieldQuality.${model.quality.name})"
-    lines += "}"
-    return lines.joinToString("\n")
+    val call: String
+    val arguments = mutableListOf("s1 = ${model.s1.name.kotlinStringLiteral()}")
+    when (model) {
+        is SuField.Complete -> {
+            call = "suField"
+            arguments += "s2 = ${model.s2.name.kotlinStringLiteral()}"
+            arguments += "field = FieldType.${model.field.name}"
+            arguments += "quality = ActionQuality.${model.action.name}"
+        }
+        is SuField.ObjectOnly -> call = "incompleteSuField"
+        is SuField.WithoutField -> {
+            call = "incompleteSuField"
+            arguments += "s2 = ${model.s2.name.kotlinStringLiteral()}"
+        }
+        is SuField.WithoutSecondSubstance -> {
+            call = "incompleteSuField"
+            arguments += "field = FieldType.${model.field.name}"
+        }
+    }
+    return arguments.joinToString("\n", prefix = "$call(\n", postfix = "\n)") { "    $it," }
 }
 
 /** Outcome of [parseSuFieldArguments]: either a validated model or a ready-made `self_contradiction` error. */
@@ -124,18 +136,13 @@ internal fun parseSuFieldArguments(arguments: JsonObject?): SuFieldParse {
     val fieldType = fieldTypeRaw?.let { resolveFieldType(it) }
     val quality = resolveSuFieldQuality(qualityRaw)
 
-    // SuField's init block enforces quality/s2/field consistency (see its KDoc) -- that
-    // check is the one authoritative location for this rule, so it's surfaced here as a
-    // structured self_contradiction error rather than duplicated as a second, redundant
-    // check in this module.
+    // SuField.of enforces quality/s2/field consistency (see SuField's KDoc) -- that check is
+    // the one authoritative location for this rule, so it's surfaced here as a structured
+    // self_contradiction error rather than duplicated as a second, redundant check in this
+    // module.
     return try {
         SuFieldParse.Built(
-            suField {
-                s1(component(s1Name))
-                s2Name?.let { s2(component(it)) }
-                fieldType?.let { field(it) }
-                quality(quality)
-            },
+            SuField.of(Component(s1Name), s2Name?.let(::Component), fieldType, quality),
         )
     } catch (e: IllegalArgumentException) {
         SuFieldParse.Rejected(selfContradictionError(e.message))
@@ -179,7 +186,8 @@ fun registerBuildSuFieldTool(server: Server) {
         description =
             "Builds and validates a TRIZ substance-field (Su-Field) model (S1 + optional S2/field, judged " +
                 "by an overall quality) without saving or rendering it -- returns the normalized model plus " +
-                "an equivalent, directly compilable Kotlin `suField { }` snippet. 's2' and 'fieldType' may " +
+                "an equivalent, directly compilable Kotlin `suField(...)` (complete triangle) or " +
+                "`incompleteSuField(...)` snippet. 's2' and 'fieldType' may " +
                 "both be omitted for an incomplete triangle (classical Su-Field analysis often starts from " +
                 "just S1). 'quality' must be one of $VALID_SU_FIELD_QUALITIES (case-insensitive): " +
                 "INCOMPLETE requires at least one of s2/fieldType to be absent, every other value requires " +

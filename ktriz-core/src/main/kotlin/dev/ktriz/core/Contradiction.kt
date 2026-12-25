@@ -1,5 +1,7 @@
 package dev.ktriz.core
 
+import dev.ktriz.dsl.NamedArgumentsOnly
+
 /**
  * A *technical* contradiction: improving [improving] makes [worsening] worse.
  *
@@ -17,7 +19,8 @@ package dev.ktriz.core
  * DSL-surface design note and live in [dev.ktriz.physical.PhysicalContradiction]; the two
  * classes sit side by side without renaming this one.
  */
-data class Contradiction(
+@ConsistentCopyVisibility
+data class Contradiction internal constructor(
     val improving: EngineeringParameter,
     val worsening: EngineeringParameter,
 ) {
@@ -30,13 +33,16 @@ data class Contradiction(
 }
 
 /**
- * DSL entry point for a technical contradiction. Named arguments are mandatory by
- * convention across kTRIZ/kUML/kSTEP -- the direction (`improving` vs. `worsening`) is
- * semantically load-bearing and must never depend on argument position at a call site.
+ * DSL entry point for a technical contradiction, and the only public way to build one. Named
+ * arguments are enforced by the compiler (see [NamedArgumentsOnly]) -- the direction
+ * (`improving` vs. `worsening`) is semantically load-bearing and never depends on argument
+ * position at a call site.
  *
  * @throws IllegalArgumentException if [improving] and [worsening] are the same parameter.
  */
+@Suppress("UNUSED_PARAMETER")
 fun contradiction(
+    vararg useNamedArguments: NamedArgumentsOnly,
     improving: EngineeringParameter,
     worsening: EngineeringParameter,
 ): Contradiction =

@@ -112,11 +112,11 @@ A generic `mcpServers` entry, pointing at the `installDist` binary:
 | --
 
 | `build_su_field`
-| Builds and validates an `s1`/`s2`/`fieldType`/`quality` Su-Field model without saving or rendering it -- returns the normalized model plus an equivalent `suField { }` Kotlin snippet.
+| Builds and validates an `s1`/`s2`/`fieldType`/`quality` Su-Field model without saving or rendering it -- returns the normalized model plus an equivalent `suField(...)` or `incompleteSuField(...)` Kotlin snippet (unreleased, not in 0.4.0).
 | `malformed_input` (e.g. an invalid `fieldType`/`quality`), `self_contradiction` (quality/s2/fieldType mismatch).
 
 | `build_physical_contradiction`
-| Builds and validates a physical contradiction (`element`, `property`, `state`, `oppositeState`, optional `stateBecause`/`oppositeStateBecause`/`separation`) -- returns the normalized model plus an equivalent `physicalContradiction { }` snippet. Checks that the two states differ, not that they are opposite.
+| Builds and validates a physical contradiction (`element`, `property`, `state`, `oppositeState`, optional `stateBecause`/`oppositeStateBecause`/`separation`) -- returns the normalized model plus an equivalent `physicalContradiction(...)` snippet (unreleased, not in 0.4.0). Checks that the two states differ, not that they are opposite.
 | `malformed_input` (also invalid `separation`, over-long values), `self_contradiction` (equal states).
 
 | `list_separation_principles`

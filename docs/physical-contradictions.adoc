@@ -7,20 +7,25 @@ Part of the link:../README.adoc[kTRIZ] documentation.
 == Physical contradictions
 
 A physical contradiction says that one property of one element must be in two
-opposite states at once. `physicalContradiction { }` records it; the analyst may
+opposite states at once. `physicalContradiction()` records it (function syntax, unreleased, not in 0.4.0); the analyst may
 declare which of the four classical `SeparationPrinciple` values (`IN_SPACE`,
 `IN_TIME`, `UPON_CONDITION`, `ON_SYSTEM_LEVEL`) is meant to resolve it:
 
 [source,kotlin]
 ----
-val pc = physicalContradiction {
-    element("Landing gear")
-    property("Presence")
-    state("present", because = "needed for landing")
-    oppositeState("absent", because = "causes drag in flight")
-    separation(SeparationPrinciple.IN_TIME)
-}
+val pc = physicalContradiction(
+    element = "Landing gear",
+    property = "Presence",
+    state = "present",
+    stateBecause = "needed for landing",
+    oppositeState = "absent",
+    oppositeStateBecause = "causes drag in flight",
+    separation = SeparationPrinciple.IN_TIME,
+)
 ----
+
+All arguments must be named; a missing one of `element`, `property`, `state` and `oppositeState`
+is a compile error (unreleased, not in 0.4.0).
 
 What is checked: all texts are non-blank and bounded (200 characters, 500 for
 the `because` texts), and the two states are *different* (trimmed, case-insensitive).

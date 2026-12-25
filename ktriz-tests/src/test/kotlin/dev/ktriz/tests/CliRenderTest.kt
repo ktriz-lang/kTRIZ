@@ -40,7 +40,13 @@ private val functionModel =
         listOf(FunctionEdge(component, Component("Motor"), FunctionQuality.USEFUL, "kühlt")),
     )
 
-private val suField = SuField(Component("Werkstück"), Component("Tool"), FieldType.MECHANICAL, SuFieldQuality.COMPLETE)
+private val suField =
+    SuField.of(
+        Component("Werkstück"),
+        Component("Tool"),
+        FieldType.MECHANICAL,
+        SuFieldQuality.COMPLETE,
+    )
 
 private fun modelFile(content: String): File =
     File.createTempFile("model", ".json").apply {

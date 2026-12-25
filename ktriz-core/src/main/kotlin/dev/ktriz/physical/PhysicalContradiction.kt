@@ -1,6 +1,6 @@
 package dev.ktriz.physical
 
-import dev.ktriz.dsl.KtrizDsl
+import dev.ktriz.dsl.NamedArgumentsOnly
 import dev.ktriz.function.Component
 import dev.ktriz.function.MAX_MODEL_TEXT_LENGTH
 import dev.ktriz.function.requireModelText
@@ -69,83 +69,40 @@ data class PhysicalContradiction(
 }
 
 /**
- * Scoped builder behind [physicalContradiction]. Setter style like
- * [dev.ktriz.sufield.SuFieldBuilder]: the last call wins.
- */
-@KtrizDsl
-class PhysicalContradictionBuilder {
-    private var element: Component? = null
-    private var property: String? = null
-    private var state: String? = null
-    private var stateBecause: String? = null
-    private var oppositeState: String? = null
-    private var oppositeStateBecause: String? = null
-    private var separation: SeparationPrinciple? = null
-
-    /** Sets the element by name and returns it. */
-    fun element(name: String): Component = Component(name).also { this.element = it }
-
-    /** Sets the element. */
-    fun element(component: Component) {
-        this.element = component
-    }
-
-    /** Sets the property whose state is contradictory. */
-    fun property(name: String) {
-        this.property = name
-    }
-
-    /** Sets the first required state, optionally with the reason it is needed. */
-    fun state(
-        value: String,
-        because: String? = null,
-    ) {
-        this.state = value
-        this.stateBecause = because
-    }
-
-    /** Sets the opposite required state, optionally with the reason it is needed. */
-    fun oppositeState(
-        value: String,
-        because: String? = null,
-    ) {
-        this.oppositeState = value
-        this.oppositeStateBecause = because
-    }
-
-    /** Records the separation principle the analyst intends to apply. */
-    fun separation(principle: SeparationPrinciple) {
-        this.separation = principle
-    }
-
-    /** @throws IllegalStateException if element, property, state or oppositeState is missing. */
-    internal fun build(): PhysicalContradiction =
-        PhysicalContradiction(
-            element = checkNotNull(element) { "physicalContradiction { } requires element(...)." },
-            property = checkNotNull(property) { "physicalContradiction { } requires property(...)." },
-            state = checkNotNull(state) { "physicalContradiction { } requires state(...)." },
-            oppositeState = checkNotNull(oppositeState) { "physicalContradiction { } requires oppositeState(...)." },
-            stateBecause = stateBecause,
-            oppositeStateBecause = oppositeStateBecause,
-            separation = separation,
-        )
-}
-
-/**
- * DSL entry point.
+ * DSL entry point. All arguments must be named (see [NamedArgumentsOnly]); the four first ones
+ * are required.
  *
  * ```kotlin
- * val pc = physicalContradiction {
- *     element("Landing gear")
- *     property("Presence")
- *     state("present", because = "needed for landing")
- *     oppositeState("absent", because = "causes drag in flight")
- *     separation(SeparationPrinciple.IN_TIME)
- * }
+ * val pc = physicalContradiction(
+ *     element = "Landing gear",
+ *     property = "Presence",
+ *     state = "present",
+ *     stateBecause = "needed for landing",
+ *     oppositeState = "absent",
+ *     oppositeStateBecause = "causes drag in flight",
+ *     separation = SeparationPrinciple.IN_TIME,
+ * )
  * ```
  *
- * @throws IllegalStateException if a required call is missing.
  * @throws IllegalArgumentException see [PhysicalContradiction].
  */
-fun physicalContradiction(block: PhysicalContradictionBuilder.() -> Unit): PhysicalContradiction =
-    PhysicalContradictionBuilder().apply(block).build()
+@Suppress("UNUSED_PARAMETER")
+fun physicalContradiction(
+    vararg useNamedArguments: NamedArgumentsOnly,
+    element: String,
+    property: String,
+    state: String,
+    oppositeState: String,
+    stateBecause: String? = null,
+    oppositeStateBecause: String? = null,
+    separation: SeparationPrinciple? = null,
+): PhysicalContradiction =
+    PhysicalContradiction(
+        element = Component(element),
+        property = property,
+        state = state,
+        oppositeState = oppositeState,
+        stateBecause = stateBecause,
+        oppositeStateBecause = oppositeStateBecause,
+        separation = separation,
+    )

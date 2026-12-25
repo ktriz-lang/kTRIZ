@@ -57,6 +57,7 @@ standalone SVG document:
 ----
 import dev.ktriz.function.functionModel
 import dev.ktriz.render.kuml.renderSvg
+import java.io.File
 
 val fm = functionModel {
     val engine = component("Engine")
@@ -95,9 +96,11 @@ white paper rectangle. Both can be switched off:
 
 [source,kotlin]
 ----
+import dev.ktriz.function.functionModel
 import dev.ktriz.render.kuml.SvgRenderOptions
 import dev.ktriz.render.kuml.renderSvg
 
+val fm = functionModel { component("Engine") }
 val svg = fm.renderSvg(SvgRenderOptions(legend = false, background = false))
 ----
 

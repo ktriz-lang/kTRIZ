@@ -110,7 +110,8 @@ fun registerCheckScriptTool(server: Server) {
             "Compiles a *.ktriz.kts script WITHOUT running it. Always call this before asking the user to run " +
                 "a script or presenting it as finished; repair the reported diagnostics and check again. A valid " +
                 "result means the script compiles, not that it is safe or that runtime rules hold (for example " +
-                "improving == worsening, or missing suField parts).",
+                "improving == worsening, or two identical states of a physical contradiction). A missing " +
+                "argument is a compile error.",
         inputSchema = CHECK_SCRIPT_INPUT_SCHEMA,
     ) { request ->
         // Interruptible: a cancelled call also kills the compiler process.

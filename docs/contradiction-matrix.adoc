@@ -36,6 +36,12 @@ of that seam:
 
 [source,kotlin]
 ----
+import dev.ktriz.core.ContradictionMatrixSource
+import dev.ktriz.core.EngineeringParameter
+import dev.ktriz.core.contradiction
+import dev.ktriz.core.resolve
+import java.nio.file.Path
+
 // Programmatically -- hold your own matrix explicitly, ContradictionMatrix's
 // process-wide default stays untouched:
 val house = ContradictionMatrixSource.fromFile(Path.of("/opt/triz/house-matrix.csv"))

@@ -24,7 +24,7 @@ import dev.ktriz.sufield.StandardSolution
 import dev.ktriz.sufield.StandardSolutionClass
 import dev.ktriz.sufield.SuField
 import dev.ktriz.sufield.SuFieldQuality
-import dev.ktriz.sufield.suField
+import dev.ktriz.sufield.incompleteSuField
 import io.kotest.core.annotation.Isolate
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
@@ -54,7 +54,12 @@ class CliRunResultTest :
     StringSpec({
         "a contradiction shows both parameters and the principles" {
             val text =
-                render(contradiction(EngineeringParameter.WEIGHT_OF_MOVING_OBJECT, EngineeringParameter.STRENGTH))
+                render(
+                    contradiction(
+                        improving = EngineeringParameter.WEIGHT_OF_MOVING_OBJECT,
+                        worsening = EngineeringParameter.STRENGTH,
+                    ),
+                )
             text shouldContain "Improving: #1  Weight of moving object"
             text shouldContain "Worsening: #14  Strength"
             text shouldContain "  #28  Mechanics substitution"
@@ -82,22 +87,20 @@ class CliRunResultTest :
 
         "a Su-Field shows quality, substances and field, with a dash for missing parts" {
             val incomplete =
-                suField {
-                    s1(component("Part"))
-                    quality(SuFieldQuality.INCOMPLETE)
-                }
+                incompleteSuField(s1 = "Part")
             render(incomplete) shouldBe "Su-Field (incomplete)\n  S1: Part\n  S2: -\n  Field: -"
         }
 
         "a physical contradiction shows element, property, states and separation" {
             val problem =
-                physicalContradiction {
-                    element("Wing")
-                    property("area")
-                    state("large", because = "lift")
-                    oppositeState("small")
-                    separation(SeparationPrinciple.IN_TIME)
-                }
+                physicalContradiction(
+                    element = "Wing",
+                    property = "area",
+                    state = "large",
+                    stateBecause = "lift",
+                    oppositeState = "small",
+                    separation = SeparationPrinciple.IN_TIME,
+                )
             val text = render(problem)
             text shouldContain "element: Wing"
             text shouldContain "state: large (because: lift)"
@@ -264,15 +267,10 @@ class CliRunResultTest :
             val a = Component("a")
             val values =
                 listOf(
-                    contradiction(EngineeringParameter.SPEED, EngineeringParameter.STRENGTH),
-                    physicalContradiction {
-                        element("e")
-                        property("p")
-                        state("x")
-                        oppositeState("y")
-                    },
+                    contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringParameter.STRENGTH),
+                    physicalContradiction(element = "e", property = "p", state = "x", oppositeState = "y"),
                     FunctionModel(listOf(a), listOf(FunctionEdge(a, a, FunctionQuality.USEFUL, "v"))),
-                    SuField(a, null, null, SuFieldQuality.INCOMPLETE),
+                    SuField.of(a, null, null, SuFieldQuality.INCOMPLETE),
                 )
             values.forEach { value ->
                 val json = successJson(success(value))

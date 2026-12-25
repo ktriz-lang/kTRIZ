@@ -6,6 +6,71 @@ without a deprecation period.
 
 == Unreleased
 
+=== Invalid models no longer compile (breaking)
+
+* `suField` takes named arguments, all four required; incomplete triangles use `incompleteSuField`. `SuField` is a sealed class; `SuFieldBuilder` is gone. New `ActionQuality`, `SuField.of`.
+* `physicalContradiction` takes named arguments; `PhysicalContradictionBuilder` is gone.
+* `contradiction` rejects positional arguments; the `Contradiction` constructor and `copy` are no longer public.
+* Unchanged: the `ktriz-model` JSON format (version 1), MCP tool inputs and the model rules.
+
+==== Migration
+
+A complete Su-Field. Before:
+
+[source,kotlin]
+----
+suField { s1(component("Workpiece")); s2(component("Tool")); field(FieldType.MECHANICAL); quality(SuFieldQuality.INSUFFICIENT) }
+----
+
+After:
+
+[source,kotlin]
+----
+suField(s1 = "Workpiece", s2 = "Tool", field = FieldType.MECHANICAL, quality = ActionQuality.INSUFFICIENT)
+----
+
+An incomplete Su-Field. Before:
+
+[source,kotlin]
+----
+suField { s1(component("Workpiece")); quality(SuFieldQuality.INCOMPLETE) }
+----
+
+After:
+
+[source,kotlin]
+----
+incompleteSuField(s1 = "Workpiece")
+----
+
+A physical contradiction. Before:
+
+[source,kotlin]
+----
+physicalContradiction { element("E"); property("P"); state("a", because = "x"); oppositeState("b") }
+----
+
+After:
+
+[source,kotlin]
+----
+physicalContradiction(element = "E", property = "P", state = "a", stateBecause = "x", oppositeState = "b")
+----
+
+A technical contradiction. Before (`contradiction(A, B)` or `Contradiction(A, B)`):
+
+[source,kotlin]
+----
+contradiction(EngineeringParameter.SPEED, EngineeringParameter.STRENGTH)
+----
+
+After:
+
+[source,kotlin]
+----
+contradiction(improving = EngineeringParameter.SPEED, worsening = EngineeringParameter.STRENGTH)
+----
+
 === Checking scripts without running them
 
 * New `ktriz check <script.ktriz.kts> [--output json]` and MCP tool `check_script` (now fourteen tools): compile only, nothing is executed. `check_script` compiles in a child process with a heap limit, a 30 s deadline and at most two at a time.

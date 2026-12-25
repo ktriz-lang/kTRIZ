@@ -105,7 +105,12 @@ class KtrizModelJsonTest :
             val golden =
                 mapOf(
                     """$HEAD"kind":"contradiction","improving":"SPEED","worsening":"STRENGTH"}""" to
-                        ModelDocument.of(contradiction(EngineeringParameter.SPEED, EngineeringParameter.STRENGTH)),
+                        ModelDocument.of(
+                            contradiction(
+                                improving = EngineeringParameter.SPEED,
+                                worsening = EngineeringParameter.STRENGTH,
+                            ),
+                        ),
                     """$HEAD"kind":"physical_contradiction","element":"Landing gear","property":"Presence",""" +
                         """"state":"present","oppositeState":"absent","stateBecause":"Landung",""" +
                         """"oppositeStateBecause":"Widerstand","separation":"IN_TIME"}""" to
@@ -136,7 +141,7 @@ class KtrizModelJsonTest :
                         ),
                     suFieldText(""""s1":"Workpiece","s2":"Tool","fieldType":"MECHANICAL","quality":"INSUFFICIENT"""") to
                         ModelDocument.of(
-                            SuField(
+                            SuField.of(
                                 Component("Workpiece"),
                                 Component("Tool"),
                                 FieldType.MECHANICAL,
@@ -152,7 +157,7 @@ class KtrizModelJsonTest :
 
         test("round trip of every enum value, optional fields, umlauts, self-loop and empty model") {
             EngineeringParameter.entries.zipWithNext().forEach { (a, b) ->
-                roundTrip(ModelDocument.OfContradiction(contradiction(a, b)))
+                roundTrip(ModelDocument.OfContradiction(contradiction(improving = a, worsening = b)))
             }
             (SeparationPrinciple.entries + null).forEach { separation ->
                 roundTrip(
@@ -168,10 +173,10 @@ class KtrizModelJsonTest :
                 ),
             )
             roundTrip(ModelDocument.OfFunctionModel(FunctionModel(emptyList(), emptyList())))
-            roundTrip(ModelDocument.OfSuField(SuField(a, null, null, SuFieldQuality.INCOMPLETE)))
+            roundTrip(ModelDocument.OfSuField(SuField.of(a, null, null, SuFieldQuality.INCOMPLETE)))
             FieldType.entries.forEach { field ->
                 SuFieldQuality.entries.filter { it != SuFieldQuality.INCOMPLETE }.forEach { quality ->
-                    roundTrip(ModelDocument.OfSuField(SuField(a, Component("b"), field, quality)))
+                    roundTrip(ModelDocument.OfSuField(SuField.of(a, Component("b"), field, quality)))
                 }
             }
         }

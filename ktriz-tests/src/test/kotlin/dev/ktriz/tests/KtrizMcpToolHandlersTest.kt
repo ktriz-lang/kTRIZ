@@ -983,11 +983,7 @@ class KtrizMcpToolHandlersTest :
             structured["fieldType"] shouldBe JsonNull
             structured["quality"]!!.jsonPrimitive.content shouldBe "INCOMPLETE"
             val kotlin = structured["kotlin"]!!.jsonPrimitive.content
-            kotlin shouldContain "suField {"
-            kotlin shouldContain "s1(component("
-            kotlin shouldContain "quality(SuFieldQuality.INCOMPLETE)"
-            kotlin shouldNotContain "s2("
-            kotlin shouldNotContain "field("
+            kotlin shouldBe "incompleteSuField(\n    s1 = \"Workpiece\",\n)"
         }
 
         "build_su_field with s1 and s2 but no fieldType is a valid incomplete triangle" {
@@ -1000,8 +996,8 @@ class KtrizMcpToolHandlersTest :
             structured["s2"]!!.jsonObject["name"]!!.jsonPrimitive.content shouldBe "Grinding wheel"
             structured["fieldType"] shouldBe JsonNull
             val kotlin = structured["kotlin"]!!.jsonPrimitive.content
-            kotlin shouldContain "s2(component(\"Grinding wheel\"))"
-            kotlin shouldNotContain "field("
+            kotlin shouldContain "s2 = \"Grinding wheel\","
+            kotlin shouldNotContain "field ="
         }
 
         "build_su_field with a full complete triangle sets all four fields" {
@@ -1021,8 +1017,8 @@ class KtrizMcpToolHandlersTest :
             structured["fieldType"]!!.jsonObject["symbol"]!!.jsonPrimitive.content shouldBe "MECHANICAL"
             structured["quality"]!!.jsonPrimitive.content shouldBe "COMPLETE"
             val kotlin = structured["kotlin"]!!.jsonPrimitive.content
-            kotlin shouldContain "field(FieldType.MECHANICAL)"
-            kotlin shouldContain "quality(SuFieldQuality.COMPLETE)"
+            kotlin shouldContain "field = FieldType.MECHANICAL,"
+            kotlin shouldContain "quality = ActionQuality.COMPLETE,"
         }
 
         "build_su_field's fieldType and quality are case-insensitive" {
@@ -1045,8 +1041,8 @@ class KtrizMcpToolHandlersTest :
             val result = buildSuFieldHandler(args("s1" to "Cost \$total", "quality" to "INCOMPLETE"))
             result.isError.shouldBeNull()
             val kotlin = result.structured()["kotlin"]!!.jsonPrimitive.content
-            kotlin shouldContain "component(\"Cost \\\$total\")"
-            kotlin shouldNotContain "component(\"Cost \$total\")"
+            kotlin shouldContain "s1 = \"Cost \\\$total\""
+            kotlin shouldNotContain "s1 = \"Cost \$total\""
         }
 
         // -- build_su_field: error paths ------------------------------------------------------

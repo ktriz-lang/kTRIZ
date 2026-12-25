@@ -100,7 +100,7 @@ $ ktriz run hello-world.ktriz.kts --output json
 and link:substance-field-models.adoc#su-field-svg[Rendering a substance-field model]), and `dev.ktriz.render.kuml.*` is a default import, so
 both `FunctionModel.renderSvg()` and `SuField.renderSvg()` are callable from
 a script with no import at all -- and, since `dev.ktriz.sufield.*` is also a
-default import, `suField { }` itself needs no import either:
+default import, `suField()` itself needs no import either (function syntax unreleased, not in 0.4.0):
 
 `ktriz run`'s runtime classpath now also carries kUML's ELK-based layout
 engine (`kuml-layout-api`/`kuml-layout-elk`, pulling in ELK/EMF/Guava --

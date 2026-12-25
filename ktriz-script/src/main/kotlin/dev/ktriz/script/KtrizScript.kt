@@ -13,9 +13,9 @@ import kotlin.script.experimental.jvm.jvm
  * The [defaultImports] make `dev.ktriz.core.*` (`EngineeringParameter`, `InventivePrinciple`,
  * `Contradiction`, `contradiction()`, `ContradictionMatrix`, `Contradiction.resolve()`),
  * `dev.ktriz.function.*` (`functionModel { }`, `FunctionModel`, `Component`, `FunctionEdge`,
- * `FunctionQuality`), `dev.ktriz.sufield.*` (`suField { }`, `SuField`, `FieldType`,
- * `SuFieldQuality`, `StandardSolutionClass`), `dev.ktriz.physical.*`
- * (`physicalContradiction { }`, `PhysicalContradiction`, `SeparationPrinciple`),
+ * `FunctionQuality`), `dev.ktriz.sufield.*` (`suField()`, `incompleteSuField()`, `SuField`,
+ * `FieldType`, `ActionQuality`, `SuFieldQuality`, `StandardSolutionClass`), `dev.ktriz.physical.*`
+ * (`physicalContradiction()`, `PhysicalContradiction`, `SeparationPrinciple`),
  * `dev.ktriz.evolution.*` (`EvolutionLaw`, `EvolutionLawGroup`), and
  * `dev.ktriz.render.kuml.*`
  * (`FunctionModel.renderSvg()`, `SuField.renderSvg()`) available without explicit imports.
@@ -72,14 +72,13 @@ object KtrizScriptCompilationConfiguration : ScriptCompilationConfiguration({
         // functionModel { }, FunctionModel, FunctionModelBuilder, Component,
         // FunctionEdge, FunctionQuality
         "dev.ktriz.function.*",
-        // suField { }, SuField, SuFieldBuilder, FieldType, SuFieldQuality,
+        // suField(), incompleteSuField(), SuField, FieldType, ActionQuality, SuFieldQuality,
         // StandardSolutionClass -- verified collision-free against dev.ktriz.core.* and
-        // dev.ktriz.function.*. Without this, suField { } would be the only DSL entry point in
+        // dev.ktriz.function.*. Without this, suField() would be the only DSL entry point in
         // the project that a script could not call unqualified.
         "dev.ktriz.sufield.*",
-        // physicalContradiction { }, PhysicalContradiction, PhysicalContradictionBuilder,
-        // SeparationPrinciple -- collision-free against the packages above (state/property/
-        // element exist only as builder members, not top-level symbols).
+        // physicalContradiction(), PhysicalContradiction, SeparationPrinciple -- collision-free
+        // against the packages above.
         "dev.ktriz.physical.*",
         // EvolutionLaw, EvolutionLawGroup -- plain enums, no top-level symbols that could collide.
         "dev.ktriz.evolution.*",

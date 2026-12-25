@@ -6,24 +6,24 @@ Part of the link:../README.adoc[kTRIZ] documentation.
 [#su-field]
 == Substance-field models (Su-Field)
 
-A third small DSL, `suField { }`, models TRIZ substance-field analysis: an
+A third small DSL, `suField()` and `incompleteSuField()`, models TRIZ substance-field analysis: an
 object substance S1, optionally acted on by a second substance S2 through a
 field, judged overall by one of five qualities.
 
+NOTE: The function syntax below is unreleased, not in 0.4.0.
+
 [source,kotlin]
 ----
-import dev.ktriz.sufield.FieldType.MECHANICAL
-import dev.ktriz.sufield.SuFieldQuality.INSUFFICIENT
+import dev.ktriz.sufield.ActionQuality
+import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.suField
 
-val sf = suField {
-    val workpiece = component("Workpiece")
-    val tool = component("Grinding wheel")
-    s1(workpiece)
-    s2(tool)
-    field(MECHANICAL)
-    quality(INSUFFICIENT)
-}
+val sf = suField(
+    s1 = "Workpiece",
+    s2 = "Grinding wheel",
+    field = FieldType.MECHANICAL,
+    quality = ActionQuality.INSUFFICIENT,
+)
 
 println("${sf.s2?.name} -[${sf.field}]-> ${sf.s1.name} (${sf.quality})")
 ----
@@ -34,22 +34,23 @@ Expected output:
 Grinding wheel -[MECHANICAL]-> Workpiece (INSUFFICIENT)
 ----
 
-`s2` and `field` are nullable on purpose -- classical Su-Field analysis often
-starts from an incomplete triangle (just S1, nothing else identified yet) and
-treats "what to add" as the analytical question. A `SuField`'s `init` block
-enforces one consistency rule between `quality` and that nullability:
-`SuFieldQuality.INCOMPLETE` requires the triangle to actually be
-incomplete -- at least one of `s2`/`field` must be `null` -- while every other
-quality (`COMPLETE`, `INSUFFICIENT`, `EXCESSIVE`, `HARMFUL`) requires both to
-be set, because judging an effect's strength or harmfulness presupposes a
-structurally complete triangle to judge in the first place. A malformed
-combination throws `IllegalArgumentException` with a message naming both the
-declared quality and which slot is missing or unexpectedly present.
+All arguments must be named, so that nothing depends on their position.
+
+(Unreleased, not in 0.4.0.) `SuField` is a sealed class with four shapes. A complete triangle
+(`suField(s1, s2, field, quality)`) has all four arguments, and `quality` is an `ActionQuality`
+(`COMPLETE`, `INSUFFICIENT`, `EXCESSIVE`, `HARMFUL`), because judging an effect's strength or
+harmfulness presupposes a structurally complete triangle. Classical Su-Field analysis often starts
+from an incomplete triangle and treats "what to add" as the analytical question: that is
+`incompleteSuField(s1 = ...)`, `incompleteSuField(s1 = ..., s2 = ...)` or
+`incompleteSuField(s1 = ..., field = ...)`, whose quality is always `INCOMPLETE`. A combination
+that does not fit, such as a missing `quality` or an incomplete triangle with both `s2` and
+`field`, is a compile error instead of an `IllegalArgumentException`. Untyped input (JSON, MCP)
+goes through `SuField.of`, which still throws `IllegalArgumentException` for a mismatch.
 
 Substance names follow the same rule as in function models: not blank and at
 most 200 characters.
 
-NOTE: This wave ships the core `SuField` data model, the `suField { }` DSL,
+NOTE: This wave ships the core `SuField` data model, the `suField()` DSL,
 `StandardSolutionClass` (the 5-class structure of the 76 TRIZ standard
 solutions -- see below), `StandardSolution` (the 76 individual solutions
 themselves, with an `ofCode` lookup by classical code, e.g. `"1.1.1"`), and
@@ -82,25 +83,24 @@ Building and destruction of Su-Fields (13 solutions)
 [#su-field-svg]
 == Rendering a substance-field model
 
-The `ktriz-render-kuml` module also renders any `suField { }` to a
+The `ktriz-render-kuml` module also renders any `SuField` to a
 standalone SVG document -- the classical S1-S2-Field triangle, F at the
 apex, S1 bottom-left, S2 bottom-right:
 
 [source,kotlin]
 ----
-import dev.ktriz.sufield.FieldType.MECHANICAL
-import dev.ktriz.sufield.SuFieldQuality.INSUFFICIENT
+import dev.ktriz.sufield.ActionQuality
+import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.suField
 import dev.ktriz.render.kuml.renderSvg
+import java.io.File
 
-val sf = suField {
-    val workpiece = component("Workpiece")
-    val tool = component("Grinding wheel")
-    s1(workpiece)
-    s2(tool)
-    field(MECHANICAL)
-    quality(INSUFFICIENT)
-}
+val sf = suField(
+    s1 = "Workpiece",
+    s2 = "Grinding wheel",
+    field = FieldType.MECHANICAL,
+    quality = ActionQuality.INSUFFICIENT,
+)
 
 File("su-field.svg").writeText(sf.renderSvg())
 ----

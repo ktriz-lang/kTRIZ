@@ -110,8 +110,9 @@ class KtrizMcpServerTest :
             val structured = result.structuredContent!!
             structured["separation"]!!.jsonObject["symbol"]!!.jsonPrimitive.content shouldBe "IN_TIME"
             structured["kotlin"]!!.jsonPrimitive.content shouldBe
-                "physicalContradiction {\n    element(\"Landing gear\")\n    property(\"Presence\")\n" +
-                "    state(\"present\")\n    oppositeState(\"absent\")\n    separation(SeparationPrinciple.IN_TIME)\n}"
+                "physicalContradiction(\n    element = \"Landing gear\",\n    property = \"Presence\",\n" +
+                "    state = \"present\",\n    oppositeState = \"absent\",\n" +
+                "    separation = SeparationPrinciple.IN_TIME,\n)"
         }
 
         "resolve_contradiction over a real client/server session returns the classical rank order" {

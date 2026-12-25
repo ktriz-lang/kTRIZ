@@ -32,10 +32,7 @@ class PhysicalContradictionScriptTest :
         "equal states in a script give a RuntimeError KTRIZ-S-002 path" {
             val outcome =
                 KtrizScriptHost.evalSource(
-                    """physicalContradiction {
-                        |    element("E"); property("P"); state("hot"); oppositeState("HOT")
-                        |}
-                    """.trimMargin(),
+                    """physicalContradiction(element = "E", property = "P", state = "hot", oppositeState = "HOT")""",
                 )
             outcome.shouldBeInstanceOf<KtrizScriptOutcome.RuntimeError>()
             outcome.message shouldContain "different"
@@ -44,22 +41,10 @@ class PhysicalContradictionScriptTest :
         "an invented separation principle does not compile" {
             val outcome =
                 KtrizScriptHost.evalSource(
-                    """physicalContradiction {
-                        |    element("E"); property("P"); state("a"); oppositeState("b")
-                        |    separation(SeparationPrinciple.IN_ORBIT)
-                        |}
-                    """.trimMargin(),
-                )
-            outcome.shouldBeInstanceOf<KtrizScriptOutcome.CompilationError>()
-        }
-
-        "state() inside a nested suField block is rejected by the DslMarker" {
-            val outcome =
-                KtrizScriptHost.evalSource(
-                    """physicalContradiction {
-                        |    element("E"); property("P"); state("a"); oppositeState("b")
-                        |    suField { s1(component("X")); state("oops"); quality(SuFieldQuality.INCOMPLETE) }
-                        |}
+                    """physicalContradiction(
+                        |    element = "E", property = "P", state = "a", oppositeState = "b",
+                        |    separation = SeparationPrinciple.IN_ORBIT,
+                        |)
                     """.trimMargin(),
                 )
             outcome.shouldBeInstanceOf<KtrizScriptOutcome.CompilationError>()

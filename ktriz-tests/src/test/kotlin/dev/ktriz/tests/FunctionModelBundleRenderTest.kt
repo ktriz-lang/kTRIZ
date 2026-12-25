@@ -4,8 +4,8 @@ import dev.ktriz.function.FunctionModel
 import dev.ktriz.function.functionModel
 import dev.ktriz.render.kuml.SvgRenderOptions
 import dev.ktriz.render.kuml.renderSvg
+import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.FieldType
-import dev.ktriz.sufield.SuFieldQuality
 import dev.ktriz.sufield.suField
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldHaveSize
@@ -171,14 +171,12 @@ class FunctionModelBundleRenderTest :
         // parameters must not leak into it.
         "a Su-Field model keeps the pre-bundle reference structure (font-independent)" {
             val sf =
-                suField {
-                    val w = component("Workpiece")
-                    val t = component("Grinding wheel")
-                    s1(w)
-                    s2(t)
-                    field(FieldType.MECHANICAL)
-                    quality(SuFieldQuality.INSUFFICIENT)
-                }
+                suField(
+                    s1 = "Workpiece",
+                    s2 = "Grinding wheel",
+                    field = FieldType.MECHANICAL,
+                    quality = ActionQuality.INSUFFICIENT,
+                )
             shouldMatchReference(sf.renderSvg(), resource("su-field.svg"))
         }
 
@@ -327,14 +325,12 @@ class FunctionModelBundleRenderTest :
                 it.hasAttribute("paint-order") shouldBe false
             }
             val sf =
-                suField {
-                    val w = component("Workpiece")
-                    val t = component("Grinding wheel")
-                    s1(w)
-                    s2(t)
-                    field(FieldType.MECHANICAL)
-                    quality(SuFieldQuality.INSUFFICIENT)
-                }
+                suField(
+                    s1 = "Workpiece",
+                    s2 = "Grinding wheel",
+                    field = FieldType.MECHANICAL,
+                    quality = ActionQuality.INSUFFICIENT,
+                )
             sf.renderSvg().contains("paint-order") shouldBe false
         }
 

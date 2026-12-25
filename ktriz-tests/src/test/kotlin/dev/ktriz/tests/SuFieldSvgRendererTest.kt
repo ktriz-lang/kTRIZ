@@ -82,7 +82,7 @@ private val workpiece = Component("Workpiece")
 private val tool = Component("Grinding wheel")
 
 private fun completeTriangle(quality: SuFieldQuality) =
-    SuField(s1 = workpiece, s2 = tool, field = MECHANICAL, quality = quality)
+    SuField.of(s1 = workpiece, s2 = tool, field = MECHANICAL, quality = quality)
 
 class SuFieldSvgRendererTest :
     StringSpec({
@@ -145,7 +145,7 @@ class SuFieldSvgRendererTest :
         }
 
         "INCOMPLETE with s2 and field both null renders only S1" {
-            val sf = SuField(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
             doc.circles() shouldHaveSize 1
@@ -155,7 +155,7 @@ class SuFieldSvgRendererTest :
         }
 
         "INCOMPLETE with s2 set and field null renders S1 and S2 with no legs or base" {
-            val sf = SuField(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
             doc.circles() shouldHaveSize 2
@@ -164,7 +164,7 @@ class SuFieldSvgRendererTest :
         }
 
         "INCOMPLETE with s2 null and field set renders S1 and F joined by a single leg, no arrowhead" {
-            val sf = SuField(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
             doc.circles() shouldHaveSize 2
@@ -177,9 +177,9 @@ class SuFieldSvgRendererTest :
         "no INCOMPLETE shape invents a placeholder vertex or an empty symbol" {
             val shapes =
                 listOf(
-                    SuField(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE) to 1,
-                    SuField(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE) to 2,
-                    SuField(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE) to 2,
+                    SuField.of(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE) to 1,
+                    SuField.of(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE) to 2,
+                    SuField.of(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE) to 2,
                 )
             shapes.forEach { (sf, expectedVertexCount) ->
                 val doc = parseSvg(sf.renderSvg())
@@ -194,7 +194,7 @@ class SuFieldSvgRendererTest :
 
         "a component name with angle brackets/ampersands still yields valid XML, no raw unescaped bracket" {
             val evil = Component("A & B <script>alert('x')</script>")
-            val sf = SuField(s1 = evil, s2 = null, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = evil, s2 = null, field = null, quality = INCOMPLETE)
 
             val svg = sf.renderSvg()
 
@@ -204,7 +204,7 @@ class SuFieldSvgRendererTest :
 
         "hostile control characters and a lone surrogate in a name still parse as well-formed XML" {
             val hostile = Component("Bad\u0000Name\bWith\uD800Lone")
-            val sf = SuField(s1 = hostile, s2 = null, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = hostile, s2 = null, field = null, quality = INCOMPLETE)
 
             val svg = sf.renderSvg()
 
@@ -215,7 +215,7 @@ class SuFieldSvgRendererTest :
         "a component name with an emoji outside the BMP keeps the valid surrogate pair intact in the output" {
             val emoji = "Grinder\uD83D\uDD27" // U+1F527 WRENCH, a valid high/low surrogate pair
             val withEmoji = Component(emoji)
-            val sf = SuField(s1 = withEmoji, s2 = null, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = withEmoji, s2 = null, field = null, quality = INCOMPLETE)
 
             val svg = sf.renderSvg()
 
@@ -235,7 +235,7 @@ class SuFieldSvgRendererTest :
         "a component name with tab, newline, and carriage return keeps all three as literal legal characters" {
             val whitespace = "Bad\tTab\nLine\rReturn"
             val withWhitespace = Component(whitespace)
-            val sf = SuField(s1 = withWhitespace, s2 = null, field = null, quality = INCOMPLETE)
+            val sf = SuField.of(s1 = withWhitespace, s2 = null, field = null, quality = INCOMPLETE)
 
             val svg = sf.renderSvg()
 
@@ -284,7 +284,7 @@ class SuFieldSvgRendererTest :
             // own font sizes (NODE_FONT_SIZE_PX=14 for side labels, EDGE_LABEL_FONT_SIZE_PX=12
             // for the top label), never via this module's own (internal) measuring helper.
             val sf =
-                SuField(
+                SuField.of(
                     s1 = Component("Precision-ground workpiece surface under active load"),
                     s2 = Component("High-speed diamond-abrasive grinding wheel assembly"),
                     field = GRAVITATIONAL,
@@ -361,7 +361,7 @@ class SuFieldSvgRendererTest :
 
         "a long S1 name truncates on screen, keeps the full name as title and the canvas well under 1000px" {
             val longName = "X".repeat(MAX_MODEL_TEXT_LENGTH)
-            val sf = completeTriangle(COMPLETE).copy(s1 = Component(longName))
+            val sf = SuField.of(s1 = Component(longName), s2 = tool, field = MECHANICAL, quality = COMPLETE)
             val doc = parseSvg(sf.renderSvg())
 
             val titles = doc.textTitles()
@@ -372,8 +372,8 @@ class SuFieldSvgRendererTest :
         }
 
         "S1's rendered cx is identical whether the triangle is complete or S1-only, for the same S1 name" {
-            val complete = SuField(s1 = Component("Workpiece"), s2 = tool, field = MECHANICAL, quality = COMPLETE)
-            val s1Only = SuField(s1 = Component("Workpiece"), s2 = null, field = null, quality = INCOMPLETE)
+            val complete = SuField.of(s1 = Component("Workpiece"), s2 = tool, field = MECHANICAL, quality = COMPLETE)
+            val s1Only = SuField.of(s1 = Component("Workpiece"), s2 = null, field = null, quality = INCOMPLETE)
 
             fun s1Cx(sf: SuField): Double {
                 val doc = parseSvg(sf.renderSvg())
@@ -416,10 +416,11 @@ class SuFieldSvgRendererTest :
                     "insufficient" to completeTriangle(INSUFFICIENT),
                     "excessive" to completeTriangle(EXCESSIVE),
                     "harmful" to completeTriangle(HARMFUL),
-                    "incomplete-s1-only" to SuField(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE),
-                    "incomplete-s2-no-field" to SuField(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE),
+                    "incomplete-s1-only" to SuField.of(s1 = workpiece, s2 = null, field = null, quality = INCOMPLETE),
+                    "incomplete-s2-no-field" to
+                        SuField.of(s1 = workpiece, s2 = tool, field = null, quality = INCOMPLETE),
                     "incomplete-field-no-s2" to
-                        SuField(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE),
+                        SuField.of(s1 = workpiece, s2 = null, field = MECHANICAL, quality = INCOMPLETE),
                 )
             samples.forEach { (name, sf) -> File(dir, "$name.svg").writeText(sf.renderSvg()) }
         }

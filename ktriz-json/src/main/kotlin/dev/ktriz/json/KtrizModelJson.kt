@@ -123,7 +123,11 @@ object KtrizModelJson {
         val fields = Fields(root, "", HEADER + setOf("improving", "worsening"))
         val improving = fields.enum("improving", EngineeringParameter.entries)
         val worsening = fields.enum("worsening", EngineeringParameter.entries)
-        return ModelDocument.OfContradiction(building("worsening") { contradiction(improving, worsening) })
+        return ModelDocument.OfContradiction(
+            building("worsening") {
+                contradiction(improving = improving, worsening = worsening)
+            },
+        )
     }
 
     private fun decodePhysical(root: JsonObject): ModelDocument {
@@ -221,7 +225,7 @@ object KtrizModelJson {
         val quality = fields.enum("quality", SuFieldQuality.entries)
         val model =
             try {
-                SuField(s1 = s1, s2 = s2, field = fieldType, quality = quality)
+                SuField.of(s1, s2, fieldType, quality)
             } catch (e: IllegalArgumentException) {
                 // The core's message quotes s2 in full.
                 var message = e.message.orEmpty()

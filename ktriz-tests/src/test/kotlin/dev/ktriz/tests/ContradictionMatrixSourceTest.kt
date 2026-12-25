@@ -104,7 +104,7 @@ class ContradictionMatrixSourceTest :
             for (improving in EngineeringParameter.entries) {
                 for (worsening in EngineeringParameter.entries) {
                     if (improving == worsening) continue
-                    bundled.lookup(contradiction(improving, worsening)).map { it.id } shouldBe
+                    bundled.lookup(contradiction(improving = improving, worsening = worsening)).map { it.id } shouldBe
                         expected[improving.id to worsening.id].orEmpty()
                 }
             }

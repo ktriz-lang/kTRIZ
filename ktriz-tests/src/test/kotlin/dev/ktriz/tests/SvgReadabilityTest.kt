@@ -146,9 +146,9 @@ private val bundle =
     }
 
 private fun suField(quality: SuFieldQuality) =
-    SuField(s1 = Component("Workpiece"), s2 = Component("Wheel"), field = FieldType.MECHANICAL, quality = quality)
+    SuField.of(s1 = Component("Workpiece"), s2 = Component("Wheel"), field = FieldType.MECHANICAL, quality = quality)
 
-private val s1Only = SuField(s1 = Component("W"), s2 = null, field = null, quality = SuFieldQuality.INCOMPLETE)
+private val s1Only = SuField.of(s1 = Component("W"), s2 = null, field = null, quality = SuFieldQuality.INCOMPLETE)
 
 private fun legendLabels(svg: String): List<String> =
     xml(svg).all("text").filter { it.getAttribute("class") == "ktriz-legend-label" }.map { it.textContent }
@@ -240,7 +240,7 @@ class SvgReadabilityTest :
                     useful(a, b, "<verb>&amp;")
                     component("Lone <one>")
                 }
-            val hostileField = SuField(s1 = Component(evil), s2 = null, field = null, quality = s1Only.quality)
+            val hostileField = SuField.of(s1 = Component(evil), s2 = null, field = null, quality = s1Only.quality)
             listOf(functionModel {}.renderSvg(), hostile.renderSvg(), hostileField.renderSvg()).forEach { svg ->
                 val root = xml(svg).documentElement
                 root.getAttribute("role") shouldBe "img"

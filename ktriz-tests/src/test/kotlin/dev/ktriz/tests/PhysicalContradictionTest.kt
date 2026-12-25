@@ -26,13 +26,15 @@ class PhysicalContradictionTest :
     StringSpec({
         "DSL happy path keeps all fields" {
             val m =
-                physicalContradiction {
-                    element("Landing gear")
-                    property("Presence")
-                    state("present", because = "landing")
-                    oppositeState("absent", because = "drag")
-                    separation(SeparationPrinciple.IN_TIME)
-                }
+                physicalContradiction(
+                    element = "Landing gear",
+                    property = "Presence",
+                    state = "present",
+                    stateBecause = "landing",
+                    oppositeState = "absent",
+                    oppositeStateBecause = "drag",
+                    separation = SeparationPrinciple.IN_TIME,
+                )
             m.element shouldBe Component("Landing gear")
             m.property shouldBe "Presence"
             m.state shouldBe "present"
@@ -43,13 +45,7 @@ class PhysicalContradictionTest :
         }
 
         "optional fields default to null" {
-            val m =
-                physicalContradiction {
-                    element("E")
-                    property("P")
-                    state("a")
-                    oppositeState("b")
-                }
+            val m = physicalContradiction(element = "E", property = "P", state = "a", oppositeState = "b")
             m.stateBecause.shouldBeNull()
             m.oppositeStateBecause.shouldBeNull()
             m.separation.shouldBeNull()
@@ -57,12 +53,13 @@ class PhysicalContradictionTest :
 
         "direct construction equals the DSL result" {
             val dsl =
-                physicalContradiction {
-                    element("E")
-                    property("P")
-                    state("high", because = "x")
-                    oppositeState("low")
-                }
+                physicalContradiction(
+                    element = "E",
+                    property = "P",
+                    state = "high",
+                    stateBecause = "x",
+                    oppositeState = "low",
+                )
             dsl shouldBe pc(stateBecause = "x")
         }
 
@@ -101,65 +98,5 @@ class PhysicalContradictionTest :
             shouldThrow<IllegalArgumentException> { pc(opposite = t1) }
             shouldThrow<IllegalArgumentException> { pc(stateBecause = r1) }
             shouldThrow<IllegalArgumentException> { pc(oppositeBecause = r1) }
-        }
-
-        "missing builder calls raise IllegalStateException" {
-            shouldThrow<IllegalStateException> {
-                physicalContradiction {
-                    property("P")
-                    state("a")
-                    oppositeState("b")
-                }
-            }.message!! shouldContain "element"
-            shouldThrow<IllegalStateException> {
-                physicalContradiction {
-                    element("E")
-                    state("a")
-                    oppositeState("b")
-                }
-            }.message!! shouldContain "property"
-            shouldThrow<IllegalStateException> {
-                physicalContradiction {
-                    element("E")
-                    property("P")
-                    oppositeState("b")
-                }
-            }.message!! shouldContain "state"
-            shouldThrow<IllegalStateException> {
-                physicalContradiction {
-                    element("E")
-                    property("P")
-                    state("a")
-                }
-            }.message!! shouldContain "oppositeState"
-        }
-
-        "last call wins" {
-            val m =
-                physicalContradiction {
-                    element("A")
-                    element("B")
-                    property("P1")
-                    property("P2")
-                    state("s1", because = "x")
-                    state("s2")
-                    oppositeState("o")
-                    separation(SeparationPrinciple.IN_SPACE)
-                    separation(SeparationPrinciple.ON_SYSTEM_LEVEL)
-                }
-            m.element.name shouldBe "B"
-            m.property shouldBe "P2"
-            m.state shouldBe "s2"
-            m.stateBecause.shouldBeNull()
-            m.separation shouldBe SeparationPrinciple.ON_SYSTEM_LEVEL
-        }
-
-        "element(name) returns the same Component as Component(name)" {
-            physicalContradiction {
-                element("X") shouldBe Component("X")
-                property("P")
-                state("a")
-                oppositeState("b")
-            }
         }
     })
