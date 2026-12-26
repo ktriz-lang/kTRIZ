@@ -38,6 +38,7 @@ jobs:
 
       # Maven Central is immutable: skip the upload when the version is already live.
       # Only ktriz-core is probed (all modules go up in one deployment); see docs/release.adoc.
+      # The platform artifacts of the multiplatform modules (-jvm, -js) are part of that deployment.
       - name: Check if libraries already on Maven Central
         id: mc_check
         env:

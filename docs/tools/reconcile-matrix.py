@@ -4,7 +4,7 @@
 DOCUMENTATION ARTEFACT, NOT PART OF THE BUILD. This script has no Gradle
 task, is not invoked by any CI workflow, and is not a build-time dependency
 of `ktriz-core`. It exists purely so the provenance of
-`ktriz-core/src/main/resources/dev/ktriz/core/contradiction-matrix-1971.csv`
+`ktriz-core/src/jvmMain/resources/dev/ktriz/core/contradiction-matrix-1971.csv`
 is independently reproducible -- see docs/matrix-provenance.adoc for the
 full account, including why this reconciliation approach (rather than
 shipping any single source 1:1) was chosen.

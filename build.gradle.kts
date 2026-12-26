@@ -1,11 +1,15 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
+import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
+import com.vanniktech.maven.publish.Platform
 import com.vanniktech.maven.publish.SourcesJar
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
+    alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.vanniktech.publish) apply false
 }
@@ -37,7 +41,10 @@ val publishedModules: Map<String, String> =
     )
 val ktrizPublishingConfiguredMarker = "ktriz.publishingConfigured"
 
-fun Project.configureKtrizPublishing(pomDescription: String) {
+fun Project.configureKtrizPublishing(
+    pomDescription: String,
+    platform: Platform,
+) {
     check(!extra.has(ktrizPublishingConfiguredMarker)) {
         "configureKtrizPublishing() called twice for '$path'"
     }
@@ -52,7 +59,7 @@ fun Project.configureKtrizPublishing(pomDescription: String) {
         // Sign only when a key is supplied (CI); local publishToMavenLocal works without one.
         if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
         coordinates(groupId = "dev.ktriz", artifactId = project.name, version = project.version.toString())
-        configure(KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = SourcesJar.Sources()))
+        configure(platform)
         pom {
             name.set(project.name)
             description.set(pomDescription)
@@ -85,7 +92,18 @@ subprojects {
         // Published libraries state visibility and return types explicitly, so the public API
         // cannot grow by accident.
         configure<KotlinJvmProjectExtension> { explicitApi() }
-        configureKtrizPublishing(pomDescription)
+        configureKtrizPublishing(
+            pomDescription,
+            KotlinJvm(javadocJar = JavadocJar.Empty(), sourcesJar = SourcesJar.Sources()),
+        )
+    }
+    // Multiplatform modules publish a root publication plus one per target (-jvm, -js).
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        configure<KotlinMultiplatformExtension> { explicitApi() }
+        configureKtrizPublishing(
+            pomDescription,
+            KotlinMultiplatform(javadocJar = JavadocJar.Empty(), sourcesJar = SourcesJar.Sources()),
+        )
     }
 }
 

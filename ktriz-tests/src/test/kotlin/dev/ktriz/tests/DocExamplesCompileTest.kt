@@ -39,10 +39,13 @@ private val root = File(System.getProperty("ktriz.repo.root"))
 private fun adocFiles(): List<File> =
     listOf(File(root, "README.adoc")) + File(root, "docs").walk().filter { it.extension == "adoc" }
 
+// JVM modules and the source sets of the multiplatform modules.
+private val MAIN_SOURCE_DIRS = listOf("src/main/kotlin", "src/commonMain/kotlin", "src/jvmMain/kotlin")
+
 private fun mainSources(): List<File> =
     root
         .listFiles()!!
-        .map { File(it, "src/main/kotlin") }
+        .flatMap { module -> MAIN_SOURCE_DIRS.map { File(module, it) } }
         .filter { it.isDirectory }
         .flatMap { dir -> dir.walk().filter { it.extension == "kt" }.toList() }
 
@@ -125,7 +128,8 @@ class DocExamplesCompileTest :
             val fences = mainSources().sumOf { file -> file.readLines().count { "${FENCE}kotlin" in it } }
             kdocExamples.size shouldBe fences
             adocExamples.size shouldBeGreaterThan 0
-            kdocExamples.size shouldBeGreaterThan 0
+            // Pinned: a source directory missing above would silently drop its examples.
+            kdocExamples.size shouldBe 9
             shellExamples.size shouldBeGreaterThan 0
         }
 

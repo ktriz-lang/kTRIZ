@@ -44,8 +44,18 @@ Coordinates `dev.ktriz:<module>:<version>` for `ktriz-core`, `ktriz-render-kuml`
 whitelist in the root `build.gradle.kts` (`publishedModules`), so new modules are never
 published by accident. Each module ships a JAR, a sources JAR and an empty javadoc JAR.
 
-NOTE: The `ktriz-core` JAR contains the classical contradiction matrix as a classpath
-resource. Publishing makes that compilation public and permanent; see
+`ktriz-core` and `ktriz-json` are Kotlin Multiplatform modules (from the release after `v0.6.0`
+on). Each publishes a root artifact with the Gradle module metadata, `-jvm` (the JAR) and `-js`
+(a klib). The root artifacts have no JVM JAR, so POM-only consumers use `-jvm`.
+`scripts/verify-publication.sh` checks all of them with a Gradle, a Maven-like and a Kotlin/JS
+consumer.
+
+The test tooling of the JavaScript target is pinned in `kotlin-js-store/yarn.lock`. The published
+artifacts have no npm dependencies. After a Kotlin update, refresh the lock file with
+`./gradlew kotlinUpgradeYarnLock` and review the diff.
+
+NOTE: The `ktriz-core-jvm` JAR contains the classical contradiction matrix as a classpath
+resource, and `ktriz-core-js` contains the same compilation as generated code. Publishing makes that compilation public and permanent; see
 link:contradiction-matrix.adoc#matrix[Contradiction matrix data] for the open database-right
 question.
 

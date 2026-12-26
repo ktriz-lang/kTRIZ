@@ -37,7 +37,13 @@ val calibrationCsv = rootProject.layout.projectDirectory.file("benchmark/calibra
 // build cache would hand out a stale green result after a documentation change.
 val docExamples =
     fileTree(rootProject.layout.projectDirectory) {
-        include("README.adoc", "docs/**/*.adoc", "*/src/main/kotlin/**/*.kt")
+        include(
+            "README.adoc",
+            "docs/**/*.adoc",
+            "*/src/main/kotlin/**/*.kt",
+            "*/src/commonMain/kotlin/**/*.kt",
+            "*/src/jvmMain/kotlin/**/*.kt",
+        )
     }
 
 tasks.withType<Test>().configureEach {

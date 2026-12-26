@@ -1,7 +1,7 @@
 = Contradiction matrix data provenance
 
 This document is the full sourcing and reconciliation record for
-`ktriz-core/src/main/resources/dev/ktriz/core/contradiction-matrix-1971.csv`,
+`ktriz-core/src/jvmMain/resources/dev/ktriz/core/contradiction-matrix-1971.csv`,
 the classical Altshuller 39x39 contradiction matrix kTRIZ bundles. It exists
 so the matrix's origin is independently checkable, and so the legal
 reasoning behind shipping it is written down rather than assumed. See also

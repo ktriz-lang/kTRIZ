@@ -37,7 +37,8 @@ of such a licence can supply their own data locally through the pluggable
 matrix-source seam: `ContradictionMatrixData.parse` is the parsing entry
 point, `ContradictionMatrixSource.fromFile(path)` the hardened file-based
 frontend, and the system property `ktriz.matrix.file` swaps
-`ContradictionMatrix`'s own process-wide default with no code change. This
+`ContradictionMatrix`'s own process-wide default with no code change (this
+file-based access exists on the JVM only). This
 seam only accepts files shaped like the classical 39-parameter matrix
 (`EngineeringParameter` has exactly 39 members) -- a Matrix 2003/2010/2022
 file, which addresses 48 parameters, is structurally rejected, not merely

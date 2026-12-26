@@ -14,6 +14,16 @@ without a deprecation period.
   `scripts/smoke-runtime-zip.sh`.
 * A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
 * CI also runs the build on macOS and Windows and builds the runtime ZIPs.
+* From the next release on, `ktriz-core` and `ktriz-json` also have a JavaScript (IR) target, built
+  and tested on Node.js. On JavaScript only the bundled matrix is available; reading your own matrix
+  file stays JVM only. There is no npm package and no browser user interface.
+
+=== Changed
+
+* `ktriz-core` and `ktriz-json` are Kotlin Multiplatform modules. Gradle builds need no change. Maven
+  users (and other POM-only tools) have to depend on `ktriz-core-jvm` and `ktriz-json-jvm` instead of
+  `ktriz-core` and `ktriz-json`, and the JAR names in the `lib/` directory of the ZIPs change
+  accordingly. The public JVM signatures of both modules are unchanged.
 
 === Fixed
 

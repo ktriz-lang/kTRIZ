@@ -242,6 +242,16 @@ dependencies {
 }
 ----
 
+From the next release on, `ktriz-core` and `ktriz-json` are Kotlin Multiplatform libraries with a JVM
+and a JavaScript (IR, built and tested on Node.js) target:
+
+* Gradle builds keep the coordinates above; Gradle picks the variant for the target.
+* Maven and other tools that read only POMs have to use `ktriz-core-jvm` and `ktriz-json-jvm` from
+  the next release on. For 0.6.0 the coordinates are still `ktriz-core` and `ktriz-json`.
+* On JavaScript only the bundled classical matrix is available; reading a matrix file of your own
+  (`ContradictionMatrixData.parse`, `fromFile`, `ktriz.matrix.file`) is JVM only. There is no npm
+  package.
+
 The command-line tool `ktriz` (`ktriz run`, `ktriz mcp`) is not published as a library; download the ZIP (see
 <<download,Download>>) or build it with `./gradlew :ktriz-cli:installDist` (see <<building,Building>>). The `ktriz-core` jar contains the
 bundled contradiction matrix; whether EU database rights attach to that compilation is not
@@ -309,10 +319,10 @@ loop actually consumes, not just the raw compiler text.
 | Module | Purpose
 
 | `ktriz-core`
-| The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `trizAnalysis`, `suField`, `incompleteSuField`, `chainSuField`, `doubleSuField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Bundles the classical 39x39 contradiction matrix as a classpath resource (`contradiction-matrix-1971.csv`). No dependencies beyond the Kotlin standard library and the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
+| The DSL itself: `EngineeringParameter`, `InventivePrinciple` with its English and German descriptions (`InventivePrinciple.text`), `Contradiction`, `ContradictionMatrix`, `ContradictionMatrixSource`, `functionModel`, `trizAnalysis`, `suField`, `incompleteSuField`, `chainSuField`, `doubleSuField`, `physicalContradiction`, `SeparationPrinciple`, `EvolutionLaw`, `EvolutionLawGroup`. Kotlin Multiplatform (JVM and JavaScript). Bundles the classical 39x39 contradiction matrix (`contradiction-matrix-1971.csv`: a classpath resource on the JVM, generated into the library for JavaScript). No dependencies beyond the Kotlin standard library and, on the JVM only, the `kotlin-logging` facade (no logging backend -- the runnable modules bring their own).
 
 | `ktriz-json`
-| The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). `api ktriz-core`; published since `v0.5.0`.
+| The versioned `ktriz-model` JSON format (see link:docs/model-json.adoc#model-json[Model JSON]). Kotlin Multiplatform (JVM and JavaScript). `api ktriz-core`; published since `v0.5.0`.
 
 | `ktriz-script`
 | The `*.ktriz.kts` scripting host: `KtrizScript`/`KtrizScriptCompilationConfiguration`, `KtrizScriptHost.eval`/`evalSource`, `KtrizScriptOutcome`, and the compile-only `check`/`checkSource` with `KtrizCheckOutcome`. `api ktriz-core` (not `implementation`) so `ktriz-core` types resolve inside a script's `wholeClasspath = true` compilation. Deliberately unsandboxed -- see link:docs/scripting.adoc#scripting[Running a script].
@@ -333,7 +343,8 @@ loop actually consumes, not just the raw compiler text.
 [#building]
 == Building
 
-Requires JDK 21 (set `JAVA_HOME` explicitly if your default JDK differs).
+Requires JDK 21 (set `JAVA_HOME` explicitly if your default JDK differs). `check` also runs the
+tests of `ktriz-core` and `ktriz-json` on Node.js; the first build downloads Node.js and Yarn.
 
 [source,shell]
 ----

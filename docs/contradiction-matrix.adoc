@@ -25,6 +25,9 @@ the *data* gap ADR-0003 tracked; the *legal* question it also tracked -- the
 EU sui generis database right on a concrete transcription -- stays an open,
 explicitly unresolved position; see kTRIZ-ADR-0003 for the current status.
 
+Using a matrix of your own is *JVM only*: the JavaScript target of `ktriz-core` serves the bundled
+matrix, whose data is generated from the same CSV file at build time.
+
 The parsing itself, `ContradictionMatrixData.parse(reader, provenance)`, is
 the pluggable matrix-source seam ADR-0003 calls for: it is a public, pure
 function of any `Reader`, so a user who holds a Matrix 2003/2010/2022 licence
