@@ -5,6 +5,7 @@ import dev.ktriz.script.KtrizScriptHost
 import dev.ktriz.script.KtrizScriptOutcome
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldStartWith
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.File
 
@@ -25,5 +26,17 @@ class TrimmingScriptTest :
             val outcome = KtrizScriptHost.evalSource(script)
             outcome.shouldBeInstanceOf<KtrizScriptOutcome.Success>()
             outcome.returnValue.shouldBeInstanceOf<TrimmingAnalysis>().toText() shouldBe shown
+        }
+
+        "a script without imports gets the German report".config(timeout = TIMEOUT) {
+            val outcome =
+                KtrizScriptHost.evalSource(
+                    """
+                    val fm = functionModel { useful(component("Pumpe"), component("Wasser"), "bewegt") }
+                    fm.trimmingAnalysis(keep = setOf("Wasser")).toText(TextLanguage.DE)
+                    """.trimIndent(),
+                )
+            outcome.shouldBeInstanceOf<KtrizScriptOutcome.Success>()
+            outcome.returnValue.shouldBeInstanceOf<String>() shouldStartWith "Trimming-Analyse:"
         }
     })

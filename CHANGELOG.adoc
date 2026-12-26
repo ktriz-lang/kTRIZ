@@ -8,6 +8,8 @@ without a deprecation period.
 
 === Added
 
+* `TrimmingAnalysis.toText(language)` gives the text report in English (default) or German. The
+  data, the JSON format, the MCP tools and `toString()` are unchanged.
 * `idea(...)` in `trizAnalysis` takes `answers`, a technical or physical contradiction of the same
   analysis; `SolutionIdea` has the property `answers`.
 * `ContradictionStatement`, the common type of `Contradiction` and `PhysicalContradiction`.

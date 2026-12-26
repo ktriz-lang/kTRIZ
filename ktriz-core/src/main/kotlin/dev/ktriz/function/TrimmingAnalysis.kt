@@ -1,5 +1,7 @@
 package dev.ktriz.function
 
+import dev.ktriz.core.TextLanguage
+
 /** The three classical trimming rules: a function carrier may be removed if one of them applies. */
 public enum class TrimmingRule(
     public val letter: String,
@@ -70,10 +72,14 @@ public data class TrimmingAnalysis internal constructor(
     val candidates: List<TrimmingCandidate>,
     val kept: List<Component>,
 ) {
-    /** A plain-text report in English. Long lists are cut with a note; the data is complete. */
-    public fun toText(): String = renderTrimmingText(this)
+    /**
+     * A plain-text report in [language]. Long lists are cut with a note; the data is complete.
+     * Names and verbs are inserted as written; the texts in the data (e.g. [TrimmingQuestion.text]) stay English.
+     */
+    @JvmOverloads
+    public fun toText(language: TextLanguage = TextLanguage.EN): String = renderTrimmingText(this, language)
 
-    /** The report of [toText]. */
+    /** The report of [toText], in English. */
     override fun toString(): String = toText()
 }
 

@@ -1,5 +1,6 @@
 package dev.ktriz.function
 
+import dev.ktriz.core.TextLanguage
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -78,6 +79,51 @@ private val EXPECTED_TEXT =
            B: Can Filter take over "holds" on itself?
            C: Can another remaining component take over "holds Filter"?
               - no hint in the model; other components, also from outside the model, may do
+    """.trimIndent()
+
+private val EXPECTED_TEXT_DE =
+    """
+    Trimming-Analyse: 4 Kandidaten, 1 Komponente behalten
+    Fragen zum Beantworten, keine Entscheidungen. Jeder Kandidat wird für sich geprüft.
+    Behalten: Water
+
+    1. Filter (2 mangelhafte Funktionen: 1 schädlich, 1 unzureichend)
+       Braucht einen neuen Funktionsträger:
+         Filter --cleans--> Water [unzureichend]
+           A: Die Komponente „Water“ wird behalten. Wird die Funktion „cleans“ an ihr trotzdem nicht mehr gebraucht?
+           B: Kann die Komponente „Water“ die Funktion „cleans“ an sich selbst übernehmen?
+           C: Kann eine andere verbleibende Komponente die Funktion „cleans“ an „Water“ übernehmen?
+              - Pump (bereits eine Funktion an „Water“)
+              - Valve (bereits eine Funktion an „Water“)
+       Entfällt mit der Komponente:
+         Filter --slows--> Water [schädlich]
+         Bracket --holds--> Filter [nützlich]
+
+    2. Pump (0 mangelhafte Funktionen)
+       Braucht einen neuen Funktionsträger:
+         Pump --moves--> Water [nützlich]
+           A: Die Komponente „Water“ wird behalten. Wird die Funktion „moves“ an ihr trotzdem nicht mehr gebraucht?
+           B: Kann die Komponente „Water“ die Funktion „moves“ an sich selbst übernehmen?
+           C: Kann eine andere verbleibende Komponente die Funktion „moves“ an „Water“ übernehmen?
+              - Filter (bereits eine Funktion an „Water“)
+              - Valve (bereits eine Funktion an „Water“)
+
+    3. Valve (0 mangelhafte Funktionen)
+       Braucht einen neuen Funktionsträger:
+         Valve --stops--> Water [nützlich]
+           A: Die Komponente „Water“ wird behalten. Wird die Funktion „stops“ an ihr trotzdem nicht mehr gebraucht?
+           B: Kann die Komponente „Water“ die Funktion „stops“ an sich selbst übernehmen?
+           C: Kann eine andere verbleibende Komponente die Funktion „stops“ an „Water“ übernehmen?
+              - Pump (bereits eine Funktion an „Water“)
+              - Filter (bereits eine Funktion an „Water“)
+
+    4. Bracket (0 mangelhafte Funktionen)
+       Braucht einen neuen Funktionsträger:
+         Bracket --holds--> Filter [nützlich]
+           A: Wird die Funktion „holds“ an „Filter“ nicht mehr gebraucht, zum Beispiel weil die Komponente „Filter“ ebenfalls entfällt?
+           B: Kann die Komponente „Filter“ die Funktion „holds“ an sich selbst übernehmen?
+           C: Kann eine andere verbleibende Komponente die Funktion „holds“ an „Filter“ übernehmen?
+              - kein Hinweis im Modell; andere Komponenten, auch von außerhalb des Modells, können infrage kommen
     """.trimIndent()
 
 class TrimmingAnalysisTest :
@@ -315,5 +361,156 @@ class TrimmingAnalysisTest :
         "toString is the text report" {
             val analysis = purifier().trimmingAnalysis(keep = setOf("Water"))
             analysis.toString() shouldBe analysis.toText()
+        }
+
+        "the German report of the example model" {
+            val analysis = purifier().trimmingAnalysis(keep = setOf("Water"))
+            analysis.toText(TextLanguage.DE) shouldBe EXPECTED_TEXT_DE
+        }
+
+        "English is the default and stays the result of toString, also after a German report" {
+            val analysis = purifier().trimmingAnalysis(keep = setOf("Water"))
+            analysis.toText(TextLanguage.DE)
+            analysis.toText() shouldBe EXPECTED_TEXT
+            analysis.toText(TextLanguage.EN) shouldBe EXPECTED_TEXT
+            analysis.toString() shouldBe EXPECTED_TEXT
+        }
+
+        "German singular and plural in the head, and the notes of a component without a useful function" {
+            val one = functionModel { component("Produkt") }.trimmingAnalysis().toText(TextLanguage.DE)
+            one shouldContain "Trimming-Analyse: 1 Kandidat, 0 Komponenten behalten\n"
+            one shouldContain "Nichts ist als behalten markiert, daher kann auch das Zielprodukt aufgeführt sein."
+            one shouldContain
+                "   Keine nützliche Funktion an einer anderen Komponente ist erfasst. " +
+                "Prüfen Sie, ob dies das Zielprodukt ist oder ob das Modell unvollständig ist."
+            val model = purifier()
+            val all = model.components.map { it.name }.toSet()
+            model.trimmingAnalysis(keep = all).toText(TextLanguage.DE) shouldContain
+                "Trimming-Analyse: 0 Kandidaten, 5 Komponenten behalten"
+            functionModel {
+                component("a")
+                component("b")
+            }.trimmingAnalysis(keep = setOf("a", "b")).toText(TextLanguage.DE) shouldContain
+                "Trimming-Analyse: 0 Kandidaten, 2 Komponenten behalten"
+            functionModel { }.trimmingAnalysis().toText(TextLanguage.DE) shouldBe
+                "Trimming-Analyse: 0 Kandidaten, 0 Komponenten behalten\n" +
+                "Fragen zum Beantworten, keine Entscheidungen. Jeder Kandidat wird für sich geprüft."
+        }
+
+        "one flawed function in German, also an excessive one" {
+            val text =
+                functionModel { excessive(component("a"), component("b"), "heizt") }
+                    .trimmingAnalysis(keep = setOf("b"))
+                    .toText(TextLanguage.DE)
+            text shouldContain "1. a (1 mangelhafte Funktion: 1 übermäßig)"
+            text shouldContain "a --heizt--> b [übermäßig]"
+        }
+
+        "the three reasons of a carrier in German" {
+            val text =
+                functionModel {
+                    val candidate = component("candidate")
+                    val target = component("target")
+                    useful(candidate, target, "cools")
+                    useful(component("same"), target, "cools")
+                    useful(component("acts"), target, "holds")
+                    useful(component("elsewhere"), component("other"), "cools")
+                }.trimmingAnalysis(keep = setOf("target", "other", "same", "acts", "elsewhere"))
+                    .toText(TextLanguage.DE)
+            text shouldContain "- same (bereits dieselbe Funktion „cools“ an „target“)"
+            text shouldContain "- acts (bereits eine Funktion an „target“)"
+            text shouldContain "- elsewhere (Funktion „cools“ an einem anderen Objekt)"
+        }
+
+        "German notes for cut carriers, singular and plural" {
+            fun report(count: Int): String =
+                functionModel {
+                    val x = component("x")
+                    repeat(count) { useful(component("c$it"), x, "v") }
+                }.trimmingAnalysis(keep = setOf("x")).toText(TextLanguage.DE)
+            report(12) shouldContain "          ... (1 weitere Komponente)"
+            report(14) shouldContain "          ... (3 weitere Komponenten)"
+        }
+
+        "German notes for cut functions, singular and plural" {
+            fun report(count: Int): String =
+                functionModel {
+                    val a = component("a")
+                    val x = component("x")
+                    repeat(count) { useful(a, x, "v$it") }
+                }.trimmingAnalysis(keep = setOf("x")).toText(TextLanguage.DE)
+            report(1001) shouldContain "     ... (1 weitere Funktion)"
+            report(1002) shouldContain "     ... (2 weitere Funktionen)"
+        }
+
+        "German notes for cut candidates and kept components, singular and plural" {
+            fun model(count: Int) = functionModel { repeat(count) { component("c$it") } }
+
+            fun candidates(count: Int) = model(count).trimmingAnalysis().toText(TextLanguage.DE)
+
+            fun kept(count: Int): String {
+                val model = model(count)
+                return model.trimmingAnalysis(model.components.map { it.name }.toSet()).toText(TextLanguage.DE)
+            }
+            candidates(1001) shouldContain "\n... (1 weiterer Kandidat)"
+            candidates(1002) shouldContain "\n... (2 weitere Kandidaten)"
+            kept(1001) shouldContain "c999, ... (1 weitere Komponente)"
+            kept(1002) shouldContain "c999, ... (2 weitere Komponenten)"
+        }
+
+        "an object that is kept but cut from the list is still named as kept" {
+            val model =
+                functionModel {
+                    val kept = List(1001) { component("k$it") }
+                    useful(component("a"), kept.last(), "v")
+                }
+            val analysis = model.trimmingAnalysis(keep = List(1001) { "k$it" }.toSet())
+            analysis.toText(TextLanguage.DE) shouldContain "Die Komponente „k1000“ wird behalten."
+        }
+
+        "line breaks in names and verbs add no lines to the German report" {
+            fun model(
+                a: String,
+                b: String,
+                verb: String,
+            ) = functionModel {
+                useful(component(a), component(b), verb)
+                useful(component("same"), component(b), verb)
+                useful(component("elsewhere"), component("o"), verb)
+            }
+
+            val plain = model("a b", "c d", "e f").trimmingAnalysis()
+            val broken = model("a\nb", "c\r\nd", "e\rf").trimmingAnalysis()
+            broken.toText(TextLanguage.DE) shouldBe plain.toText(TextLanguage.DE)
+            val keptPlain = model("a b", "c d", "e f").trimmingAnalysis(setOf("c d"))
+            val keptBroken = model("a\nb", "c\r\nd", "e\rf").trimmingAnalysis(setOf("c\r\nd"))
+            keptBroken.toText(TextLanguage.DE) shouldBe keptPlain.toText(TextLanguage.DE)
+        }
+
+        "a German report does not change the data" {
+            val analysis = purifier().trimmingAnalysis(keep = setOf("Water"))
+            analysis.toText(TextLanguage.DE)
+            analysis
+                .candidate("Filter")
+                .functionsToReassign
+                .single()
+                .questions[0]
+                .text shouldBe "Water is kept. Is \"cleans Water\" no longer needed all the same?"
+        }
+
+        "a German report of a German model has no English words" {
+            val text =
+                functionModel {
+                    val pumpe = component("Pumpe")
+                    val filter = component("Filter")
+                    val wasser = component("Wasser")
+                    useful(pumpe, wasser, "bewegt")
+                    insufficient(filter, wasser, "reinigt")
+                    harmful(filter, wasser, "bremst")
+                    useful(component("Halter"), filter, "trägt")
+                    useful(component("Gebläse"), component("Luft"), "bewegt")
+                }.trimmingAnalysis(keep = setOf("Wasser")).toText(TextLanguage.DE)
+            listOf("candidate", "flawed", "Needs", "Falls away", "already", "Can ", "useful", "harmful")
+                .forEach { text shouldNotContain it }
         }
     })

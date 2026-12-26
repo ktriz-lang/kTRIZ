@@ -119,6 +119,23 @@ The script needs no imports. In library code, import `dev.ktriz.function.trimmin
 result holds the same data as the report in `candidates` and `kept`, and `toText()` returns the report.
 Unreleased, after `v0.5.0`: `println` of the result prints this report too.
 
+[#trimming-german]
+=== German report
+
+Unreleased, after `v0.5.0`: `toText` takes a `TextLanguage`. In a script, print the German report
+with:
+
+[source,kotlin]
+----
+val fm = functionModel {
+    useful(from = component("Pump"), to = component("Water"), verb = "moves")
+}
+println(fm.trimmingAnalysis(keep = setOf("Water")).toText(TextLanguage.DE))
+----
+
+Without such a call, `ktriz run` shows the English report, and `println` of the result and
+`toString()` stay English. Names and verbs are inserted as written.
+
 [#trimming-keep]
 == Components that are no candidates
 
@@ -177,7 +194,9 @@ The tool `analyze_trimming` returns the same analysis, see link:mcp-server.adoc#
 * Verbs are compared without synonyms.
 * Each candidate is examined on its own; the analysis does not follow chains of removals.
 * Only device models; no process trimming.
-* English only, and there is no JSON format for the result (the `ktriz-model` format is unchanged).
+* Only the text report is available in German. The data (e.g. the question texts), the MCP tool
+  `analyze_trimming` and the default output of a script are English. There is no Markdown report.
+* There is no JSON format for the result (the `ktriz-model` format is unchanged).
 * The report of `trizAnalysis` does not contain a trimming analysis.
 * The text report lists at most 1,000 candidates, 1,000 functions per candidate and 10 carriers per
   function; the data is complete. Line breaks in names and verbs become spaces.

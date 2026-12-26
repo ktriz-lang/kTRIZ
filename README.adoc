@@ -59,7 +59,7 @@ What works today (v0.5.0; 887 Kotest test cases):
   classical separation principles.
 * Whole analyses (`trizAnalysis { }`) with text and Markdown reports in English and German.
 * Trimming on function models (`trimmingAnalysis()`, MCP `analyze_trimming`): candidates and the
-  questions of the trimming rules, no decisions.
+  questions of the trimming rules, no decisions; text report in English and German.
 * Cause-effect chains (`causeChain { }`, MCP `analyze_cause_chain`): root causes, paths and a question
   per cause when looking for a key disadvantage, no selection; also part of `trizAnalysis`.
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in

@@ -65,7 +65,8 @@ nothing else.
 
 To examine the function model of an analysis for trimming, call
 `analysis.functionModel?.trimmingAnalysis(keep = ...)`, see link:trimming.adoc#trimming[Trimming]; the
-report of an analysis does not contain it.
+report of an analysis does not contain it. Its `toText` takes a `TextLanguage` too (unreleased,
+after `v0.5.0`).
 
 [#report]
 == Reports
