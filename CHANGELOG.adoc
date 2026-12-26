@@ -6,7 +6,11 @@ without a deprecation period.
 
 == Unreleased
 
-== v0.7.0 -- 2026-12-26
+== v0.7.1 -- 2026-12-26
+
+The first GitHub release since v0.6.0. v0.7.0 reached Maven Central only: its GitHub release
+failed, so this section lists everything since v0.6.0. The libraries differ from v0.7.0 in the
+version number only.
 
 === Added
 
@@ -44,10 +48,16 @@ without a deprecation period.
 
 === Fixed
 
+* The release workflow failed on every platform because the runtime ZIP smoke test looked for the
+  JDK vendor in a file that `jlink` does not write it to. CI now runs the same check.
 * A `ktriz-model` document may have at most 64 fields in one object. Many field names with equal
   hash codes could otherwise take minutes to parse on JavaScript.
 * The MCP tool `check_script` frees its slot before it returns, so a check that follows directly is
   not answered with `check_busy`.
+
+== v0.7.0 -- 2026-12-26
+
+Published to Maven Central only, there is no GitHub release. Its changes are listed under v0.7.1.
 
 == v0.6.0 -- 2026-12-26
 

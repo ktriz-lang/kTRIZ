@@ -4,10 +4,10 @@ image::docs/images/ktriz-banner.png[kTRIZ — Kotlin TRIZ DSL,link=https://githu
 
 Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 
-WARNING: kTRIZ is pre-release software. The current tag is `v0.7.0`. The libraries are
+WARNING: kTRIZ is pre-release software. The current tag is `v0.7.1`. The libraries are
 published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
 command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); Homebrew and Scoop can
-install it; since v0.7.0 `.deb` and `.rpm` packages are attached to the GitHub release
+install it; since v0.7.1 `.deb` and `.rpm` packages are attached to the GitHub release
 (see <<linux-packages,Linux packages>>). There are no apt or rpm repositories and no graphical installers. The API is unstable, and breaking changes may happen in any release. What exists: the
 contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
@@ -45,7 +45,7 @@ the wrong parameter under `improving =` is still not detected.
 
 == Status
 
-What works today (v0.7.0; 955 test cases on the JVM):
+What works today (v0.7.1; 955 test cases on the JVM):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -80,8 +80,8 @@ https://github.com/ktriz-lang/kTRIZ/releases[GitHub releases page]. It needs a J
 
 [source,shell]
 ----
-unzip ktriz-0.7.0.zip
-export PATH="$PWD/ktriz-0.7.0/bin:$PATH"
+unzip ktriz-0.7.1.zip
+export PATH="$PWD/ktriz-0.7.1/bin:$PATH"
 ktriz --version
 ----
 
@@ -108,7 +108,7 @@ scoop install ktriz
 [#runtime-zip]
 === With a bundled Java runtime
 
-Since v0.7.0 a release also carries
+Since v0.7.1 a release also carries
 `ktriz-runtime-<version>-<os>-<arch>.zip` with its own Java runtime, so no JDK has to be
 installed, and a `.sha256` file for each ZIP. Platforms: `linux-x86_64`, `linux-aarch64`,
 `darwin-arm64`, `darwin-x86_64` and `windows-x86_64`. Unpack it and call `bin/ktriz`
@@ -134,7 +134,7 @@ Limits:
 [#linux-packages]
 === Linux packages
 
-Since v0.7.0 a release also carries a `.deb`
+Since v0.7.1 a release also carries a `.deb`
 (`amd64`, `arm64`) and an `.rpm` (`x86_64`, `aarch64`) with their own Java runtime, and a `.sha256`
 file for each. Download the file from the GitHub releases page and install it:
 
@@ -260,11 +260,11 @@ v0.5.0; JDK 21 or newer):
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("dev.ktriz:ktriz-core:0.7.0")         // DSL, matrix, models
-    // implementation("dev.ktriz:ktriz-render-kuml:0.7.0") // SVG rendering
-    // implementation("dev.ktriz:ktriz-script:0.7.0")      // *.ktriz.kts scripting host
-    // implementation("dev.ktriz:ktriz-mcp:0.7.0")         // MCP server as a library
-    // implementation("dev.ktriz:ktriz-json:0.7.0")        // ktriz-model JSON format
+    implementation("dev.ktriz:ktriz-core:0.7.1")         // DSL, matrix, models
+    // implementation("dev.ktriz:ktriz-render-kuml:0.7.1") // SVG rendering
+    // implementation("dev.ktriz:ktriz-script:0.7.1")      // *.ktriz.kts scripting host
+    // implementation("dev.ktriz:ktriz-mcp:0.7.1")         // MCP server as a library
+    // implementation("dev.ktriz:ktriz-json:0.7.1")        // ktriz-model JSON format
 }
 ----
 

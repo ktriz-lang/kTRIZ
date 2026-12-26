@@ -96,7 +96,7 @@ from the `CHANGELOG.adoc` section of the version, and attaches:
 * `ktriz-runtime-X.Y.Z-<platform>.zip` for `linux-x86_64`, `linux-aarch64`, `darwin-arm64`,
   `darwin-x86_64` and `windows-x86_64`, built with Temurin on a runner of that platform and tested
   with `scripts/smoke-runtime-zip.sh`,
-* since `v0.7.0`, `ktriz_X.Y.Z_amd64.deb`, `ktriz_X.Y.Z_arm64.deb`,
+* since `v0.7.1`, `ktriz_X.Y.Z_amd64.deb`, `ktriz_X.Y.Z_arm64.deb`,
   `ktriz-X.Y.Z-1.x86_64.rpm` and `ktriz-X.Y.Z-1.aarch64.rpm`, built from the Linux runtime ZIPs
   with `scripts/package-linux.sh`,
 * a `.sha256` file for each of these files.
