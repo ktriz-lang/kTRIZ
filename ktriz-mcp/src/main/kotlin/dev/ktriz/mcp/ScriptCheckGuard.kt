@@ -14,6 +14,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** Max. length (characters) of a script the check_script tool accepts. */
 internal const val MAX_CHECK_SOURCE_CHARS = 100_000
@@ -118,14 +119,18 @@ internal fun guardedCheck(
             if (e !is Exception) throw e
             return CheckWorkerOutcome.Failed("the compiler process could not be started")
         }
-    process.onExit().whenComplete { _, _ -> checkPermits.release() }
+    val released = AtomicBoolean()
+    val release = { if (released.compareAndSet(false, true)) checkPermits.release() }
+    process.onExit().whenComplete { _, _ -> release() }
     try {
         return supervise(process, source, timeoutMs)
     } catch (e: InterruptedException) {
         Thread.currentThread().interrupt()
         throw CancellationException("check interrupted")
     } finally {
-        if (process.isAlive) process.destroyForcibly()
+        // onExit runs asynchronously: a child that has ended frees its permit before the return,
+        // so the next check is not answered with Busy.
+        if (process.isAlive) process.destroyForcibly() else release()
     }
 }
 

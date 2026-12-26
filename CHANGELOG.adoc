@@ -15,6 +15,11 @@ without a deprecation period.
 * A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
 * CI also runs the build on macOS and Windows and builds the runtime ZIPs.
 
+=== Fixed
+
+* The MCP tool `check_script` frees its slot before it returns, so a check that follows directly is
+  not answered with `check_busy`.
+
 == v0.6.0 -- 2026-12-26
 
 Readable results and reports: ideas can name the contradiction they answer, reports ask questions about a next step, and the trimming and cause chain reports exist in German. Not binary compatible with v0.5.0 (see Changed).
