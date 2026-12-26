@@ -4,7 +4,8 @@
 
 The module `ktriz-web` is a small JavaScript facade over `ktriz-core` and `ktriz-json`, meant for a
 playground that runs entirely in the browser. It is not published to Maven Central or npm, it is
-not part of the ZIPs, and there is no user interface yet.
+not part of the ZIPs. It has no user interface of its own; the playground on
+https://ktriz.dev/playground/ is built from it.
 
 The bundle is one ES module without imports, `ktriz-web.mjs`, with its TypeScript declarations in
 `ktriz-web.d.mts` (the extension TypeScript expects next to an `.mjs` file).

@@ -4,11 +4,11 @@ image::docs/images/ktriz-banner.png[kTRIZ — Kotlin TRIZ DSL,link=https://githu
 
 Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 
-WARNING: kTRIZ is pre-release software. The current tag is `v0.6.0`. The libraries are
+WARNING: kTRIZ is pre-release software. The current tag is `v0.7.0`. The libraries are
 published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
 command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); Homebrew and Scoop can
-install it; from the next release on, `.deb` and `.rpm` packages are attached to the GitHub release
-(see <<linux-packages,Linux packages>>). There are no package repositories or installers. The API is unstable, and breaking changes may happen in any release. What exists: the
+install it; since v0.7.0 `.deb` and `.rpm` packages are attached to the GitHub release
+(see <<linux-packages,Linux packages>>). There are no apt or rpm repositories and no graphical installers. The API is unstable, and breaking changes may happen in any release. What exists: the
 contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
 solutions, physical contradictions with the four classical separation
@@ -45,7 +45,7 @@ the wrong parameter under `improving =` is still not detected.
 
 == Status
 
-What works today (v0.6.0; 925 Kotest test cases):
+What works today (v0.7.0; 955 test cases on the JVM):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -80,8 +80,8 @@ https://github.com/ktriz-lang/kTRIZ/releases[GitHub releases page]. It needs a J
 
 [source,shell]
 ----
-unzip ktriz-0.6.0.zip
-export PATH="$PWD/ktriz-0.6.0/bin:$PATH"
+unzip ktriz-0.7.0.zip
+export PATH="$PWD/ktriz-0.7.0/bin:$PATH"
 ktriz --version
 ----
 
@@ -89,8 +89,8 @@ ktriz --version
 === Homebrew and Scoop
 
 Both install the ZIP of the latest release. Homebrew brings its own JDK 21; with Scoop, Java 21
-has to be installed first. The formula is tested on macOS, the manifest on Windows; Linuxbrew is
-untested.
+has to be installed first. The formula is tested in CI on macOS and on Ubuntu (Linuxbrew, x86_64), the
+manifest on Windows.
 
 [source,shell]
 ----
@@ -108,7 +108,7 @@ scoop install ktriz
 [#runtime-zip]
 === With a bundled Java runtime
 
-Starting with the next release (not v0.6.0 or earlier), a release also carries
+Since v0.7.0 a release also carries
 `ktriz-runtime-<version>-<os>-<arch>.zip` with its own Java runtime, so no JDK has to be
 installed, and a `.sha256` file for each ZIP. Platforms: `linux-x86_64`, `linux-aarch64`,
 `darwin-arm64`, `darwin-x86_64` and `windows-x86_64`. Unpack it and call `bin/ktriz`
@@ -132,9 +132,9 @@ Limits:
   `THIRD-PARTY-NOTICES` and `runtime/legal/` in the ZIP.
 
 [#linux-packages]
-=== Linux packages (from the next release)
+=== Linux packages
 
-Starting with the next release (not v0.6.0 or earlier), a release also carries a `.deb`
+Since v0.7.0 a release also carries a `.deb`
 (`amd64`, `arm64`) and an `.rpm` (`x86_64`, `aarch64`) with their own Java runtime, and a `.sha256`
 file for each. Download the file from the GitHub releases page and install it:
 
@@ -260,20 +260,20 @@ v0.5.0; JDK 21 or newer):
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("dev.ktriz:ktriz-core:0.6.0")         // DSL, matrix, models
-    // implementation("dev.ktriz:ktriz-render-kuml:0.6.0") // SVG rendering
-    // implementation("dev.ktriz:ktriz-script:0.6.0")      // *.ktriz.kts scripting host
-    // implementation("dev.ktriz:ktriz-mcp:0.6.0")         // MCP server as a library
-    // implementation("dev.ktriz:ktriz-json:0.6.0")        // ktriz-model JSON format
+    implementation("dev.ktriz:ktriz-core:0.7.0")         // DSL, matrix, models
+    // implementation("dev.ktriz:ktriz-render-kuml:0.7.0") // SVG rendering
+    // implementation("dev.ktriz:ktriz-script:0.7.0")      // *.ktriz.kts scripting host
+    // implementation("dev.ktriz:ktriz-mcp:0.7.0")         // MCP server as a library
+    // implementation("dev.ktriz:ktriz-json:0.7.0")        // ktriz-model JSON format
 }
 ----
 
-From the next release on, `ktriz-core` and `ktriz-json` are Kotlin Multiplatform libraries with a JVM
+Since v0.7.0, `ktriz-core` and `ktriz-json` are Kotlin Multiplatform libraries with a JVM
 and a JavaScript (IR, built and tested on Node.js) target:
 
 * Gradle builds keep the coordinates above; Gradle picks the variant for the target.
-* Maven and other tools that read only POMs have to use `ktriz-core-jvm` and `ktriz-json-jvm` from
-  the next release on. For 0.6.0 the coordinates are still `ktriz-core` and `ktriz-json`.
+* Maven and other tools that read only POMs have to use `ktriz-core-jvm` and `ktriz-json-jvm` since
+  v0.7.0. Up to 0.6.0 the coordinates are `ktriz-core` and `ktriz-json`.
 * On JavaScript only the bundled classical matrix is available; reading a matrix file of your own
   (`ContradictionMatrixData.parse`, `fromFile`, `ktriz.matrix.file`) is JVM only. There is no npm
   package.

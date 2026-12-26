@@ -145,7 +145,7 @@ exit code `1` and nothing on stdout.
 
 == Library use
 
-The module `ktriz-json` is on Maven Central since `v0.5.0`. From the next release on it is a Kotlin
+The module `ktriz-json` is on Maven Central since `v0.5.0`. Since `v0.7.0` it is a Kotlin
 Multiplatform library (JVM and JavaScript) with the same format and messages on both targets;
 Maven users then depend on `ktriz-json-jvm`.
 

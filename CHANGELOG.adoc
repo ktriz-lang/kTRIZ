@@ -6,27 +6,34 @@ without a deprecation period.
 
 == Unreleased
 
+== v0.7.0 -- 2026-12-26
+
 === Added
 
-* From the next release on, `ktriz-runtime-<version>-<os>-<arch>.zip` with a bundled Java runtime
+* `ktriz-runtime-<version>-<os>-<arch>.zip` with a bundled Java runtime
   for `linux-x86_64`, `linux-aarch64`, `darwin-arm64`, `darwin-x86_64` and `windows-x86_64`, not
   signed or notarized. Gradle task `:ktriz-cli:runtimeZip` and smoke test
   `scripts/smoke-runtime-zip.sh`.
 * Module `ktriz-web`: a JavaScript facade for a browser playground, built into one ES module with
   TypeScript declarations. Functions `catalog`, `lookupMatrix` and `validateModel`; Gradle tasks
   `:ktriz-web:webBundle` and `:ktriz-web:copyWebBundle`. It is not published, not part of the ZIPs
-  and has no user interface yet. See `docs/web-bundle.adoc`.
-* From the next release on, Linux packages built from the runtime ZIPs: `ktriz_<version>_<arch>.deb`
+  and has no user interface in this repository; the playground on https://ktriz.dev/playground/ is
+  built from it. See `docs/web-bundle.adoc`.
+* Linux packages built from the runtime ZIPs: `ktriz_<version>_<arch>.deb`
   (`amd64`, `arm64`) and `ktriz-<version>-1.<arch>.rpm` (`x86_64`, `aarch64`), each with a `.sha256`
   file. They are not signed, there is no apt or rpm repository and no automatic update. Built by
   `scripts/package-linux.sh`.
-* A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
+* A release workflow that attaches the ZIPs, the `.deb` and `.rpm` packages and a `.sha256` file for
+  each to the GitHub release.
+* Homebrew tap (`brew install ktriz-lang/ktriz/ktriz`) and Scoop bucket
+  (https://github.com/ktriz-lang/scoop-ktriz) that install the distribution ZIP of the latest
+  release. Scoop needs Java 21 installed.
 * CI also runs the build on macOS and Windows and builds the runtime ZIPs. On Linux it builds the
   packages, installs the deb on Ubuntu and the rpm on Fedora, tests them with
   `scripts/smoke-linux-package.sh` and removes them again.
-* From the next release on, `ktriz-core` and `ktriz-json` also have a JavaScript (IR) target, built
+* `ktriz-core` and `ktriz-json` also have a JavaScript (IR) target, built
   and tested on Node.js. On JavaScript only the bundled matrix is available; reading your own matrix
-  file stays JVM only. There is no npm package and no browser user interface.
+  file stays JVM only. There is no npm package.
 
 === Changed
 
