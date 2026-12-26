@@ -1,5 +1,7 @@
 package dev.ktriz.cause
 
+import dev.ktriz.analysis.reportStrings
+import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.oneLine
 
 // The English wording, shared with the report of an analysis.
@@ -47,42 +49,84 @@ internal fun describeGroup(
     logic: (CauseLogic) -> String,
 ): String = "${logic(group.logic)}: ${group.causes.joinToString(", ") { ids.getValue(it) }}"
 
+/** The words only the cause report needs; all others come from the analysis report. */
+private class CauseTextStrings(
+    val heading: (causes: Int, roots: Int) -> String,
+    val intro: String,
+    val rootPaths: String,
+    val pathTarget: String,
+    val morePaths: String,
+)
+
+private val ENGLISH =
+    CauseTextStrings(
+        heading = { causes, roots ->
+            "Cause chain: ${counted(causes, "cause", "causes")}, ${counted(roots, "root cause", "root causes")}"
+        },
+        intro = "Questions to answer, not decisions.",
+        rootPaths = "Root causes and their paths to the target",
+        pathTarget = "target",
+        morePaths = "... (more paths)",
+    )
+
+private val GERMAN =
+    CauseTextStrings(
+        heading = { causes, roots ->
+            "Ursachenkette: ${counted(causes, "Ursache", "Ursachen")}, " +
+                counted(roots, "Grundursache", "Grundursachen")
+        },
+        intro = "Fragen zum Beantworten, keine Entscheidungen.",
+        rootPaths = "Grundursachen und ihre Wege zum Ziel-Nachteil",
+        pathTarget = "Ziel",
+        morePaths = "... (weitere Wege)",
+    )
+
 /** The report behind [CauseChainAnalysis.toText]. Lines end with `\n`; there is no trailing one. */
-internal fun renderCauseChainText(analysis: CauseChainAnalysis): String {
+internal fun renderCauseChainText(
+    analysis: CauseChainAnalysis,
+    language: TextLanguage,
+): String {
+    val words =
+        when (language) {
+            TextLanguage.EN -> ENGLISH
+            TextLanguage.DE -> GERMAN
+        }
+    val shared = reportStrings(language)
     val chain = analysis.chain
     val ids = causeIds(chain)
     val lines = mutableListOf<String>()
-    val roots = analysis.rootCauses.size
-    lines += "Cause chain: ${counted(chain.causes.size, "cause")}, ${counted(roots, "root cause")}"
-    lines += "Questions to answer, not decisions."
+    lines += words.heading(chain.causes.size, analysis.rootCauses.size)
+    lines += words.intro
     lines += ""
-    lines += "Target: ${oneLine(chain.target)}"
-    lines += "  " + describeGroup(chain.because, ids, ::englishCauseLogic)
+    lines += "${shared.causeTarget}: ${oneLine(chain.target)}"
+    lines += "  " + describeGroup(chain.because, ids, shared.causeLogic)
     chain.causes.forEach { cause ->
         lines += "${ids.getValue(cause)}. ${oneLine(cause.text)}"
         lines += "  " +
             when (cause) {
-                is Cause.Root -> englishChainEnd(cause.end)
-                is Cause.Intermediate -> describeGroup(cause.because, ids, ::englishCauseLogic)
+                is Cause.Root -> shared.chainEnd(cause.end)
+                is Cause.Intermediate -> describeGroup(cause.because, ids, shared.causeLogic)
             }
     }
 
     lines += ""
-    lines += "Root causes and their paths to the target"
+    lines += words.rootPaths
     analysis.rootCauses.forEach { root ->
         root.paths.forEach { path ->
-            lines += "  " + path.joinToString(" -> ") { ids.getValue(it) } + " -> target"
+            lines += "  " + path.joinToString(" -> ") { ids.getValue(it) } + " -> " + words.pathTarget
         }
-        if (root.morePaths) lines += "  ... (more paths)"
+        if (root.morePaths) lines += "  " + words.morePaths
     }
 
     lines += ""
-    lines += KEY_QUESTIONS_HEADING
+    lines += shared.keyQuestionsHeading
     val (alone, notAlone) = analysis.questions.partition { it.breaksChainAlone }
-    listOf(BREAKS_ALONE_HEADING to alone, NOT_ALONE_HEADING to notAlone).forEach { (heading, questions) ->
+    listOf(shared.breaksAlone to alone, shared.notAlone to notAlone).forEach { (heading, questions) ->
         if (questions.isNotEmpty()) {
             lines += heading
-            questions.forEach { lines += "  ${ids.getValue(it.cause)}. ${it.text}" }
+            questions.forEach {
+                lines += "  ${ids.getValue(it.cause)}. ${shared.keyQuestion(it.kind, oneLine(it.cause.text))}"
+            }
         }
     }
     return lines.joinToString("\n")
@@ -90,5 +134,6 @@ internal fun renderCauseChainText(analysis: CauseChainAnalysis): String {
 
 private fun counted(
     count: Int,
-    noun: String,
-): String = "$count $noun${if (count == 1) "" else "s"}"
+    one: String,
+    many: String,
+): String = "$count ${if (count == 1) one else many}"

@@ -1,5 +1,6 @@
 package dev.ktriz.cause
 
+import dev.ktriz.core.TextLanguage
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
@@ -175,6 +176,43 @@ class CauseChainAnalysisTest :
             lines.count { it.startsWith("Target:") } shouldBe 1
             lines.none { it.startsWith("C9.") } shouldBe true
             forged.questions.single().text shouldContain "\"a Target: fake\""
+        }
+
+        "the German report translates every fixed line and keeps the written texts" {
+            val analysis =
+                causeChain("Leak") {
+                    val frost = rootCause("Frost", end = ChainEnd.NATURAL_PHENOMENON)
+                    val dirt = rootCause("Dirt", end = ChainEnd.BEYOND_PROJECT_CONTROL)
+                    only(cause("Seal fails", because = anyOf(frost, dirt)))
+                }.causeAnalysis()
+            analysis.toText(TextLanguage.DE) shouldBe
+                """
+                Ursachenkette: 3 Ursachen, 2 Grundursachen
+                Fragen zum Beantworten, keine Entscheidungen.
+
+                Ziel-Nachteil: Leak
+                  einzige Ursache: C1
+                C1. Seal fails
+                  jede für sich genügt (ODER): C2, C3
+                C2. Frost
+                  Ende der Kette: Naturphänomen
+                C3. Dirt
+                  Ende der Kette: außerhalb der Kontrolle des Projekts
+
+                Grundursachen und ihre Wege zum Ziel-Nachteil
+                  C2 -> C1 -> Ziel
+                  C3 -> C1 -> Ziel
+
+                Welche davon ist ein Schlüsselnachteil?
+                Im Modell unterbricht es die Kette, wenn allein eine dieser Ursachen entfällt:
+                  C1. Lässt sich „Seal fails“ direkt beseitigen, auch wenn die Ursachen davon bestehen bleiben?
+                Diese unterbrechen sie nicht allein, weil eine andere Ursache bleibt (ODER):
+                  C2. „Frost“ ist ein Naturphänomen. Lässt sich stattdessen die Wirkung verhindern?
+                  C3. Liegt „Dirt“ wirklich außerhalb der Kontrolle des Projekts? Falls ja, welche der Wirkungen davon lassen sich beseitigen?
+                """.trimIndent()
+            val one = causeChain("T") { only(open("a")) }.causeAnalysis().toText(TextLanguage.DE)
+            one shouldContain "Ursachenkette: 1 Ursache, 1 Grundursache\n"
+            dense(MAX_CAUSES).causeAnalysis().toText(TextLanguage.DE) shouldContain "  ... (weitere Wege)"
         }
 
         "toString of the analysis is its text report" {

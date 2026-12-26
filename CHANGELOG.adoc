@@ -18,6 +18,7 @@ without a deprecation period.
   cells, for all four separation principles and for the five classes of standard solutions. Nothing
   is selected or ranked.
 * The text output of `ktriz resolve` asks the same questions about an empty matrix cell.
+* `CauseChainAnalysis.toText(language)` gives the text report in English (default) or German.
 * With `ktriz run --output json`, the content of `report` and `returnValue` changes accordingly; the
   format does not.
 

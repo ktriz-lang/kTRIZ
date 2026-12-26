@@ -1,5 +1,6 @@
 package dev.ktriz.cause
 
+import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.oneLine
 
 /** Maximum number of paths listed for one root cause; a chain can have exponentially many. */
@@ -55,8 +56,11 @@ public data class CauseChainAnalysis internal constructor(
     val rootCauses: List<RootCausePaths>,
     val questions: List<KeyDisadvantageQuestion>,
 ) {
-    /** A plain-text report in English. */
-    public fun toText(): String = renderCauseChainText(this)
+    /**
+     * A plain-text report in [language]. Texts you wrote are not translated, and
+     * [KeyDisadvantageQuestion.text] stays English.
+     */
+    public fun toText(language: TextLanguage = TextLanguage.EN): String = renderCauseChainText(this, language)
 
     /** The report of [toText]. */
     override fun toString(): String = toText()
