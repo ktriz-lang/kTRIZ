@@ -2,11 +2,15 @@ package dev.ktriz.json
 
 /**
  * One linear, non-recursive pass over a JSON text before it is parsed: bounds the nesting depth
- * and rejects duplicate keys (the parser would silently keep the last one) and escaped keys (which
+ * and the number of fields per object (keys with equal hash codes would make the parser's maps
+ * quadratic, noticeably so on JavaScript) and rejects duplicate keys (the parser would silently keep the last one) and escaped keys (which
  * would hide a duplicate). It does not validate the grammar; the parser does that afterwards.
  */
 internal object JsonPreflight {
     const val MAX_DEPTH = 8
+
+    /** Valid documents need at most 10. */
+    const val MAX_KEYS_PER_OBJECT = 64
 
     private class Frame(
         val isObject: Boolean,
@@ -64,6 +68,12 @@ internal object JsonPreflight {
         top.key = echo(key)
         if (escaped) {
             throw ModelFormatException(path(stack), "${path(stack)}: escape sequences are not allowed in keys")
+        }
+        if (top.keys.size >= MAX_KEYS_PER_OBJECT) {
+            throw ModelFormatException(
+                path(stack),
+                "${path(stack)}: more than $MAX_KEYS_PER_OBJECT fields in one object",
+            )
         }
         if (!top.keys.add(key)) throw ModelFormatException(path(stack), "${path(stack)}: duplicate key")
     }

@@ -9,6 +9,8 @@ mcp-kotlin-sdk = "0.14.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.11.0"
 vanniktech-publish = "0.37.0"
+# Build tool only (minifies the ktriz-web bundle), not part of any artifact.
+terser = "5.44.1"
 
 [libraries]
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }

@@ -110,7 +110,8 @@ names, case included.
 
 === Limits and strictness
 
-A document is at most 4 MiB of UTF-8 without a byte order mark, nested at most 8 levels. The
+A document is at most 4 MiB of UTF-8 without a byte order mark, nested at most 8 levels, with at
+most 64 fields in one object. The
 import rejects, with the path of the first problem (for instance `edges[3].verb`):
 
 * unknown fields, duplicate keys and escape sequences in keys,

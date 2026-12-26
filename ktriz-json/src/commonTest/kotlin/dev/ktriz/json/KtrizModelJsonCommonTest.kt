@@ -142,6 +142,35 @@ class KtrizModelJsonCommonTest {
     }
 
     @Test
+    fun fieldLimit() {
+        fun fields(keys: List<String>) = keys.joinToString(",", "{", "}") { "\"$it\":1" }
+
+        fun unknown(count: Int) = """$HEAD"contradiction",""" + fields((1..count).map { "x$it" }).removePrefix("{")
+
+        // The header counts too: format, version and kind.
+        rejected(unknown(61), "x1", "x1: unknown field")
+        rejected(unknown(62), "x62", "x62: more than 64 fields in one object")
+
+        // "Aa" and "BB" have the same hash code, and so has every concatenation of such blocks.
+        val colliding =
+            (0 until 20_000).map { n -> (0 until 15).joinToString("") { if (n shr it and 1 == 0) "Aa" else "BB" } }
+        assertEquals(1, colliding.map { it.hashCode() }.toSet().size)
+        val tooMany = "${colliding[64]}: more than 64 fields in one object"
+        rejected(fields(colliding), colliding[64], tooMany)
+        rejected(
+            """{"edges":[${fields(colliding)}]}""",
+            "edges[0].${colliding[64]}",
+            "edges[0].$tooMany",
+        )
+    }
+
+    @Test
+    fun unquotedKeys() {
+        rejected("""{format:"ktriz-model"}""", "$", "the document is not valid JSON")
+        rejected("""{"a":1,b:2}""", "$", "the document is not valid JSON")
+    }
+
+    @Test
     fun invalidUtf8() {
         val invalid =
             listOf(

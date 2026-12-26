@@ -12,6 +12,10 @@ without a deprecation period.
   for `linux-x86_64`, `linux-aarch64`, `darwin-arm64`, `darwin-x86_64` and `windows-x86_64`, not
   signed or notarized. Gradle task `:ktriz-cli:runtimeZip` and smoke test
   `scripts/smoke-runtime-zip.sh`.
+* Module `ktriz-web`: a JavaScript facade for a browser playground, built into one ES module with
+  TypeScript declarations. Functions `catalog`, `lookupMatrix` and `validateModel`; Gradle tasks
+  `:ktriz-web:webBundle` and `:ktriz-web:copyWebBundle`. It is not published, not part of the ZIPs
+  and has no user interface yet. See `docs/web-bundle.adoc`.
 * A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
 * CI also runs the build on macOS and Windows and builds the runtime ZIPs.
 * From the next release on, `ktriz-core` and `ktriz-json` also have a JavaScript (IR) target, built
@@ -27,6 +31,8 @@ without a deprecation period.
 
 === Fixed
 
+* A `ktriz-model` document may have at most 64 fields in one object. Many field names with equal
+  hash codes could otherwise take minutes to parse on JavaScript.
 * The MCP tool `check_script` frees its slot before it returns, so a check that follows directly is
   not answered with `check_busy`.
 

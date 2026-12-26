@@ -209,6 +209,9 @@ See link:docs/analysis.adoc#analysis[Analyses].
 | link:docs/model-json.adoc[Model JSON]
 | The versioned `ktriz-model` format and `ktriz render`.
 
+| link:docs/web-bundle.adoc[Web bundle]
+| `ktriz-web`: the JavaScript facade for a browser playground, its functions, answers and build.
+
 | link:docs/mcp-server.adoc[MCP server]
 | `ktriz mcp`, client configuration, the sixteen tools, render and check limits, an example call.
 

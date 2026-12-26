@@ -1,0 +1,144 @@
+[#web-bundle]
+= Web bundle
+:toc:
+
+The module `ktriz-web` is a small JavaScript facade over `ktriz-core` and `ktriz-json`, meant for a
+playground that runs entirely in the browser. It is not published to Maven Central or npm, it is
+not part of the ZIPs, and there is no user interface yet.
+
+The bundle is one ES module without imports, `ktriz-web.mjs`, with its TypeScript declarations in
+`ktriz-web.d.mts` (the extension TypeScript expects next to an `.mjs` file).
+
+== Functions
+
+[cols="2,3"]
+|===
+| Function | Answers
+
+| `catalog(language)`
+| the 39 engineering parameters, 40 inventive principles, 4 separation principles and 5 classes of
+standard solutions
+
+| `lookupMatrix(improving, worsening, language)`
+| the cell of the contradiction matrix for two parameter ids (whole numbers 1..39)
+
+| `validateModel(json)`
+| whether a `ktriz-model` document (see link:model-json.adoc#model-json[Model JSON]) is valid
+|===
+
+`language` is `"en"` or `"de"`. Every function returns a JSON text and never throws. The TypeScript
+types are not enforced at run time, so wrong types are answered with `invalid_input`.
+
+== Answers
+
+Every answer has `ok`. If it is `true`, the other fields depend on the function.
+
+=== catalog
+
+[source,json]
+----
+{"ok":true,"language":"de",
+ "parameters":[{"id":1,"symbol":"WEIGHT_OF_MOVING_OBJECT","name":"..."}],
+ "principles":[{"id":1,"symbol":"SEGMENTATION","name":"...","summary":"...",
+                "actions":["..."],"examples":["..."]}],
+ "separationPrinciples":[{"id":1,"symbol":"IN_SPACE","name":"..."}],
+ "standardSolutionClasses":[{"id":1,"symbol":"SYNTHESIS_AND_DESTRUCTION","name":"...",
+                             "description":null,"solutionCount":13}]}
+----
+
+The descriptions of the standard solution classes exist in English only; with `de`, `description`
+is `null`. The 76 individual standard solutions are not part of the facade. The catalogues contain
+no mapping between separation principles and inventive principles, and none between the quality of
+a substance-field model and standard solutions.
+
+=== lookupMatrix
+
+[source,json]
+----
+{"ok":true,"language":"en",
+ "improving":{"id":1,"symbol":"...","name":"..."},
+ "worsening":{"id":14,"symbol":"STRENGTH","name":"..."},
+ "empty":false,
+ "principles":[{"rank":1,"id":28,"symbol":"MECHANICS_SUBSTITUTION","name":"...","summary":"..."}]}
+----
+
+For an empty cell, `empty` is `true`, `principles` is empty, and there are two more fields:
+`notice` and `followUpQuestions`. Their texts are those of the analysis reports; one question names
+the command line call `ktriz list parameters`.
+
+=== validateModel
+
+[source,json]
+----
+{"ok":true,"kind":"function_model","summary":{"components":2,"edges":1}}
+----
+
+The summary holds numbers and symbols only, no text of the document:
+
+[cols="1,2"]
+|===
+| `kind` | `summary`
+
+| `contradiction` | `improving`, `worsening` (each `id` and `symbol`)
+| `physical_contradiction` | `separation` (symbol or `null`)
+| `function_model` | `components`, `edges` (numbers)
+| `su_field` | `quality`, `fieldType` (or `null`), `hasS2`
+|===
+
+== Errors
+
+[source,json]
+----
+{"ok":false,"error":{"code":"invalid_model","path":"improving",
+                     "message":"improving: unknown value 'FOO'"}}
+----
+
+[cols="1,2"]
+|===
+| Code | Meaning
+
+| `invalid_input` | an argument has the wrong type
+| `invalid_language` | the language is neither `en` nor `de`
+| `unknown_parameter` | not a whole number from 1 to 39
+| `self_contradiction` | both parameters of `lookupMatrix` are the same
+| `invalid_model` | the document is rejected; the only code with a `path`
+| `internal` | unexpected failure; the message is a fixed text
+|===
+
+Messages that come from the library are in English, whatever the language. They can quote up to 64
+characters of a value or field name of the input.
+
+== Build and copy
+
+[source,sh]
+----
+./gradlew :ktriz-web:webBundle
+./gradlew :ktriz-web:copyWebBundle -PktrizWebTargetDir=/path/to/target
+----
+
+`webBundle` assembles `ktriz-web/build/web/`. `copyWebBundle` copies these six files into the
+target directory (a relative path is resolved against the repository root). It overwrites files of
+the same names and deletes nothing.
+
+* `ktriz-web.mjs`, minified with terser (a build tool only, not part of the bundle)
+* `ktriz-web.d.mts`
+* `ktriz-web.json`: version and source commit. With `"dirty":true` the working tree had changes,
+  so the commit does not identify the content.
+* `LICENSE`, `NOTICE`, `THIRD-PARTY-NOTICES.txt`
+
+`./gradlew check` builds the bundle, loads it with Node.js and checks that the notices name every
+library in it.
+
+== Licences
+
+kTRIZ is licensed under Apache-2.0. The bundle contains the contradiction matrix and the other TRIZ
+data: ship `NOTICE` and `THIRD-PARTY-NOTICES.txt` with it. Serving the bundle distributes the matrix
+compilation to browsers; the database-right question described in
+link:matrix-provenance.adoc[matrix provenance] stays open.
+
+== Limits for a user interface
+
+* The calls are synchronous. For large documents (the limit is 4 MiB) run `validateModel` in a Web
+  Worker.
+* Put texts of the answers into the DOM as text, never as HTML: error messages and paths can quote
+  the input.

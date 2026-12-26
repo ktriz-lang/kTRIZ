@@ -24,5 +24,6 @@ include(
     "ktriz-cli",
     "ktriz-render-kuml",
     "ktriz-mcp",
+    "ktriz-web",
     "ktriz-tests",
 )

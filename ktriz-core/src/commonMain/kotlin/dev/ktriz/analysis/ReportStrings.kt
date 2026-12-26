@@ -1,5 +1,6 @@
 package dev.ktriz.analysis
 
+import dev.ktriz.KtrizInternalApi
 import dev.ktriz.cause.BREAKS_ALONE_HEADING
 import dev.ktriz.cause.CauseLogic
 import dev.ktriz.cause.ChainEnd
@@ -76,6 +77,15 @@ internal data class ReportStrings(
     val standardSolutionsHeading: String,
     val standardSolutionClass: (StandardSolutionClass) -> String,
 )
+
+/** The line a report prints for an empty matrix cell. Shared between kTRIZ modules. */
+@KtrizInternalApi
+public fun emptyCellNotice(language: TextLanguage): String = reportStrings(language).emptyCell
+
+/** The follow-up questions a report asks for an empty matrix cell. */
+@KtrizInternalApi
+public fun emptyCellQuestions(language: TextLanguage): List<String> =
+    reportStrings(language).emptyCellQuestions.toList()
 
 internal fun reportStrings(language: TextLanguage): ReportStrings =
     when (language) {
