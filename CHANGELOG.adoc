@@ -6,6 +6,15 @@ without a deprecation period.
 
 == Unreleased
 
+=== Added
+
+* From the next release on, `ktriz-runtime-<version>-<os>-<arch>.zip` with a bundled Java runtime
+  for `linux-x86_64`, `linux-aarch64`, `darwin-arm64`, `darwin-x86_64` and `windows-x86_64`, not
+  signed or notarized. Gradle task `:ktriz-cli:runtimeZip` and smoke test
+  `scripts/smoke-runtime-zip.sh`.
+* A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
+* CI also runs the build on macOS and Windows and builds the runtime ZIPs.
+
 == v0.6.0 -- 2026-12-26
 
 Readable results and reports: ideas can name the contradiction they answer, reports ask questions about a next step, and the trimming and cause chain reports exist in German. Not binary compatible with v0.5.0 (see Changed).

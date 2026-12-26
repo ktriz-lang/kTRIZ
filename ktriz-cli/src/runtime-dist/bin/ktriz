@@ -1,0 +1,17 @@
+#!/bin/sh
+# Always uses the bundled runtime; JAVA_HOME and PATH are not used to find Java.
+prg=$0
+while [ -h "$prg" ]; do
+  link=$(readlink "$prg")
+  case $link in
+    /*) prg=$link ;;
+    *) prg=$(dirname "$prg")/$link ;;
+  esac
+done
+home=$(CDPATH='' cd -P "$(dirname "$prg")/.." && pwd -P) || exit 1
+case $(uname -s) in
+  MINGW* | MSYS* | CYGWIN*) home=$(cygpath -m "$home") ;;
+esac
+set -f # KTRIZ_OPTS is split at whitespace, never globbed
+# shellcheck disable=SC2086
+exec "$home/runtime/bin/java" @JVM_OPTS@ ${KTRIZ_OPTS:-} -cp "$home/lib/*" @MAIN_CLASS@ "$@"

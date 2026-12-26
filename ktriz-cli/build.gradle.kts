@@ -1,3 +1,5 @@
+import org.apache.tools.ant.filters.ReplaceTokens
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.ktlint)
@@ -94,6 +96,191 @@ distributions {
             from(rootProject.file("LICENSE"))
             from(rootProject.file("NOTICE"))
         }
+    }
+}
+
+// Runtime ZIP (`ktriz-runtime-<version>-<os>-<arch>.zip`): the distribution ZIP's lib/ and licence
+// files plus a jlink runtime and launchers that only use that runtime. Deliberately not part of
+// `check`/`assemble`, and nothing of it lives under src/dist (that would change the distZip).
+val runtimeJdk = javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) }
+
+val runtimeModules =
+    listOf(
+        "java.se", // scripts may use the whole Java SE API; covers java.desktop (AWT metrics) and more
+        "jdk.compiler", // needed by the embedded Kotlin compiler (jdeps)
+        "jdk.unsupported", // sun.misc.Unsafe
+        "jdk.zipfs", // classpath jars
+        "jdk.crypto.ec",
+        "jdk.charsets",
+        "jdk.jfr",
+    )
+
+/** Reads the `release` file of a JDK; it describes the JDK that is linked, not the Gradle daemon. */
+object RuntimeJdkInfo {
+    fun read(home: java.io.File): Map<String, String> =
+        home
+            .resolve("release")
+            .readLines()
+            .filter { "=" in it }
+            .associate { it.substringBefore('=') to it.substringAfter('=').trim().removeSurrounding("\"") }
+
+    fun platform(release: Map<String, String>): String {
+        val os = release["OS_NAME"]
+        val arch = release["OS_ARCH"]
+        val x64 = arch == "x86_64" || arch == "amd64"
+        return when {
+            os == "Linux" && x64 -> "linux-x86_64"
+            os == "Linux" && arch == "aarch64" -> "linux-aarch64"
+            os == "Darwin" && arch == "aarch64" -> "darwin-arm64"
+            os == "Darwin" && x64 -> "darwin-x86_64"
+            os == "Windows" && x64 -> "windows-x86_64"
+            else -> throw GradleException("No runtime ZIP for OS_NAME=$os OS_ARCH=$arch")
+        }
+    }
+}
+
+abstract class JlinkRuntime : DefaultTask() {
+    @get:Nested
+    abstract val launcher: Property<JavaLauncher>
+
+    @get:Input
+    abstract val modules: ListProperty<String>
+
+    @get:OutputDirectory
+    abstract val output: DirectoryProperty
+
+    @get:Inject
+    abstract val execOps: ExecOperations
+
+    @get:Inject
+    abstract val fsOps: FileSystemOperations
+
+    @TaskAction
+    fun link() {
+        val home =
+            launcher
+                .get()
+                .metadata.installationPath.asFile
+        val target = output.get().asFile
+        fsOps.delete { delete(target) }
+        val windows = System.getProperty("os.name").startsWith("Windows")
+        execOps.exec {
+            executable = home.resolve(if (windows) "bin/jlink.exe" else "bin/jlink").absolutePath
+            args(
+                "--strip-debug",
+                "--no-header-files",
+                "--no-man-pages",
+                "--compress=zip-6",
+                "--add-modules",
+                modules.get().joinToString(","),
+                "--output",
+                target.absolutePath,
+            )
+        }
+    }
+}
+
+/** The notices of the distribution ZIP plus the section about the bundled runtime. */
+abstract class RuntimeNotices : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val baseNotices: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val appendix: RegularFileProperty
+
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val jdkRelease: RegularFileProperty
+
+    @get:Input
+    abstract val modules: ListProperty<String>
+
+    @get:OutputFile
+    abstract val output: RegularFileProperty
+
+    @TaskAction
+    fun write() {
+        val release = RuntimeJdkInfo.read(jdkRelease.get().asFile.parentFile)
+        val section =
+            appendix
+                .get()
+                .asFile
+                .readText()
+                .replace("@VENDOR@", release.getValue("IMPLEMENTOR"))
+                .replace("@JAVA_VERSION@", release.getValue("JAVA_VERSION"))
+                .replace("@MODULES@", modules.get().joinToString(", "))
+        output
+            .get()
+            .asFile
+            .writeText(
+                baseNotices
+                    .get()
+                    .asFile
+                    .readText()
+                    .trimEnd() + "\n\n" + section,
+            )
+    }
+}
+
+val jlinkRuntime =
+    tasks.register<JlinkRuntime>("jlinkRuntime") {
+        launcher.set(runtimeJdk)
+        modules.set(runtimeModules)
+        output.set(layout.buildDirectory.dir("jlink-runtime"))
+    }
+
+val runtimeNotices =
+    tasks.register<RuntimeNotices>("runtimeNotices") {
+        baseNotices.set(layout.projectDirectory.file("src/dist/THIRD-PARTY-NOTICES"))
+        appendix.set(layout.projectDirectory.file("src/runtime-dist/RUNTIME-NOTICES.txt"))
+        jdkRelease.set(runtimeJdk.map { it.metadata.installationPath.file("release") })
+        modules.set(runtimeModules)
+        output.set(layout.buildDirectory.file("runtime-notices/THIRD-PARTY-NOTICES"))
+    }
+
+tasks.register<Zip>("runtimeZip") {
+    group = "distribution"
+    description = "Builds the command-line distribution with a bundled Java runtime for this platform."
+    val v = project.version.toString()
+    val tokens =
+        mapOf(
+            "MAIN_CLASS" to application.mainClass.get(),
+            "JVM_OPTS" to application.applicationDefaultJvmArgs.joinToString(" "),
+        )
+    destinationDirectory.set(layout.buildDirectory.dir("distributions"))
+    archiveFileName.set(
+        runtimeJdk.map {
+            val release = RuntimeJdkInfo.read(it.metadata.installationPath.asFile)
+            "ktriz-runtime-$v-${RuntimeJdkInfo.platform(release)}.zip"
+        },
+    )
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    // lib/, LICENSE, NOTICE and licenses/ come out of the distZip, so they cannot differ from it.
+    from(zipTree(tasks.distZip.flatMap { it.archiveFile })) {
+        exclude("*/bin/**", "*/THIRD-PARTY-NOTICES")
+    }
+    into("ktriz-$v") {
+        from(runtimeNotices.flatMap { it.output })
+        into("bin") {
+            from(layout.projectDirectory.dir("src/runtime-dist/bin")) {
+                filteringCharset = "UTF-8"
+                filter<ReplaceTokens>("tokens" to tokens)
+            }
+        }
+        into("runtime") {
+            from(jlinkRuntime.flatMap { it.output })
+        }
+    }
+    // Gradle normalises archive entries to 0644, so the executables need their bits back.
+    // Without lib/jspawnhelper the bundled runtime cannot start child processes (check_script).
+    eachFile {
+        val executableEntry =
+            path.endsWith("/bin/ktriz") ||
+                path.contains("/runtime/bin/") ||
+                path.endsWith("/runtime/lib/jspawnhelper")
+        if (executableEntry) permissions { unix("rwxr-xr-x") }
     }
 }
 

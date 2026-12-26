@@ -1,0 +1,179 @@
+name: Release (GitHub)
+
+# Attaches the command-line ZIPs to the GitHub release of a tag. Independent of the Maven
+# Central workflow on purpose, see docs/release.adoc.
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-github-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Verify tag and cut release notes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Verify tag, Gradle version and branch
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag is not of the form vX.Y.Z"
+            exit 1
+          fi
+          GRADLE_VERSION="$(./gradlew -q properties --no-configuration-cache | sed -n 's/^version: //p' | head -n1)"
+          if [ -z "$GRADLE_VERSION" ] || [ "${GITHUB_REF_NAME#v}" != "$GRADLE_VERSION" ]; then
+            echo "::error::Tag does not match Gradle project version '${GRADLE_VERSION}' -- bump version in build.gradle.kts before tagging."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::The tagged commit is not on master"
+            exit 1
+          fi
+
+      - name: Cut the CHANGELOG section of this version
+        run: |
+          awk -v head="== $GITHUB_REF_NAME" '
+            $0 == head || index($0, head " ") == 1 { found = 1; next }
+            found && /^== / { exit }
+            found { sub(/^==== /, "#### "); sub(/^=== /, "### "); print }
+          ' CHANGELOG.adoc > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.adoc has no section for this tag"
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-notes
+          path: notes.md
+          if-no-files-found: error
+
+  runtime:
+    name: Runtime ZIP (${{ matrix.os }})
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest ]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build runtime ZIP
+        run: ./gradlew clean :ktriz-cli:runtimeZip
+
+      - name: Smoke test
+        run: scripts/smoke-runtime-zip.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip
+
+      # The toolchain could pick another JDK of the runner; only Temurin goes into a release.
+      - name: Verify the bundled runtime is Temurin
+        run: |
+          unzip -p ktriz-cli/build/distributions/ktriz-runtime-*.zip 'ktriz-*/runtime/release' > runtime-release.txt
+          grep -q 'IMPLEMENTOR="Eclipse Adoptium"' runtime-release.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip-runtime-${{ matrix.os }}
+          path: ktriz-cli/build/distributions/ktriz-runtime-*.zip
+          if-no-files-found: error
+
+  dist:
+    name: Distribution ZIP
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check and build
+        run: ./gradlew clean check :ktriz-cli:distZip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zip-dist
+          path: ktriz-cli/build/distributions/ktriz-*.zip
+          if-no-files-found: error
+
+  # The only job that can write. It checks out nothing and runs no code of the repository.
+  publish:
+    name: Publish GitHub release
+    needs: [ verify, runtime, dist ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zip-*
+          path: assets
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-notes
+          path: notes
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cd assets
+          VERSION="${TAG#v}"
+          EXPECTED="ktriz-${VERSION}.zip"
+          for PLATFORM in linux-x86_64 linux-aarch64 darwin-arm64 darwin-x86_64 windows-x86_64; do
+            EXPECTED="$EXPECTED ktriz-runtime-${VERSION}-${PLATFORM}.zip"
+          done
+          for FILE in $EXPECTED; do
+            if [ ! -f "$FILE" ]; then
+              echo "::error::Missing asset $FILE"
+              exit 1
+            fi
+          done
+          if [ "$(find . -maxdepth 1 -name '*.zip' | wc -l)" -ne 6 ]; then
+            echo "::error::Expected exactly 6 ZIP files"
+            exit 1
+          fi
+          for FILE in *.zip; do sha256sum "$FILE" > "$FILE.sha256"; done
+
+          # An existing release keeps its title and notes; only the assets are replaced.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" ./*.zip ./*.sha256 --clobber
+          else
+            gh release create "$TAG" --verify-tag --title "kTRIZ $TAG" --notes-file ../notes/notes.md ./*.zip ./*.sha256
+          fi

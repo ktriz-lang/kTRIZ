@@ -195,7 +195,10 @@ class KtrizScriptHostTest :
             outcome.code shouldBe KtrizScriptOutcomeCodes.SOURCE_NOT_FOUND
         }
 
-        "eval of an absolute path whose first segment has a colon that is not a real scheme evaluates the file" {
+        // Not on Windows: NTFS does not allow ':' in a file name.
+        "eval of an absolute path whose first segment has a colon that is not a real scheme evaluates the file".config(
+            enabled = !IS_WINDOWS,
+        ) {
             // Complements the relative-path regression guard above: an absolute local file
             // whose name happens to contain a colon must still resolve and run normally.
             val dir = Files.createTempDirectory("ktriz-script-host-test")

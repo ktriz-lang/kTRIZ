@@ -1,8 +1,12 @@
-= Releasing to Maven Central
+= Releasing kTRIZ
 :toc:
 
 kTRIZ publishes its libraries to Maven Central (group `dev.ktriz`). The first publication was
-`v0.4.0` (2026-11-12). This page describes the setup and the release procedure.
+`v0.4.0` (2026-11-12). The command-line tool is attached to the GitHub release. A pushed tag
+`vX.Y.Z` starts two independent workflows: `release-maven-central.yml` (libraries) and
+`release.yml` (<<github-release,GitHub release>>). The GitHub release is created even if the Maven
+Central workflow fails, and the other way round. This page describes the setup and the release
+procedure.
 
 [#prerequisites]
 == Prerequisites
@@ -67,11 +71,36 @@ Without a `signingInMemoryKey` property nothing is signed and nothing leaves the
 . Squash onto `master`, push, wait for CI to turn green.
 . Create an annotated tag: `git tag -a vX.Y.Z -m "..."`.
 . Push the tag explicitly: `git push origin refs/tags/vX.Y.Z`.
-. Watch the workflow run. It aborts if the tag and the Gradle version differ.
+. Watch both workflow runs. They abort if the tag and the Gradle version differ. Do not create the
+  GitHub release by hand beforehand; `release.yml` creates it.
 . Check `https://repo1.maven.org/maven2/dev/ktriz/` afterwards; indexing can take a while.
-. Build the command-line distribution from the tagged commit with `./gradlew :ktriz-cli:distZip`
-  and attach `ktriz-cli/build/distributions/ktriz-X.Y.Z.zip` to the GitHub release (the workflow
-  does not create the release).
+. Check that the GitHub release carries all assets.
+
+[#github-release]
+== GitHub release
+
+`.github/workflows/release.yml` needs no secrets besides the built-in `GITHUB_TOKEN`. It checks
+that the tag is `vX.Y.Z`, matches the Gradle version and lies on `master`, takes the release notes
+from the `CHANGELOG.adoc` section of the version, and attaches:
+
+* `ktriz-X.Y.Z.zip` (needs an installed JDK 21),
+* `ktriz-runtime-X.Y.Z-<platform>.zip` for `linux-x86_64`, `linux-aarch64`, `darwin-arm64`,
+  `darwin-x86_64` and `windows-x86_64`, built with Temurin on a runner of that platform and tested
+  with `scripts/smoke-runtime-zip.sh`,
+* a `.sha256` file for each ZIP.
+
+A rerun keeps the title and notes of an existing release and replaces the assets. The ZIPs are not
+known to be reproducible, so a rerun may change their hashes.
+
+To build and test a runtime ZIP locally (for the platform of the toolchain JDK):
+
+[source,bash]
+----
+./gradlew clean :ktriz-cli:runtimeZip
+scripts/smoke-runtime-zip.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip
+----
+
+A locally built ZIP contains the local JDK and is not a release artifact.
 
 [#immutable]
 == Maven Central is immutable

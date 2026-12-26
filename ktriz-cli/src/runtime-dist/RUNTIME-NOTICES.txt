@@ -1,0 +1,11 @@
+Bundled Java runtime
+--------------------
+The runtime ZIPs (ktriz-runtime-*.zip) contain, in the runtime/ directory, an OpenJDK runtime
+created with jlink from the JDK of @VENDOR@, Java @JAVA_VERSION@. Requested modules (their
+dependencies are included too, runtime/release lists all of them):
+@MODULES@
+
+The runtime is licensed under the GNU General Public License, version 2, with the Classpath
+Exception. Its licence and third-party notice texts are in runtime/legal/.
+
+Source code: https://github.com/adoptium/jdk21u and https://github.com/openjdk/jdk21u

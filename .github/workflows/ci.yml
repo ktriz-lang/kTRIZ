@@ -40,3 +40,69 @@ jobs:
           name: test-results
           path: '**/build/reports/tests/'
           retention-days: 7
+
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-latest, windows-latest ]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build
+        shell: bash
+        run: ./gradlew clean check
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: '**/build/reports/tests/'
+          retention-days: 7
+
+  runtime:
+    name: Runtime ZIP (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest ]
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build runtime ZIP
+        run: ./gradlew clean :ktriz-cli:runtimeZip
+
+      - name: Smoke test
+        run: scripts/smoke-runtime-zip.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ktriz-runtime-${{ matrix.os }}
+          path: ktriz-cli/build/distributions/ktriz-runtime-*.zip
+          retention-days: 3
+          if-no-files-found: error

@@ -60,8 +60,6 @@ private const val IMPORT_EXIT = "import kotlin.system.exitProcess\n"
 
 private const val EIGHT_MIB = 8 * 1024 * 1024
 
-private val IS_WINDOWS = System.getProperty("os.name").startsWith("Windows")
-
 /** Runs [source] in JSON mode and returns the single document of its stdout. */
 private fun jsonRun(
     source: String,
