@@ -7,7 +7,8 @@ Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 WARNING: kTRIZ is pre-release software. The current tag is `v0.6.0`. The libraries are
 published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
 command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); Homebrew and Scoop can
-install it; there are no other native packages or installers. The API is unstable, and breaking changes may happen in any release. What exists: the
+install it; from the next release on, `.deb` and `.rpm` packages are attached to the GitHub release
+(see <<linux-packages,Linux packages>>). There are no package repositories or installers. The API is unstable, and breaking changes may happen in any release. What exists: the
 contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
 solutions, physical contradictions with the four classical separation
@@ -129,6 +130,28 @@ Limits:
   `JAVA_HOME` and `JAVA_OPTS` are not read.
 * The bundled OpenJDK is licensed under GPLv2 with the Classpath Exception, see
   `THIRD-PARTY-NOTICES` and `runtime/legal/` in the ZIP.
+
+[#linux-packages]
+=== Linux packages (from the next release)
+
+Starting with the next release (not v0.6.0 or earlier), a release also carries a `.deb`
+(`amd64`, `arm64`) and an `.rpm` (`x86_64`, `aarch64`) with their own Java runtime, and a `.sha256`
+file for each. Download the file from the GitHub releases page and install it:
+
+[source,shell]
+----
+sudo apt install ./ktriz_X.Y.Z_amd64.deb      # Debian, Ubuntu
+sudo dnf install ./ktriz-X.Y.Z-1.x86_64.rpm   # Fedora
+----
+
+Remove it with `sudo apt remove ktriz` or `sudo dnf remove ktriz`.
+
+* The packages are not signed and there is no package repository. To update, install the newer
+  file.
+* They need glibc.
+* Rendering needs fontconfig and at least one font. The packages recommend both; with
+  `apt --no-install-recommends` (or with weak dependencies switched off in dnf) install them
+  yourself.
 
 [#quick-start]
 == Quick start

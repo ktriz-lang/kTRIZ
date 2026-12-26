@@ -106,3 +106,40 @@ jobs:
           path: ktriz-cli/build/distributions/ktriz-runtime-*.zip
           retention-days: 3
           if-no-files-found: error
+
+      - name: Ensure rpmbuild
+        if: runner.os == 'Linux'
+        run: command -v rpmbuild >/dev/null || { sudo apt-get update && sudo apt-get install -y rpm; }
+
+      - name: Build Linux packages
+        if: runner.os == 'Linux'
+        run: mkdir packages && scripts/package-linux.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip packages
+
+      - name: Install, test and remove the deb
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./packages/*.deb
+          V=$(dpkg-query -W -f='${Version}' ktriz)
+          scripts/smoke-linux-package.sh "$V"
+          sudo apt-get remove -y ktriz
+          test ! -e /usr/bin/ktriz && test ! -L /usr/bin/ktriz && test ! -e /usr/lib/ktriz
+
+      - name: Install, test and remove the rpm (Fedora)
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$PWD/packages:/pkg:ro" -v "$PWD/scripts/smoke-linux-package.sh:/smoke.sh:ro" fedora:44 bash -euc '
+            dnf install -y /pkg/*.rpm
+            rpm -V ktriz
+            /smoke.sh "$(rpm -q --qf "%{VERSION}" ktriz)"
+            dnf remove -y ktriz
+            test ! -e /usr/lib/ktriz && test ! -L /usr/bin/ktriz'
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: ktriz-packages-${{ matrix.os }}
+          path: |
+            packages/*.deb
+            packages/*.rpm
+          retention-days: 3
+          if-no-files-found: error

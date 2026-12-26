@@ -16,8 +16,14 @@ without a deprecation period.
   TypeScript declarations. Functions `catalog`, `lookupMatrix` and `validateModel`; Gradle tasks
   `:ktriz-web:webBundle` and `:ktriz-web:copyWebBundle`. It is not published, not part of the ZIPs
   and has no user interface yet. See `docs/web-bundle.adoc`.
+* From the next release on, Linux packages built from the runtime ZIPs: `ktriz_<version>_<arch>.deb`
+  (`amd64`, `arm64`) and `ktriz-<version>-1.<arch>.rpm` (`x86_64`, `aarch64`), each with a `.sha256`
+  file. They are not signed, there is no apt or rpm repository and no automatic update. Built by
+  `scripts/package-linux.sh`.
 * A release workflow that attaches the ZIPs and their `.sha256` files to the GitHub release.
-* CI also runs the build on macOS and Windows and builds the runtime ZIPs.
+* CI also runs the build on macOS and Windows and builds the runtime ZIPs. On Linux it builds the
+  packages, installs the deb on Ubuntu and the rpm on Fedora, tests them with
+  `scripts/smoke-linux-package.sh` and removes them again.
 * From the next release on, `ktriz-core` and `ktriz-json` also have a JavaScript (IR) target, built
   and tested on Node.js. On JavaScript only the bundled matrix is available; reading your own matrix
   file stays JVM only. There is no npm package and no browser user interface.

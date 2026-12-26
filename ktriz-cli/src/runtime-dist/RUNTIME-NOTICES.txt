@@ -8,4 +8,7 @@ dependencies are included too, runtime/release lists all of them):
 The runtime is licensed under the GNU General Public License, version 2, with the Classpath
 Exception. Its licence and third-party notice texts are in runtime/legal/.
 
+The .deb and .rpm packages built from the Linux runtime ZIPs contain the same runtime, installed
+in /usr/lib/ktriz/runtime, with its licence texts in runtime/legal/.
+
 Source code: https://github.com/adoptium/jdk21u and https://github.com/openjdk/jdk21u

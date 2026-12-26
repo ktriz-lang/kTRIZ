@@ -1,6 +1,6 @@
 name: Release (GitHub)
 
-# Attaches the command-line ZIPs to the GitHub release of a tag. Independent of the Maven
+# Attaches the command-line ZIPs and Linux packages to the GitHub release of a tag. Independent of the Maven
 # Central workflow on purpose, see docs/release.adoc.
 on:
   push:
@@ -94,6 +94,23 @@ jobs:
           KTRIZ_EXPECT_VENDOR: Eclipse Adoptium
         run: scripts/smoke-runtime-zip.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip
 
+      - name: Ensure rpmbuild
+        if: runner.os == 'Linux'
+        run: command -v rpmbuild >/dev/null || { sudo apt-get update && sudo apt-get install -y rpm; }
+
+      - name: Build Linux packages
+        if: runner.os == 'Linux'
+        run: mkdir packages && scripts/package-linux.sh ktriz-cli/build/distributions/ktriz-runtime-*.zip packages
+
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: pkg-linux-${{ matrix.os }}
+          path: |
+            packages/*.deb
+            packages/*.rpm
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@v4
         with:
           name: zip-runtime-${{ matrix.os }}
@@ -141,6 +158,12 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          pattern: pkg-*
+          path: assets
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        with:
           name: release-notes
           path: notes
 
@@ -156,6 +179,8 @@ jobs:
           for PLATFORM in linux-x86_64 linux-aarch64 darwin-arm64 darwin-x86_64 windows-x86_64; do
             EXPECTED="$EXPECTED ktriz-runtime-${VERSION}-${PLATFORM}.zip"
           done
+          EXPECTED="$EXPECTED ktriz_${VERSION}_amd64.deb ktriz_${VERSION}_arm64.deb"
+          EXPECTED="$EXPECTED ktriz-${VERSION}-1.x86_64.rpm ktriz-${VERSION}-1.aarch64.rpm"
           for FILE in $EXPECTED; do
             if [ ! -f "$FILE" ]; then
               echo "::error::Missing asset $FILE"
@@ -166,11 +191,16 @@ jobs:
             echo "::error::Expected exactly 6 ZIP files"
             exit 1
           fi
-          for FILE in *.zip; do sha256sum "$FILE" > "$FILE.sha256"; done
+          if [ "$(find . -maxdepth 1 -name '*.deb' | wc -l)" -ne 2 ] ||
+            [ "$(find . -maxdepth 1 -name '*.rpm' | wc -l)" -ne 2 ]; then
+            echo "::error::Expected exactly 2 .deb and 2 .rpm files"
+            exit 1
+          fi
+          for FILE in *.zip *.deb *.rpm; do sha256sum "$FILE" > "$FILE.sha256"; done
 
           # An existing release keeps its title and notes; only the assets are replaced.
           if gh release view "$TAG" > /dev/null 2>&1; then
-            gh release upload "$TAG" ./*.zip ./*.sha256 --clobber
+            gh release upload "$TAG" ./*.zip ./*.deb ./*.rpm ./*.sha256 --clobber
           else
-            gh release create "$TAG" --verify-tag --title "kTRIZ $TAG" --notes-file ../notes/notes.md ./*.zip ./*.sha256
+            gh release create "$TAG" --verify-tag --title "kTRIZ $TAG" --notes-file ../notes/notes.md ./*.zip ./*.deb ./*.rpm ./*.sha256
           fi
