@@ -12,7 +12,7 @@ plugins {
 
 allprojects {
     group = "dev.ktriz"
-    version = "0.5.0"
+    version = "0.6.0"
 }
 
 // Maven Central publishing (since v0.4.0, see docs/release.adoc).

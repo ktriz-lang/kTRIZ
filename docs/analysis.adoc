@@ -17,7 +17,7 @@ available since `v0.5.0`.
   link:substance-field-models.adoc#extended-su-field[chain or double Su-Field model].
 * `idea(...)` records a solution idea with a `title`, an optional `note` and at most one origin:
   `principle`, `separation` or `standardSolution`. Two origins do not compile.
-* Unreleased, after `v0.5.0`: `add(...)` returns the value it was given, and `idea(...)` takes
+* Since v0.6.0: `add(...)` returns the value it was given, and `idea(...)` takes
   `answers`, a technical or physical contradiction of the same analysis, which the report names by
   its number. Add the contradiction before the idea. It is matched by value, so an equal
   contradiction built anew counts, and if the same one was added twice the report shows the first
@@ -65,15 +65,14 @@ nothing else.
 
 To examine the function model of an analysis for trimming, call
 `analysis.functionModel?.trimmingAnalysis(keep = ...)`, see link:trimming.adoc#trimming[Trimming]; the
-report of an analysis does not contain it. Its `toText` takes a `TextLanguage` too (unreleased,
-after `v0.5.0`).
+report of an analysis does not contain it. Its `toText` takes a `TextLanguage` too (since v0.6.0).
 
 [#report]
 == Reports
 
 `toText()` gives plain text, `toMarkdown()` gives Markdown. Both take a `TextLanguage` (`EN` by
 default, `DE` for German) and list the recommended principles of every technical contradiction from
-the contradiction matrix. Unreleased, after `v0.5.0`: `println(analysis)` prints the same as
+the contradiction matrix. Since v0.6.0: `println(analysis)` prints the same as
 `analysis.toText()`. `ktriz run` always shows English; for German or Markdown, end the script
 with the call you want:
 
@@ -99,7 +98,7 @@ This script prints, so `ktriz run` shows what it prints and not the value of the
   with one line per action.
 * The 76 standard solutions exist in English only, also in the German report.
 * A function model is listed up to 1,000 components and 1,000 functions.
-* Unreleased, after `v0.5.0`: some sections end with questions about a next step, each block at most
+* Since v0.6.0: some sections end with questions about a next step, each block at most
   once, without any selection or ranking. Empty matrix cells get three questions that name the
   numbers of the contradictions. Physical contradictions get one question for each of the four
   separation principles, and the principles you chose are marked with their numbers. Su-Field

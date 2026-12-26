@@ -63,7 +63,7 @@ or `StandardSolutionClass` (see kTRIZ-ADR-0001 and
 link:standard-solutions-provenance.adoc[docs/standard-solutions-provenance.adoc]
 for the reasoning).
 
-Unreleased, after `v0.5.0`: the report of an analysis with Su-Field models asks which standard
+Since v0.6.0: the report of an analysis with Su-Field models asks which standard
 solutions are worth reading and lists all five classes. There is no bridge from a quality to a
 class: the list is the same for every model.
 

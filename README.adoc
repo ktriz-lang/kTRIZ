@@ -4,7 +4,7 @@ image::docs/images/ktriz-banner.png[kTRIZ — Kotlin TRIZ DSL,link=https://githu
 
 Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 
-WARNING: kTRIZ is pre-release software. The current tag is `v0.5.0`. The libraries are
+WARNING: kTRIZ is pre-release software. The current tag is `v0.6.0`. The libraries are
 published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
 command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); there is no
 Homebrew formula and no installer yet. The API is unstable, and breaking changes may happen in any release. What exists: the
@@ -44,7 +44,7 @@ the wrong parameter under `improving =` is still not detected.
 
 == Status
 
-What works today (v0.5.0; 887 Kotest test cases):
+What works today (v0.6.0; 925 Kotest test cases):
 
 * The contradiction spine: all 39 engineering parameters and 40 inventive
   principles as Kotlin enums with English and German labels, `Contradiction`
@@ -57,11 +57,13 @@ What works today (v0.5.0; 887 Kotest test cases):
 * Chain and double Su-Field models (`chainSuField()`, `doubleSuField()`) with SVG rendering.
 * Physical contradictions (`physicalContradiction()`) with the four
   classical separation principles.
-* Whole analyses (`trizAnalysis { }`) with text and Markdown reports in English and German.
+* Whole analyses (`trizAnalysis { }`) with text and Markdown reports in English and German. Ideas
+  can name the contradiction they answer; reports ask questions about a next step and select nothing.
 * Trimming on function models (`trimmingAnalysis()`, MCP `analyze_trimming`): candidates and the
   questions of the trimming rules, no decisions; text report in English and German.
 * Cause-effect chains (`causeChain { }`, MCP `analyze_cause_chain`): root causes, paths and a question
-  per cause when looking for a key disadvantage, no selection; also part of `trizAnalysis`.
+  per cause when looking for a key disadvantage, no selection; text report in English and German;
+  also part of `trizAnalysis`.
 * Laws of technical systems evolution (`EvolutionLaw`, eight classical laws in
   three groups).
 * A `*.ktriz.kts` scripting host (`ktriz run`), a compile-only check (`ktriz check`) and an MCP
@@ -77,8 +79,8 @@ https://github.com/ktriz-lang/kTRIZ/releases[GitHub releases page]. It needs a J
 
 [source,shell]
 ----
-unzip ktriz-0.5.0.zip
-export PATH="$PWD/ktriz-0.5.0/bin:$PATH"
+unzip ktriz-0.6.0.zip
+export PATH="$PWD/ktriz-0.6.0/bin:$PATH"
 ktriz --version
 ----
 
@@ -186,11 +188,11 @@ v0.5.0; JDK 21 or newer):
 repositories { mavenCentral() }
 
 dependencies {
-    implementation("dev.ktriz:ktriz-core:0.5.0")         // DSL, matrix, models
-    // implementation("dev.ktriz:ktriz-render-kuml:0.5.0") // SVG rendering
-    // implementation("dev.ktriz:ktriz-script:0.5.0")      // *.ktriz.kts scripting host
-    // implementation("dev.ktriz:ktriz-mcp:0.5.0")         // MCP server as a library
-    // implementation("dev.ktriz:ktriz-json:0.5.0")        // ktriz-model JSON format
+    implementation("dev.ktriz:ktriz-core:0.6.0")         // DSL, matrix, models
+    // implementation("dev.ktriz:ktriz-render-kuml:0.6.0") // SVG rendering
+    // implementation("dev.ktriz:ktriz-script:0.6.0")      // *.ktriz.kts scripting host
+    // implementation("dev.ktriz:ktriz-mcp:0.6.0")         // MCP server as a library
+    // implementation("dev.ktriz:ktriz-json:0.6.0")        // ktriz-model JSON format
 }
 ----
 

@@ -328,7 +328,7 @@ Known limits:
 `separations`, `laws`, `solutions`), and `ktriz resolve` looks up one matrix
 cell; a parameter is a symbol, an id `1..39` or an English or German name
 (quote names with spaces). Both accept `--lang en|de` (default `en`; laws and
-standard solutions have English labels only) and `--output json`. Unreleased, after `v0.5.0`: for
+standard solutions have English labels only) and `--output json`. Since v0.6.0: for
 an empty cell, the text output of `resolve` adds three questions about a next step; the JSON output
 is unchanged.
 

@@ -60,6 +60,7 @@ public data class CauseChainAnalysis internal constructor(
      * A plain-text report in [language]. Texts you wrote are not translated, and
      * [KeyDisadvantageQuestion.text] stays English.
      */
+    @JvmOverloads
     public fun toText(language: TextLanguage = TextLanguage.EN): String = renderCauseChainText(this, language)
 
     /** The report of [toText]. */

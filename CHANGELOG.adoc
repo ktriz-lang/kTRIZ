@@ -6,10 +6,14 @@ without a deprecation period.
 
 == Unreleased
 
+== v0.6.0 -- 2026-12-26
+
+Readable results and reports: ideas can name the contradiction they answer, reports ask questions about a next step, and the trimming and cause chain reports exist in German. Not binary compatible with v0.5.0 (see Changed).
+
 === Added
 
 * `TrimmingAnalysis.toText(language)` gives the text report in English (default) or German. The
-  data, the JSON format, the MCP tools and `toString()` are unchanged.
+  data, the JSON format and the MCP tools are unchanged.
 * `idea(...)` in `trizAnalysis` takes `answers`, a technical or physical contradiction of the same
   analysis; `SolutionIdea` has the property `answers`.
 * `ContradictionStatement`, the common type of `Contradiction` and `PhysicalContradiction`.
@@ -27,8 +31,10 @@ without a deprecation period.
 * `toString()` of `TrizAnalysis`, `TrimmingAnalysis` and `CauseChainAnalysis` is the report of
   `toText()`, so `println` shows a readable result.
 * `add(...)` in `trizAnalysis` returns the value it was given.
-* `SolutionIdea` has a fourth property. `idea(...)` calls stay source compatible, but precompiled
-  Kotlin code is not binary compatible: return types and parameter lists changed.
+* Not binary compatible with v0.5.0: `add(...)` now returns a value, and `idea(...)` and the
+  `SolutionIdea` constructor and `copy` have a new parameter (`answers`). Recompile Kotlin code.
+  Kotlin source calls stay compatible; Java callers of the `SolutionIdea` constructor and `copy`
+  must pass the new argument.
 
 == v0.5.0 -- 2026-12-25
 
