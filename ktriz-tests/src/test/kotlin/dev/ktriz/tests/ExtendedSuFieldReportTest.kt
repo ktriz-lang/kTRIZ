@@ -72,6 +72,12 @@ class ExtendedSuFieldReportTest :
                     "     S2: Wheel",
                     "     S2 acts on S1 through F1 (Mechanical): complete",
                     "     S2 acts on S1 through F2 (Magnetic): excessive",
+                    "  Which of the 76 standard solutions are worth reading for these Su-Field models? None is selected here. The five classes ('ktriz list solutions' lists them all):",
+                    "    - Class 1: Building and destruction of Su-Fields",
+                    "    - Class 2: Development of Su-Fields",
+                    "    - Class 3: Transition to the supersystem and to the micro-level",
+                    "    - Class 4: Standard solutions for measuring and detecting",
+                    "    - Class 5: Application strategies for standard solutions",
                 ).joinToString("\n")
         }
 

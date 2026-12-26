@@ -19,6 +19,8 @@ import dev.ktriz.physical.physicalContradiction
 import dev.ktriz.sufield.ActionQuality
 import dev.ktriz.sufield.FieldType
 import dev.ktriz.sufield.StandardSolution
+import dev.ktriz.sufield.StandardSolutionClass
+import dev.ktriz.sufield.chainSuField
 import dev.ktriz.sufield.suField
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
@@ -88,6 +90,22 @@ private fun leak(): CauseChain =
         only(cause("Seal fails", because = anyOf(frost, dirt)))
     }
 
+private val emptyCellQuestionsEn =
+    listOf(
+        "Can the conflict be stated as a physical contradiction (one property, two opposite states)?",
+        "Do neighbouring engineering parameters describe the conflict differently ('ktriz list parameters')?",
+        "What if the other side were the one to improve? That is a different question and a different cell.",
+    )
+
+private val emptyCellQuestionsDe =
+    listOf(
+        "Lässt sich der Konflikt als physikalischer Widerspruch fassen " +
+            "(eine Eigenschaft, zwei entgegengesetzte Zustände)?",
+        "Beschreiben benachbarte Parameter den Konflikt anders ('ktriz list parameters --lang de')?",
+        "Was wäre, wenn die andere Seite verbessert werden sollte? " +
+            "Das ist eine andere Frage und eine andere Zelle.",
+    )
+
 class AnalysisReportTest :
     StringSpec({
         "text report in English" {
@@ -118,12 +136,23 @@ class AnalysisReportTest :
                 |     State: thin (because: weight)
                 |     Opposite state: thick
                 |     Separation: Separation in space
+                |  Questions to check for all four separation principles (catalogue order, not ranked):
+                |    - Separation in space: Are the two states needed in different places? [chosen for no. 1]
+                |    - Separation in time: Are they needed at different times?
+                |    - Separation upon condition (in relation): Are they needed under different conditions or in different relations?
+                |    - Separation on system level (parts and whole): Can the whole have one state and its parts the other?
                 |
                 |Su-Field models
                 |  1. S1: Part
                 |     S2: Tool
                 |     Field: Thermal
                 |     Quality: harmful
+                |  Which of the 76 standard solutions are worth reading for these Su-Field models? None is selected here. The five classes ('ktriz list solutions' lists them all):
+                |    - Class 1: Building and destruction of Su-Fields
+                |    - Class 2: Development of Su-Fields
+                |    - Class 3: Transition to the supersystem and to the micro-level
+                |    - Class 4: Standard solutions for measuring and detecting
+                |    - Class 5: Application strategies for standard solutions
                 |
                 |Solution ideas
                 |  1. Ribs
@@ -160,12 +189,23 @@ class AnalysisReportTest :
                 |     Zustand: thin (weil: weight)
                 |     Gegenzustand: thick
                 |     Separation: Trennung im Raum
+                |  Prüffragen zu allen vier Separationsprinzipien (Katalogreihenfolge, keine Rangfolge):
+                |    - Trennung im Raum: Werden die beiden Zustände an verschiedenen Orten gebraucht? [gewählt bei Nr. 1]
+                |    - Trennung in der Zeit: Werden sie zu verschiedenen Zeiten gebraucht?
+                |    - Trennung durch Bedingungswechsel: Werden sie unter verschiedenen Bedingungen oder in verschiedenen Beziehungen gebraucht?
+                |    - Trennung auf Systemebene (Teil und Ganzes): Kann das Ganze den einen Zustand haben und seine Teile den anderen?
                 |
                 |Stoff-Feld-Modelle
                 |  1. S1: Part
                 |     S2: Tool
                 |     Feld: Thermisch
                 |     Qualität: schädlich
+                |  Welche der 76 Standardlösungen lohnen für diese Stoff-Feld-Modelle einen Blick? Hier wird keine ausgewählt. Die fünf Klassen ('ktriz list solutions --lang de' listet alle):
+                |    - Klasse 1: Aufbau und Zerstörung von Stoff-Feld-Modellen
+                |    - Klasse 2: Entwicklung von Stoff-Feld-Modellen
+                |    - Klasse 3: Übergang zum Supersystem und zur Mikroebene
+                |    - Klasse 4: Standardlösungen für Messen und Erkennen
+                |    - Klasse 5: Anwendungsstrategien der Standardlösungen
                 |
                 |Lösungsideen
                 |  1. Ribs
@@ -214,6 +254,13 @@ class AnalysisReportTest :
                 |- Opposite state: thick
                 |- Separation: Separation in space
                 |
+                |**Questions to check for all four separation principles (catalogue order, not ranked):**
+                |
+                |- Separation in space: Are the two states needed in different places? [chosen for no. 1]
+                |- Separation in time: Are they needed at different times?
+                |- Separation upon condition (in relation): Are they needed under different conditions or in different relations?
+                |- Separation on system level (parts and whole): Can the whole have one state and its parts the other?
+                |
                 |## Su-Field models
                 |
                 |### Su-Field 1
@@ -222,6 +269,14 @@ class AnalysisReportTest :
                 |- S2: Tool
                 |- Field: Thermal
                 |- Quality: harmful
+                |
+                |**Which of the 76 standard solutions are worth reading for these Su-Field models? None is selected here. The five classes ('ktriz list solutions' lists them all):**
+                |
+                |- Class 1: Building and destruction of Su-Fields
+                |- Class 2: Development of Su-Fields
+                |- Class 3: Transition to the supersystem and to the micro-level
+                |- Class 4: Standard solutions for measuring and detecting
+                |- Class 5: Application strategies for standard solutions
                 |
                 |## Solution ideas
                 |
@@ -277,6 +332,122 @@ class AnalysisReportTest :
             renderText(small, TextLanguage.DE, none) shouldContain "Keine Empfehlung:"
             renderMarkdown(small, TextLanguage.EN, none) shouldContain
                 "- No recommendation: the classical contradiction matrix leaves this cell empty."
+        }
+
+        "empty cells get questions in both languages and formats" {
+            val none: (Contradiction) -> List<InventivePrinciple> = { emptyList() }
+            val analysis = trizAnalysis(title = "t", description = "d") { add(weightVsStrength) }
+            for ((language, heading, questions) in listOf(
+                Triple(TextLanguage.EN, "Questions where a matrix cell is empty (no. 1):", emptyCellQuestionsEn),
+                Triple(TextLanguage.DE, "Fragen zu leeren Matrixzellen (Nr. 1):", emptyCellQuestionsDe),
+            )) {
+                renderText(analysis, language, none) shouldEndWith
+                    "\n  $heading\n" + questions.joinToString("\n") { "    - $it" }
+                renderMarkdown(analysis, language, none) shouldEndWith
+                    "\n\n**$heading**\n\n" + questions.joinToString("\n") { "- $it" }
+            }
+        }
+
+        "the empty cell questions are listed once and name the numbers" {
+            val mixed: (Contradiction) -> List<InventivePrinciple> = {
+                if (it == speedVsStrength) listOf(segmentation) else emptyList()
+            }
+            for (report in listOf(
+                renderText(linked, TextLanguage.EN, mixed),
+                renderMarkdown(linked, TextLanguage.EN, mixed),
+            )) {
+                report.lines().count { "a matrix cell is empty" in it } shouldBe 1
+                report shouldContain "Questions where a matrix cell is empty (no. 1, 3):"
+            }
+        }
+
+        "filled cells and failing lookups get no empty cell questions" {
+            val failing: (Contradiction) -> List<InventivePrinciple> = { error("broken") }
+            for (lookup in listOf(fixedLookup, failing)) {
+                renderText(linked, TextLanguage.EN, lookup) shouldNotContain "a matrix cell is empty"
+                renderMarkdown(linked, TextLanguage.DE, lookup) shouldNotContain "leeren Matrixzellen"
+            }
+        }
+
+        "the separation questions are listed once and mark the chosen principles" {
+            fun separated(separation: SeparationPrinciple?) =
+                physicalContradiction(
+                    element = "Wall",
+                    property = "thickness",
+                    state = "thin",
+                    oppositeState = "thick",
+                    separation = separation,
+                )
+            val analysis =
+                trizAnalysis(title = "t", description = "d") {
+                    add(separated(SeparationPrinciple.IN_TIME))
+                    add(separated(SeparationPrinciple.IN_TIME))
+                    add(separated(null))
+                }
+            for (report in listOf(
+                renderText(analysis, TextLanguage.EN, fixedLookup),
+                renderMarkdown(analysis, TextLanguage.EN, fixedLookup),
+            )) {
+                report.lines().count { "all four separation principles" in it } shouldBe 1
+                report shouldContain "Are they needed at different times? [chosen for no. 1, 2]"
+                report.lines().count { "[chosen for" in it } shouldBe 1
+                SeparationPrinciple.entries.forEach { report shouldContain "- ${it.labelEn}: " }
+            }
+            renderText(analysis, TextLanguage.DE, fixedLookup) shouldContain "[gewählt bei Nr. 1, 2]"
+            val open = trizAnalysis(title = "t", description = "d") { add(wall) }
+            renderText(open, TextLanguage.EN, fixedLookup) shouldNotContain "[chosen"
+            renderMarkdown(open, TextLanguage.DE, fixedLookup) shouldNotContain "[gewählt"
+        }
+
+        "the standard solution classes are listed once, after the last Su-Field section" {
+            val plain = suField(s1 = "Part", s2 = "Tool", field = FieldType.THERMAL, quality = ActionQuality.HARMFUL)
+            val chain =
+                chainSuField(
+                    s1 = "a",
+                    s2 = "b",
+                    s3 = "c",
+                    field1 = FieldType.MECHANICAL,
+                    quality1 = ActionQuality.COMPLETE,
+                    field2 = FieldType.ELECTRIC,
+                    quality2 = ActionQuality.HARMFUL,
+                )
+            val analyses =
+                listOf(
+                    trizAnalysis(title = "t", description = "d") {
+                        add(plain)
+                        idea(title = "i")
+                    },
+                    trizAnalysis(title = "t", description = "d") {
+                        add(chain)
+                        idea(title = "i")
+                    },
+                    trizAnalysis(title = "t", description = "d") {
+                        add(plain)
+                        add(chain)
+                        idea(title = "i")
+                    },
+                )
+            for (analysis in analyses) {
+                for (language in TextLanguage.entries) {
+                    val german = language == TextLanguage.DE
+                    val command = if (german) "'ktriz list solutions --lang de'" else "'ktriz list solutions'"
+                    val ideas = if (german) "Lösungsideen" else "Solution ideas"
+                    val lastSubstance = if (analysis.extendedSuFields.isEmpty()) "S2: Tool" else "S3: c"
+                    for (report in listOf(
+                        renderText(analysis, language, fixedLookup),
+                        renderMarkdown(analysis, language, fixedLookup),
+                    )) {
+                        report.lines().count { command in it } shouldBe 1
+                        StandardSolutionClass.entries.forEach {
+                            report shouldContain if (german) it.labelDe else it.labelEn
+                        }
+                        val at = report.indexOf(command)
+                        (report.indexOf(lastSubstance) < at) shouldBe true
+                        (at < report.indexOf(ideas)) shouldBe true
+                        Regex("""\b\d\.\d\.\d""").containsMatchIn(report) shouldBe false
+                    }
+                }
+            }
         }
 
         "a failing lookup is reported per contradiction and the rest stays" {

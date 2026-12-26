@@ -18,6 +18,24 @@ import kotlinx.serialization.json.put
 
 private val INTEGER = Regex("-?\\d+")
 
+// The same questions as in the analysis report of ktriz-core, where they are not public API; a
+// test keeps both in step.
+private val EMPTY_CELL_QUESTIONS_EN =
+    listOf(
+        "Can the conflict be stated as a physical contradiction (one property, two opposite states)?",
+        "Do neighbouring engineering parameters describe the conflict differently ('ktriz list parameters')?",
+        "What if the other side were the one to improve? That is a different question and a different cell.",
+    )
+
+private val EMPTY_CELL_QUESTIONS_DE =
+    listOf(
+        "Lässt sich der Konflikt als physikalischer Widerspruch fassen " +
+            "(eine Eigenschaft, zwei entgegengesetzte Zustände)?",
+        "Beschreiben benachbarte Parameter den Konflikt anders ('ktriz list parameters --lang de')?",
+        "Was wäre, wenn die andere Seite verbessert werden sollte? " +
+            "Das ist eine andere Frage und eine andere Zelle.",
+    )
+
 private class Problem(
     val errorKind: String,
     val field: String?,
@@ -181,6 +199,8 @@ private fun successText(
             } else {
                 EMPTY_CELL_EN
             }
+        lines += if (german) "Fragen zur leeren Zelle:" else "Questions for an empty cell:"
+        (if (german) EMPTY_CELL_QUESTIONS_DE else EMPTY_CELL_QUESTIONS_EN).forEach { lines += "  - $it" }
     } else {
         lines += if (german) "Empfohlene Prinzipien:" else "Recommended principles:"
         principles.forEach {

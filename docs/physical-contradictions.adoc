@@ -35,6 +35,10 @@ separation principles to inventive principles is bundled: only one freely
 available source gives one, see link:physical-contradictions-provenance.adoc[docs/physical-contradictions-provenance.adoc].
 Rendering is out of scope for now.
 
+Unreleased, after `v0.5.0`: the report of an analysis asks one question for each of the four
+separation principles and marks the ones you chose. It selects none, and it maps none of them to
+inventive principles.
+
 Running `ktriz run` on the test fixture
 `ktriz-tests/src/test/resources/physical-contradiction.ktriz.kts` prints:
 

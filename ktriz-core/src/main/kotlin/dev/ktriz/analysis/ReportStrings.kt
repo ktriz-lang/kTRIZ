@@ -11,6 +11,8 @@ import dev.ktriz.cause.englishChainEnd
 import dev.ktriz.cause.englishKeyQuestion
 import dev.ktriz.core.TextLanguage
 import dev.ktriz.function.FunctionQuality
+import dev.ktriz.physical.SeparationPrinciple
+import dev.ktriz.sufield.StandardSolutionClass
 import dev.ktriz.sufield.SuFieldAction
 import dev.ktriz.sufield.SuFieldQuality
 
@@ -64,6 +66,15 @@ internal data class ReportStrings(
     val doubleSuField: String,
     /** One action of an extended model, given the localised field label and judgement. */
     val suFieldAction: (SuFieldAction, String, String) -> String,
+    /** Heading of the questions for empty cells, given the numbers of the contradictions. */
+    val emptyCellHeading: (String) -> String,
+    val emptyCellQuestions: List<String>,
+    val separationHeading: String,
+    val separationQuestion: (SeparationPrinciple) -> String,
+    /** Mark of a chosen separation principle, given the numbers of the contradictions. */
+    val chosenFor: (String) -> String,
+    val standardSolutionsHeading: String,
+    val standardSolutionClass: (StandardSolutionClass) -> String,
 )
 
 internal fun reportStrings(language: TextLanguage): ReportStrings =
@@ -138,6 +149,28 @@ private val ENGLISH =
         suFieldAction = { a, field, quality ->
             "${a.sourceSymbol} acts on ${a.targetSymbol} through F${a.index} ($field): $quality"
         },
+        emptyCellHeading = { "Questions where a matrix cell is empty (no. $it):" },
+        emptyCellQuestions =
+            listOf(
+                "Can the conflict be stated as a physical contradiction (one property, two opposite states)?",
+                "Do neighbouring engineering parameters describe the conflict differently ('ktriz list parameters')?",
+                "What if the other side were the one to improve? That is a different question and a different cell.",
+            ),
+        separationHeading = "Questions to check for all four separation principles (catalogue order, not ranked):",
+        separationQuestion = {
+            when (it) {
+                SeparationPrinciple.IN_SPACE -> "Are the two states needed in different places?"
+                SeparationPrinciple.IN_TIME -> "Are they needed at different times?"
+                SeparationPrinciple.UPON_CONDITION ->
+                    "Are they needed under different conditions or in different relations?"
+                SeparationPrinciple.ON_SYSTEM_LEVEL -> "Can the whole have one state and its parts the other?"
+            }
+        },
+        chosenFor = { "[chosen for no. $it]" },
+        standardSolutionsHeading =
+            "Which of the 76 standard solutions are worth reading for these Su-Field models? " +
+                "None is selected here. The five classes ('ktriz list solutions' lists them all):",
+        standardSolutionClass = { "Class ${it.id}: ${it.labelEn}" },
     )
 
 private val GERMAN =
@@ -231,4 +264,29 @@ private val GERMAN =
         suFieldAction = { a, field, quality ->
             "${a.sourceSymbol} wirkt über F${a.index} ($field) auf ${a.targetSymbol}: $quality"
         },
+        emptyCellHeading = { "Fragen zu leeren Matrixzellen (Nr. $it):" },
+        emptyCellQuestions =
+            listOf(
+                "Lässt sich der Konflikt als physikalischer Widerspruch fassen " +
+                    "(eine Eigenschaft, zwei entgegengesetzte Zustände)?",
+                "Beschreiben benachbarte Parameter den Konflikt anders ('ktriz list parameters --lang de')?",
+                "Was wäre, wenn die andere Seite verbessert werden sollte? " +
+                    "Das ist eine andere Frage und eine andere Zelle.",
+            ),
+        separationHeading = "Prüffragen zu allen vier Separationsprinzipien (Katalogreihenfolge, keine Rangfolge):",
+        separationQuestion = {
+            when (it) {
+                SeparationPrinciple.IN_SPACE -> "Werden die beiden Zustände an verschiedenen Orten gebraucht?"
+                SeparationPrinciple.IN_TIME -> "Werden sie zu verschiedenen Zeiten gebraucht?"
+                SeparationPrinciple.UPON_CONDITION ->
+                    "Werden sie unter verschiedenen Bedingungen oder in verschiedenen Beziehungen gebraucht?"
+                SeparationPrinciple.ON_SYSTEM_LEVEL ->
+                    "Kann das Ganze den einen Zustand haben und seine Teile den anderen?"
+            }
+        },
+        chosenFor = { "[gewählt bei Nr. $it]" },
+        standardSolutionsHeading =
+            "Welche der 76 Standardlösungen lohnen für diese Stoff-Feld-Modelle einen Blick? " +
+                "Hier wird keine ausgewählt. Die fünf Klassen ('ktriz list solutions --lang de' listet alle):",
+        standardSolutionClass = { "Klasse ${it.id}: ${it.labelDe}" },
     )

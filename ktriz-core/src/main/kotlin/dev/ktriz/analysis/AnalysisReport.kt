@@ -20,6 +20,7 @@ import dev.ktriz.sufield.ChainSuField
 import dev.ktriz.sufield.DoubleSuField
 import dev.ktriz.sufield.ExtendedSuField
 import dev.ktriz.sufield.FieldType
+import dev.ktriz.sufield.StandardSolutionClass
 
 /** Components and functions listed per function model; a model itself has no size limit. */
 private const val MAX_LISTED_MODEL_ENTRIES = 1000
@@ -68,7 +69,8 @@ private class CauseChainSection(
  * contradiction. Lines end with `\n`, there is no trailing line break, and empty sections are
  * left out. Texts you wrote are kept as they are (further lines are indented), so control
  * characters in them reach a terminal unchanged. Standard solutions are English in both
- * languages.
+ * languages. Sections may end with questions about a next step, never with a selection or a
+ * ranking.
  */
 public fun TrizAnalysis.toText(language: TextLanguage = TextLanguage.EN): String =
     renderText(this, language) { it.resolve() }
@@ -196,6 +198,50 @@ private fun recommend(
         Recommendation.Failed(shortened(e.message ?: e::class.simpleName.orEmpty()))
     }
 
+/** Questions about a next step, listed at the end of a section. */
+private class NextStepHint(
+    val heading: String,
+    val questions: List<String>,
+)
+
+/** The numbers of the entries matching [predicate], as listed in the report, or null if none does. */
+private fun <T> numbersOf(
+    entries: List<T>,
+    predicate: (T) -> Boolean,
+): String? =
+    entries
+        .withIndex()
+        .filter { predicate(it.value) }
+        .joinToString { "${it.index + 1}" }
+        .ifEmpty { null }
+
+/** A failed lookup is not an empty cell. */
+private fun emptyCellHint(
+    recommendations: List<Recommendation>,
+    s: ReportStrings,
+): NextStepHint? =
+    numbersOf(recommendations) { it is Recommendation.Principles && it.principles.isEmpty() }
+        ?.let { NextStepHint(s.emptyCellHeading(it), s.emptyCellQuestions) }
+
+/** All separation principles, the chosen ones marked. */
+private fun separationHint(
+    entries: List<PhysicalContradiction>,
+    language: TextLanguage,
+    s: ReportStrings,
+): NextStepHint? {
+    if (entries.isEmpty()) return null
+    val questions =
+        SeparationPrinciple.entries.map { principle ->
+            val mark = numbersOf(entries) { it.separation == principle }?.let { " ${s.chosenFor(it)}" }.orEmpty()
+            "${separationLabel(principle, language)}: ${s.separationQuestion(principle)}$mark"
+        }
+    return NextStepHint(s.separationHeading, questions)
+}
+
+/** All classes of standard solutions, whatever the models look like. */
+private fun standardSolutionHint(s: ReportStrings): NextStepHint =
+    NextStepHint(s.standardSolutionsHeading, StandardSolutionClass.entries.map(s.standardSolutionClass))
+
 private fun shortened(text: String): String {
     if (text.length <= MAX_CAUSE_LENGTH) return text
     val end = if (text[MAX_CAUSE_LENGTH - 1].isHighSurrogate()) MAX_CAUSE_LENGTH - 1 else MAX_CAUSE_LENGTH
@@ -241,6 +287,11 @@ internal fun renderText(
         }
     }
 
+    fun hint(h: NextStepHint) {
+        line("  ", h.heading)
+        h.questions.forEach { line("    - ", it) }
+    }
+
     line("${s.analysis}: ", a.problem.title)
     section(s.problem)
     line("  ", a.problem.description)
@@ -282,11 +333,12 @@ internal fun renderText(
 
     if (a.contradictions.isNotEmpty()) {
         section(s.technicalContradictions)
-        numbered(a.contradictions) { first, rest, c ->
+        val recommendations = a.contradictions.map { recommend(it, lookup) }
+        numbered(a.contradictions.zip(recommendations)) { first, rest, (c, recommendation) ->
             val improving = "#${c.improving.id} ${parameterLabel(c.improving, language)}"
             line("$first${s.improving}: ", improving)
             line("$rest${s.worsening}: ", "#${c.worsening.id} ${parameterLabel(c.worsening, language)}")
-            when (val recommendation = recommend(c, lookup)) {
+            when (recommendation) {
                 is Recommendation.Failed -> line("$rest${s.lookupFailed}: ", recommendation.cause)
                 is Recommendation.Principles ->
                     if (recommendation.principles.isEmpty()) {
@@ -297,6 +349,7 @@ internal fun renderText(
                     }
             }
         }
+        emptyCellHint(recommendations, s)?.let(::hint)
     }
 
     if (a.physicalContradictions.isNotEmpty()) {
@@ -313,6 +366,7 @@ internal fun renderText(
             line("$rest${s.oppositeState}: ", withReason(p.oppositeState, p.oppositeStateBecause))
             line("$rest${s.separation}: ", p.separation?.let { separationLabel(it, language) } ?: "-")
         }
+        separationHint(a.physicalContradictions, language, s)?.let(::hint)
     }
 
     if (a.suFields.isNotEmpty()) {
@@ -323,6 +377,8 @@ internal fun renderText(
             line("$rest${s.field}: ", f.field?.let { fieldLabel(it, language) } ?: "-")
             line("$rest${s.quality}: ", s.suFieldQuality(f.quality))
         }
+        // Once per report: after the extended models if there are any.
+        if (a.extendedSuFields.isEmpty()) hint(standardSolutionHint(s))
     }
 
     if (a.extendedSuFields.isNotEmpty()) {
@@ -332,6 +388,7 @@ internal fun renderText(
             substances(m).forEach { (symbol, name) -> line("$rest$symbol: ", name) }
             actionLines(m, language).forEach { line(rest, it) }
         }
+        hint(standardSolutionHint(s))
     }
 
     if (a.ideas.isNotEmpty()) {
@@ -358,6 +415,11 @@ internal fun renderMarkdown(
 
     fun list(items: List<String>) {
         blocks += items.joinToString("\n") { "- $it" }
+    }
+
+    fun hint(h: NextStepHint) {
+        blocks += "**${h.heading}**"
+        list(h.questions)
     }
 
     fun field(
@@ -407,6 +469,7 @@ internal fun renderMarkdown(
 
     if (a.contradictions.isNotEmpty()) {
         blocks += "## ${s.technicalContradictions}"
+        val recommendations = a.contradictions.map { recommend(it, lookup) }
         a.contradictions.forEachIndexed { index, c ->
             blocks += "### ${s.technicalContradiction} ${index + 1}"
             val items =
@@ -415,7 +478,7 @@ internal fun renderMarkdown(
                     "${s.worsening}: #${c.worsening.id} ${escapeInline(parameterLabel(c.worsening, language))}",
                 )
             var principles = emptyList<InventivePrinciple>()
-            when (val recommendation = recommend(c, lookup)) {
+            when (val recommendation = recommendations[index]) {
                 is Recommendation.Failed -> items += field(s.lookupFailed, recommendation.cause)
                 is Recommendation.Principles -> {
                     principles = recommendation.principles
@@ -425,6 +488,7 @@ internal fun renderMarkdown(
             val nested = principles.joinToString("") { "\n  - " + principleLine(it, language, ::escapeInline) }
             list(items.dropLast(1) + (items.last() + nested))
         }
+        emptyCellHint(recommendations, s)?.let(::hint)
     }
 
     if (a.physicalContradictions.isNotEmpty()) {
@@ -445,6 +509,7 @@ internal fun renderMarkdown(
                 ),
             )
         }
+        separationHint(a.physicalContradictions, language, s)?.let(::hint)
     }
 
     if (a.suFields.isNotEmpty()) {
@@ -460,6 +525,7 @@ internal fun renderMarkdown(
                 ),
             )
         }
+        if (a.extendedSuFields.isEmpty()) hint(standardSolutionHint(s))
     }
 
     if (a.extendedSuFields.isNotEmpty()) {
@@ -468,6 +534,7 @@ internal fun renderMarkdown(
             blocks += "### ${extendedSuFieldName(m, s)} ${index + 1}"
             list(substances(m).map { (symbol, name) -> field(symbol, name) } + actionLines(m, language))
         }
+        hint(standardSolutionHint(s))
     }
 
     if (a.ideas.isNotEmpty()) {

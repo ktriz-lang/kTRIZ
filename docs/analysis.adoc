@@ -98,6 +98,11 @@ This script prints, so `ktriz run` shows what it prints and not the value of the
   with one line per action.
 * The 76 standard solutions exist in English only, also in the German report.
 * A function model is listed up to 1,000 components and 1,000 functions.
+* Unreleased, after `v0.5.0`: some sections end with questions about a next step, each block at most
+  once, without any selection or ranking. Empty matrix cells get three questions that name the
+  numbers of the contradictions. Physical contradictions get one question for each of the four
+  separation principles, and the principles you chose are marked with their numbers. Su-Field
+  models get the five classes of standard solutions; the solutions themselves are English only.
 
 [#analysis-limits]
 == Limits

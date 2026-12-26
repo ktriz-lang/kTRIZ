@@ -12,6 +12,12 @@ without a deprecation period.
   analysis; `SolutionIdea` has the property `answers`.
 * `ContradictionStatement`, the common type of `Contradiction` and `PhysicalContradiction`.
 * The reports of an analysis name the contradiction an idea answers.
+* Questions about a next step in the text and Markdown reports of an analysis: for empty matrix
+  cells, for all four separation principles and for the five classes of standard solutions. Nothing
+  is selected or ranked.
+* The text output of `ktriz resolve` asks the same questions about an empty matrix cell.
+* With `ktriz run --output json`, the content of `report` and `returnValue` changes accordingly; the
+  format does not.
 
 === Changed
 
