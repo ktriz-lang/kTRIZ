@@ -63,7 +63,8 @@ expect_version() {
 
 # The release workflow sets the vendor: only that JDK may be shipped.
 if [ -n "${KTRIZ_EXPECT_VENDOR:-}" ]; then
-  grep -qF "IMPLEMENTOR=\"$KTRIZ_EXPECT_VENDOR\"" "$home/runtime/release" || fail "bundled runtime is not from $KTRIZ_EXPECT_VENDOR"
+  # jlink writes no vendor into runtime/release; the notices name the vendor of the linking JDK.
+  grep -qF "from the JDK of $KTRIZ_EXPECT_VENDOR," "$home/THIRD-PARTY-NOTICES" || fail "bundled runtime is not from $KTRIZ_EXPECT_VENDOR"
 fi
 
 echo "== version and help"
