@@ -129,6 +129,8 @@ class KtrizMcpCheckScriptTest :
         }
 
         "a timeout is check_timeout and frees the permits" {
+            // A permit of the previous test is released only when its child has exited.
+            permitsAreFree()
             repeat(MAX_CONCURRENT_CHECKS) {
                 val result = checkScriptHandler(source("val x = 1"), timeoutMs = 1)
                 result.kind() shouldBe "check_timeout"

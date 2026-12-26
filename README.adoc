@@ -6,8 +6,8 @@ Type-safe Kotlin DSL for TRIZ (Theory of Inventive Problem Solving).
 
 WARNING: kTRIZ is pre-release software. The current tag is `v0.6.0`. The libraries are
 published on Maven Central (group `dev.ktriz`, see <<use-as-library,Use as a library>>); the
-command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); there is no
-Homebrew formula and no installer yet. The API is unstable, and breaking changes may happen in any release. What exists: the
+command-line tool is a ZIP on the GitHub releases page (see <<download,Download>>); Homebrew and Scoop can
+install it; there are no other native packages or installers. The API is unstable, and breaking changes may happen in any release. What exists: the
 contradiction spine with the full classical 39x39 matrix, function models and
 substance-field (Su-Field) models with SVG rendering, the 76 standard
 solutions, physical contradictions with the four classical separation
@@ -82,6 +82,26 @@ https://github.com/ktriz-lang/kTRIZ/releases[GitHub releases page]. It needs a J
 unzip ktriz-0.6.0.zip
 export PATH="$PWD/ktriz-0.6.0/bin:$PATH"
 ktriz --version
+----
+
+[#package-managers]
+=== Homebrew and Scoop
+
+Both install the ZIP of the latest release. Homebrew brings its own JDK 21; with Scoop, Java 21
+has to be installed first. The formula is tested on macOS, the manifest on Windows; Linuxbrew is
+untested.
+
+[source,shell]
+----
+brew install ktriz-lang/ktriz/ktriz
+----
+
+[source,powershell]
+----
+scoop bucket add java
+scoop install java/temurin21-jdk
+scoop bucket add ktriz https://github.com/ktriz-lang/scoop-ktriz
+scoop install ktriz
 ----
 
 [#runtime-zip]

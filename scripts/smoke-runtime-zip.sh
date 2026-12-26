@@ -24,7 +24,12 @@ fail() {
 }
 
 mkdir "$work/dir with space" "$work/trap"
-unzip -q "$zip" -d "$work/dir with space"
+# git-bash on Windows runners has no unzip; the tar.exe of Windows reads ZIP files.
+if $windows; then
+  /c/Windows/System32/tar.exe -xf "$(cygpath -w "$zip")" -C "$(cygpath -w "$work/dir with space")"
+else
+  unzip -q "$zip" -d "$work/dir with space"
+fi
 home=$(echo "$work/dir with space"/ktriz-*)
 [ -d "$home" ] || fail "expected exactly one ktriz-* directory in the ZIP"
 version=${home##*/ktriz-}
@@ -55,6 +60,11 @@ expect_version() {
   actual=$("$@" | tr -d '\r')
   [ "$actual" = "ktriz $version" ] || fail "expected 'ktriz $version', got '$actual' from: $*"
 }
+
+# The release workflow sets the vendor: only that JDK may be shipped.
+if [ -n "${KTRIZ_EXPECT_VENDOR:-}" ]; then
+  grep -qF "IMPLEMENTOR=\"$KTRIZ_EXPECT_VENDOR\"" "$home/runtime/release" || fail "bundled runtime is not from $KTRIZ_EXPECT_VENDOR"
+fi
 
 echo "== version and help"
 expect_version k --version
